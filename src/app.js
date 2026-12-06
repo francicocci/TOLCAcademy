@@ -1,7 +1,7 @@
 import { store, computeLevelInfo } from './state/store.js';
 import { renderDashboard, renderLearnView, wireDashboardAndLearnEvents } from './components/DashboardAndLearn.js';
 import { renderSanctuaryView, wireSanctuaryEvents } from './components/SanctuaryView.js';
-import { wireDragonRoomAnimations } from './components/DragonArt.js?v=18';
+import { wireDragonRoomAnimations } from './components/DragonArt.js?v=19';
 import { renderExamView, wireExamEvents, ensureExamTimer } from './components/ExamSimulator.js';
 import { renderStatsView, wireStatsEvents } from './components/StatsView.js';
 import { renderBillingView, wireBillingEvents, selectCheckoutPlan } from './components/BillingView.js';
