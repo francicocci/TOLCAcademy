@@ -944,11 +944,11 @@ body[data-mode="gamified"] .track-card:hover {
 
 .pixel-breath-fx-layer {
   position: absolute;
-  width: 118%;
-  max-width: 148px;
+  width: 155%;
+  max-width: 190px;
   transform: translateY(-50%);
   pointer-events: none;
-  z-index: 4;
+  z-index: 10;
 }
 
 .pixel-breath-fx-sprite {

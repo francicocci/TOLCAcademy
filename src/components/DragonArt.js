@@ -28,8 +28,8 @@ const SPECIES_SPRITES = {
     egg: { idle: './assets/sprites/egg-idle.png?v=4', blink: './assets/sprites/egg-idle.png?v=4', breath: './assets/sprites/egg-idle.png?v=4', sizeClass: 'size-egg', mouthX: 50, mouthY: 32 },
     hatchling: { idle: './assets/sprites/hatchling-idle.png?v=4', blink: './assets/sprites/hatchling-blink.png?v=4', breath: './assets/sprites/hatchling-breath.png?v=10', sizeClass: 'size-hatchling', mouthX: 84, mouthY: 48 },
     wyvern: { idle: './assets/sprites/wyvern-idle.png?v=4', blink: './assets/sprites/wyvern-idle.png?v=4', breath: './assets/sprites/wyvern-breath.png?v=10', sizeClass: 'size-wyvern', mouthX: 70, mouthY: 54 },
-    drake: { idle: './assets/sprites/drake-idle.png?v=12', blink: './assets/sprites/drake-idle.png?v=12', breath: './assets/sprites/drake-breath.png?v=13', sizeClass: 'size-drake', mouthX: 62, mouthY: 42, hasBakedBreath: true },
-    sovereign: { idle: './assets/sprites/drake-idle.png?v=12', blink: './assets/sprites/drake-idle.png?v=12', breath: './assets/sprites/drake-breath.png?v=13', sizeClass: 'size-drake', mouthX: 62, mouthY: 42, hasBakedBreath: true }
+    drake: { idle: './assets/sprites/drake-idle.png?v=12', blink: './assets/sprites/drake-idle.png?v=12', breath: './assets/sprites/drake-idle.png?v=12', sizeClass: 'size-drake', mouthX: 82, mouthY: 36 },
+    sovereign: { idle: './assets/sprites/drake-idle.png?v=12', blink: './assets/sprites/drake-idle.png?v=12', breath: './assets/sprites/drake-idle.png?v=12', sizeClass: 'size-drake', mouthX: 82, mouthY: 36 }
   },
   volt: {
     egg: { idle: './assets/sprites/volt-egg-idle.png?v=11', blink: './assets/sprites/volt-egg-idle.png?v=11', breath: './assets/sprites/volt-egg-idle.png?v=11', sizeClass: 'size-egg', mouthX: 50, mouthY: 38 },
@@ -291,7 +291,7 @@ export function renderDragonRoom(dragon, { compact = false, featured = false, sa
               src="${sleepy ? spriteInfo.blink : spriteInfo.idle}"
               alt="${dragon.name} (${stageId})"
             />
-            ${!spriteInfo.hasBakedBreath && stageId !== 'egg'
+            ${stageId !== 'egg'
               ? `<div class="pixel-breath-fx-layer" style="left:${spriteInfo.mouthX}%; top:${spriteInfo.mouthY}%;" aria-hidden="true"></div>`
               : ''}
           </div>
@@ -410,13 +410,15 @@ export function wireDragonRoomAnimations(root, { isSerious = false } = {}) {
     };
 
     const triggerBreath = () => {
-      if (isBreathing || stage === 'egg' || !breathSrc || breathSrc === idleSrc) return;
+      if (isBreathing || stage === 'egg') return;
       if (isNapping) {
         isNapping = false;
         actor.classList.remove('is-napping');
       }
       isBreathing = true;
-      sprite.src = breathSrc;
+      if (breathSrc && breathSrc !== idleSrc) {
+        sprite.src = breathSrc;
+      }
 
       let fxTimer = null;
       if (fxLayer && fxFrames.length > 0) {
@@ -433,7 +435,7 @@ export function wireDragonRoomAnimations(root, { isSerious = false } = {}) {
           if (frame < fxFrames.length) {
             fxImg.src = fxFrames[frame];
           }
-        }, 170), true);
+        }, 180), true);
       }
 
       addTimer(setTimeout(() => {
@@ -441,7 +443,7 @@ export function wireDragonRoomAnimations(root, { isSerious = false } = {}) {
         if (fxLayer) fxLayer.innerHTML = '';
         isBreathing = false;
         sprite.src = isNapping && blinkSrc ? blinkSrc : idleSrc;
-      }, 760));
+      }, 820));
     };
 
     actor.addEventListener('click', triggerBreath);
@@ -449,6 +451,9 @@ export function wireDragonRoomAnimations(root, { isSerious = false } = {}) {
 
     addTimer(setInterval(() => triggerBlink(230), 3200), true);
     addTimer(setInterval(() => triggerWalk(), 5400), true);
+    addTimer(setInterval(() => {
+      if (!isNapping) triggerBreath();
+    }, 7500), true);
 
     animCleanupFns.push(() => {
       actor.removeEventListener('click', triggerBreath);
