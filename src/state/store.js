@@ -24,7 +24,7 @@ export const DRAGON_SPECIES = [
     type: 'Electricity',
     breathLabel: 'Lightning Breath',
     breathType: 'electric',
-    previewSprite: './assets/sprites/volt-hatchling-idle.png?v=10',
+    previewSprite: './assets/sprites/volt-hatchling-idle.png?v=11',
     stages: [
       { minLevel: 1, id: 'egg', name: 'Storm Egg', title: 'Charged Shell' },
       { minLevel: 3, id: 'hatchling', name: 'Sparkling Boltling', title: 'Static Hatchling' },
@@ -42,9 +42,9 @@ export function getDragonSpecies(speciesId = 'ember') {
 }
 
 export const DRAGON_ELEMENTS = [
-  { id: 'pyro', name: 'Pyro (Solar Flame)', primary: '#f97316', secondary: '#fbbf24', glow: 'rgba(249, 115, 22, 0.35)' },
-  { id: 'aero', name: 'Aero (Storm Wind)', primary: '#06b6d4', secondary: '#38bdf8', glow: 'rgba(6, 182, 212, 0.35)' },
-  { id: 'crystal', name: 'Crystal (Verdant Quartz)', primary: '#10b981', secondary: '#6ee7b7', glow: 'rgba(16, 185, 129, 0.35)' },
+  { id: 'pyro', name: 'Pyro (Solar Flame)', primary: '#d66d18', secondary: '#f29f2e', glow: 'rgba(214, 109, 24, 0.35)' },
+  { id: 'aero', name: 'Aero (Storm Teal)', primary: '#1b7d6e', secondary: '#38a394', glow: 'rgba(27, 125, 110, 0.35)' },
+  { id: 'crystal', name: 'Crystal (Moss Leaf)', primary: '#4e9a36', secondary: '#84c940', glow: 'rgba(78, 154, 54, 0.35)' },
   { id: 'void', name: 'Astral (Nebula Violet)', primary: '#8b5cf6', secondary: '#c084fc', glow: 'rgba(139, 92, 246, 0.35)' }
 ];
 
@@ -71,11 +71,11 @@ export const ROOM_CARPET_PALETTES = [
 ];
 
 export const OBJECT_PALETTES = [
-  { id: 'default', name: 'Original', swatch: '#d97706', filter: 'none' },
-  { id: 'walnut', name: 'Midnight Walnut', swatch: '#5c3a28', filter: 'saturate(0.75) brightness(0.8) contrast(1.12)' },
-  { id: 'ember', name: 'Hearth Crimson', swatch: '#dc2626', filter: 'hue-rotate(-22deg) saturate(1.25)' },
-  { id: 'sage', name: 'Forest Sage', swatch: '#10b981', filter: 'hue-rotate(92deg) saturate(0.95)' },
-  { id: 'cobalt', name: 'Starlight Cobalt', swatch: '#3b82f6', filter: 'hue-rotate(195deg) saturate(1.05)' },
+  { id: 'default', name: 'Original', swatch: '#f29f2e', filter: 'none' },
+  { id: 'walnut', name: 'Midnight Walnut', swatch: '#6c462c', filter: 'saturate(0.75) brightness(0.8) contrast(1.12)' },
+  { id: 'ember', name: 'Hearth Crimson', swatch: '#d66d18', filter: 'hue-rotate(-22deg) saturate(1.25)' },
+  { id: 'sage', name: 'Storm Teal', swatch: '#1b7d6e', filter: 'hue-rotate(112deg) saturate(0.95)' },
+  { id: 'moss', name: 'Botanical Moss', swatch: '#4e9a36', filter: 'hue-rotate(78deg) saturate(0.95)' },
   { id: 'astral', name: 'Astral Violet', swatch: '#8b5cf6', filter: 'hue-rotate(255deg) saturate(1.1)' }
 ];
 
