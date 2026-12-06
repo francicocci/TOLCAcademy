@@ -1,0 +1,195 @@
+import { store, computeLevelInfo } from './state/store.js';
+import { renderDashboard, renderLearnView, wireDashboardAndLearnEvents } from './components/DashboardAndLearn.js';
+import { renderSanctuaryView, wireSanctuaryEvents } from './components/SanctuaryView.js';
+import { wireDragonRoomAnimations } from './components/DragonArt.js';
+import { renderExamView, wireExamEvents, ensureExamTimer } from './components/ExamSimulator.js';
+import { renderStatsView, wireStatsEvents } from './components/StatsView.js';
+import { renderBillingView, wireBillingEvents, selectCheckoutPlan } from './components/BillingView.js';
+import { renderBuilderView, wireBuilderEvents } from './components/ModuleBuilder.js';
+import { renderAssetsDrawer, wireAssetsEvents } from './components/AssetsDrawer.js';
+import { isTesterModeEnabled, renderTesterBar, wireTesterBarEvents, toggleTesterBar } from './components/TesterBar.js';
+
+const root = document.getElementById('app');
+
+function render() {
+  const state = store.getState();
+  const isSerious = state.mode === 'serious';
+  const isIb = String(state.selectedTrackId || '').startsWith('ib-');
+  document.body.setAttribute('data-mode', state.mode);
+
+  const lvlInfo = computeLevelInfo(state.dragon.xp, state.dragon.species);
+  const bookletOpen = state.assetsDrawerOpen && state.activeAssetTab === 'formulas';
+  const toolsOpen = state.assetsDrawerOpen && state.activeAssetTab !== 'formulas';
+
+  let mainContent = '';
+  if (state.activeView === 'dashboard') mainContent = renderDashboard(state);
+  else if (state.activeView === 'learn') mainContent = renderLearnView(state);
+  else if (state.activeView === 'sanctuary' && !isSerious) mainContent = renderSanctuaryView(state);
+  else if (state.activeView === 'exam') mainContent = renderExamView(state);
+  else if (state.activeView === 'stats') mainContent = renderStatsView(state);
+  else if (state.activeView === 'billing') mainContent = renderBillingView(state);
+  else if (state.activeView === 'builder') mainContent = renderBuilderView(state);
+  else mainContent = renderDashboard(state);
+
+  root.innerHTML = `
+    <div class="app-shell">
+      <header class="top-header">
+        <div class="header-inner">
+          <div class="brand" data-nav="dashboard">
+            <img class="brand-mark" src="./assets/brand/prepdragon-logo.png" alt="PrepDragon logo" style="object-fit:cover;padding:0;" />
+            <div>
+              <div class="brand-title">PrepDragon ${isTesterModeEnabled() ? '<button type="button" class="tester-header-badge" data-toggle-tester title="Open Beta Tester Tools">BETA</button>' : ''}</div>
+              <div class="brand-sub">
+                ${isSerious
+                  ? 'Exam Mode'
+                  : `Lv ${lvlInfo.level} ${state.dragon.name} · ${state.dragon.xp} XP`}
+              </div>
+            </div>
+          </div>
+
+          <nav class="nav-pills" aria-label="Main Navigation">
+            <a class="nav-btn" href="./index.html">Home</a>
+            <button class="nav-btn ${state.activeView === 'dashboard' ? 'active' : ''}" data-nav="dashboard">Overview</button>
+            <button class="nav-btn ${state.activeView === 'learn' ? 'active' : ''}" data-nav="learn">Learn</button>
+            ${!isSerious ? `
+              <button class="nav-btn ${state.activeView === 'sanctuary' ? 'active' : ''}" data-nav="sanctuary">Sanctuary</button>
+            ` : ''}
+            <button class="nav-btn ${state.activeView === 'exam' ? 'active' : ''}" data-nav="exam">Exam</button>
+            <button class="nav-btn ${state.activeView === 'stats' ? 'active' : ''}" data-nav="stats">Stats</button>
+            <button class="nav-btn ${state.activeView === 'billing' ? 'active' : ''}" data-nav="billing">Plans</button>
+            <button class="nav-btn ${state.activeView === 'builder' ? 'active' : ''}" data-nav="builder">Add</button>
+          </nav>
+
+          <div class="header-actions">
+            <button class="asset-trigger-btn ${bookletOpen ? 'active' : ''}" id="toggle-booklet-btn" title="Formula & Data Booklet">Formulas</button>
+            <button class="asset-trigger-btn ${toolsOpen ? 'active' : ''}" id="toggle-tools-btn" title="Periodic Table, ${isIb ? 'Graphing Calculator (GDC)' : 'Calculator'} & Scratchpad">Tools</button>
+
+            <div class="mode-switch-group" role="group" aria-label="Mode Switcher">
+              <button class="mode-seg-btn ${!isSerious ? 'active gamified' : ''}" data-set-mode="gamified" title="Dragon Mode (Alt+M)">Dragon</button>
+              <button class="mode-seg-btn ${isSerious ? 'active serious' : ''}" data-set-mode="serious" title="Exam Mode (Alt+M)">Exam</button>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <main class="main-wrap ${state.assetsDrawerOpen ? 'with-drawer' : ''}">
+        <div>${mainContent}</div>
+        ${state.assetsDrawerOpen ? renderAssetsDrawer(state) : ''}
+      </main>
+      ${isTesterModeEnabled() ? renderTesterBar(state) : ''}
+    </div>
+  `;
+
+  wireGlobalEvents();
+  if (state.activeView === 'dashboard' || state.activeView === 'learn') {
+    wireDashboardAndLearnEvents(root, render);
+  } else if (state.activeView === 'sanctuary' && !isSerious) {
+    wireSanctuaryEvents(root, render);
+  } else if (state.activeView === 'exam') {
+    wireExamEvents(root, render);
+  } else if (state.activeView === 'stats') {
+    wireStatsEvents(root, render);
+  } else if (state.activeView === 'billing') {
+    wireBillingEvents(root, render);
+  } else if (state.activeView === 'builder') {
+    wireBuilderEvents(root, render);
+  }
+
+  if (state.assetsDrawerOpen) {
+    wireAssetsEvents(root, render);
+  }
+
+  if (isTesterModeEnabled()) {
+    wireTesterBarEvents(root, render);
+  }
+
+  if (state.activeExam) {
+    ensureExamTimer(null, () => {
+      import('./components/ExamSimulator.js').then(m => m.gradeAndFinishExam());
+    });
+  }
+
+  wireDragonRoomAnimations(root, { isSerious });
+}
+
+function toggleFormulaBooklet() {
+  const s = store.getState();
+  if (s.assetsDrawerOpen && s.activeAssetTab === 'formulas') {
+    store.toggleAssetsDrawer(false);
+  } else {
+    store.toggleAssetsDrawer(true, 'formulas');
+  }
+}
+
+function toggleExamTools() {
+  const s = store.getState();
+  if (s.assetsDrawerOpen && s.activeAssetTab !== 'formulas') {
+    store.toggleAssetsDrawer(false);
+  } else {
+    store.toggleAssetsDrawer(true, 'calculator');
+  }
+}
+
+function wireGlobalEvents() {
+  root.querySelectorAll('[data-set-mode]').forEach(btn => {
+    btn.addEventListener('click', () => store.setMode(btn.dataset.setMode));
+  });
+
+  const bookletBtn = root.querySelector('#toggle-booklet-btn');
+  if (bookletBtn) {
+    bookletBtn.addEventListener('click', toggleFormulaBooklet);
+  }
+
+  const toolsBtn = root.querySelector('#toggle-tools-btn');
+  if (toolsBtn) {
+    toolsBtn.addEventListener('click', toggleExamTools);
+  }
+
+  root.querySelectorAll('[data-toggle-booklet]').forEach(btn => {
+    btn.addEventListener('click', toggleFormulaBooklet);
+  });
+
+  const closeAssets = root.querySelector('[data-action="close-assets"]');
+  if (closeAssets) {
+    closeAssets.addEventListener('click', () => store.toggleAssetsDrawer(false));
+  }
+
+  root.querySelectorAll('[data-asset-tab]').forEach(btn => {
+    btn.addEventListener('click', () => store.toggleAssetsDrawer(true, btn.dataset.assetTab));
+  });
+
+  root.querySelectorAll('[data-open-asset]').forEach(btn => {
+    btn.addEventListener('click', () => store.toggleAssetsDrawer(true, btn.dataset.openAsset));
+  });
+
+  root.querySelectorAll('[data-toggle-tester]').forEach(el => {
+    el.addEventListener('click', e => {
+      e.stopPropagation();
+      toggleTesterBar();
+      render();
+    });
+  });
+
+  root.querySelectorAll('[data-nav]').forEach(el => {
+    el.addEventListener('click', () => store.navigate(el.dataset.nav));
+  });
+
+  root.querySelectorAll('[data-open-billing]').forEach(el => {
+    el.addEventListener('click', e => {
+      e.stopPropagation();
+      const planId = el.dataset.openBilling;
+      if (planId) selectCheckoutPlan(planId);
+      store.navigate('billing');
+    });
+  });
+}
+
+window.addEventListener('keydown', e => {
+  if (e.altKey && (e.key === 'm' || e.key === 'M')) {
+    e.preventDefault();
+    store.toggleMode();
+  }
+});
+
+store.subscribe(() => render());
+render();

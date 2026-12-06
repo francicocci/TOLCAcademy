@@ -1,0 +1,503 @@
+export const EXAM_TRACKS = [
+  {
+    id: 'tolc-i',
+    shortName: 'TOLC-I',
+    name: 'CISIA TOLC-I (Engineering)',
+    provider: 'CISIA',
+    color: '#6366f1',
+    tagline: 'Math, Logic, Sciences & Reading · Strict no-calculator speed & +1 / -0.25 risk control',
+    calculatorAllowed: false,
+    scoring: { label: '+1 correct · -0.25 wrong · 0 skip', correct: 1, wrong: -0.25 },
+    examSections: [
+      { id: 'ti-math', name: 'Mathematics (20 Qs)', questions: 20, calculator: false },
+      { id: 'ti-logic', name: 'Logic (10 Qs)', questions: 10, calculator: false },
+      { id: 'ti-sciences', name: 'Sciences (10 Qs)', questions: 10, calculator: false }
+    ],
+    modules: [
+      {
+        id: 'ti-mod-algebra',
+        title: 'CISIA Mathematics Core',
+        skills: [
+          {
+            id: 'ti-algebra-logs',
+            title: 'Logarithms, Exponents & Inequalities',
+            sectionId: 'ti-math',
+            lesson: {
+              summary: 'Solve exponential and logarithmic equations mentally by converting to common bases and enforcing argument domains ($x > 0$).',
+              diagramType: 'logs-exp',
+              keyPoints: [
+                '$\\log_b(x) = y \\iff b^y = x$ with $x > 0$, $b > 0$, $b \\neq 1$.',
+                'Change of base: $\\log_{b^k}(x) = \\frac{1}{k}\\log_b(x)$.',
+                'In CISIA TOLC-I, skip pure guesses to avoid the $-0.25$ penalty.'
+              ],
+              workedExample: {
+                problem: 'Solve $\\log_2(x - 1) + \\log_2(x + 1) = 3$ for real $x$.',
+                steps: [
+                  'Combine logs: $\\log_2((x-1)(x+1)) = 3 \\implies x^2 - 1 = 8$.',
+                  'Solve $x^2 = 9 \\implies x = 3$ or $x = -3$.',
+                  'Domain requires $x - 1 > 0 \\implies x > 1$, so $x = 3$ only.'
+                ]
+              }
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    id: 'tolc-s',
+    shortName: 'TOLC-S',
+    name: 'CISIA TOLC-S (Sciences)',
+    provider: 'CISIA',
+    color: '#06b6d4',
+    tagline: 'Basic Math, Reasoning & Problems, Reading & Basic Sciences',
+    calculatorAllowed: false,
+    scoring: { label: '+1 correct · -0.25 wrong · 0 skip', correct: 1, wrong: -0.25 },
+    examSections: [
+      { id: 'ts-math', name: 'Basic Mathematics', questions: 20, calculator: false },
+      { id: 'ts-reasoning', name: 'Reasoning & Problems', questions: 10, calculator: false }
+    ],
+    modules: [
+      {
+        id: 'ts-mod-functions',
+        title: 'Functions & Reasoning',
+        skills: [
+          {
+            id: 'ts-quadratics',
+            title: 'Quadratics, Parabolas & Bounds',
+            sectionId: 'ts-math',
+            lesson: {
+              summary: 'Analyze quadratic roots, vertex coordinates, and parameter sign conditions without a calculator.',
+              diagramType: 'logs-exp',
+              keyPoints: [
+                'Vertex of $ax^2 + bx + c$ lies at $x_V = -\\frac{b}{2a}$.',
+                'Sum of roots $= -\\frac{b}{a}$; product of roots $= \\frac{c}{a}$.'
+              ],
+              workedExample: {
+                problem: 'Find $k$ such that $x^2 - 6x + k > 0$ for all $x \\in \\mathbb{R}$.',
+                steps: [
+                  'Leading coefficient $a = 1 > 0$ (upward parabola).',
+                  'Requires $\\Delta = (-6)^2 - 4(1)(k) < 0 \\implies 36 - 4k < 0 \\implies k > 9$.'
+                ]
+              }
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    id: 'tolc-med',
+    shortName: 'TOLC-MED',
+    name: 'CISIA TOLC-MED (Bio/Chem/Phys)',
+    provider: 'CISIA',
+    color: '#10b981',
+    tagline: 'Biology, Chemistry, Physics & Math Reasoning',
+    calculatorAllowed: false,
+    scoring: { label: '+1 correct · -0.25 wrong · 0 skip', correct: 1, wrong: -0.25 },
+    examSections: [
+      { id: 'tm-chem', name: 'Chemistry & Stoichiometry', questions: 15, calculator: false },
+      { id: 'tm-phys', name: 'Physics & Math', questions: 13, calculator: false }
+    ],
+    modules: [
+      {
+        id: 'tm-mod-stoich',
+        title: 'Stoichiometry & Solutions',
+        skills: [
+          {
+            id: 'tm-ph-moles',
+            title: 'pH, Molarity & Ideal Gases',
+            sectionId: 'tm-chem',
+            lesson: {
+              summary: 'Compute pH dilutions, limiting reagents, and gas ratios quickly using mental powers of 10.',
+              diagramType: 'logs-exp',
+              keyPoints: [
+                '$\\text{pH} = -\\log_{10}[\\text{H}^+]$; diluting a strong acid $10\\times$ raises pH by $+1$.',
+                'At STP, 1 mol ideal gas occupies $22.4\\text{ L}$.'
+              ],
+              workedExample: {
+                problem: 'What is the pH of $0.005\\text{ M}$ $\\text{H}_2\\text{SO}_4$ (assuming full dissociation)?',
+                steps: [
+                  'Each mole of $\\text{H}_2\\text{SO}_4$ yields $2$ mol $\\text{H}^+$, so $[\\text{H}^+] = 2 \\times 0.005 = 0.01 = 10^{-2}\\text{ M}$.',
+                  '$\\text{pH} = -\\log_{10}(10^{-2}) = 2$.'
+                ]
+              }
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    id: 'ib-math-aa',
+    shortName: 'IB Math AA',
+    name: 'IB Mathematics: Analysis & Approaches (SL/HL)',
+    provider: 'IB',
+    color: '#ec4899',
+    tagline: 'Paper 1 Exact Algebra/Surds · Paper 2 GDC (3 s.f.)',
+    calculatorAllowed: false,
+    scoring: { label: '+1 correct · 0 wrong (IB Markscheme)', correct: 1, wrong: 0 },
+    examSections: [
+      { id: 'ib-aa-p1', name: 'Paper 1 (Calculator Not Allowed · Exact Values)', questions: 4, calculator: false },
+      { id: 'ib-aa-p2', name: 'Paper 2 (Calculator Allowed · 3 s.f.)', questions: 2, calculator: true }
+    ],
+    modules: [
+      {
+        id: 'ib-aa-topic1',
+        title: 'Topic 1: Number & Algebra (SL & HL)',
+        skills: [
+          {
+            id: 'ib-aa-logs',
+            title: 'Exponents, Logs & Discriminant Traps',
+            sectionId: 'ib-aa-p1',
+            lesson: {
+              summary: 'Simplify multi-base logs into exact integers/surds and use $\\Delta = 0$ with log domain checks ($x > 0$).',
+              diagramType: 'logs-exp',
+              keyPoints: [
+                'Paper 1 (`Calculator Not Allowed`) demands exact fractions, surds, or $\\ln$ forms.',
+                'Base transformation: $\\log_{\\sqrt{a}}(x) = 2\\log_a(x)$.',
+                'Unique solution to $\\log_b(ax^2+bx+c)=k$ requires solving $ax^2+bx+(c-b^k)=0$ with $\\Delta=0$.'
+              ],
+              workedExample: {
+                problem: 'Given $\\log_a 2 = 5$, find the exact value of $\\log_a 32$ and $\\log_{\\sqrt{a}} 2$.',
+                steps: [
+                  'Write $32 = 2^5$, so $\\log_a 32 = 5\\log_a 2 = 5(5) = 25$.',
+                  'Use change of base: $\\log_{\\sqrt{a}} 2 = \\frac{\\log_a 2}{\\log_a(a^{1/2})} = \\frac{5}{1/2} = 10$.'
+                ]
+              }
+            }
+          },
+          {
+            id: 'ib-aa-complex',
+            title: "Complex Numbers & de Moivre (HL)",
+            sectionId: 'ib-aa-p1',
+            lesson: {
+              summary: 'Solve $z^n = w$ in modulus-argument form and connect roots to regular polygon geometry on the Argand diagram.',
+              diagramType: 'complex-argand',
+              keyPoints: [
+                'Convert $-r$ into $r(\\cos\\pi + i\\sin\\pi)$ before taking $n$-th roots.',
+                'Roots of $z^n = w$ sit equally spaced by $\\frac{2\\pi}{n}$ on a circle of radius $|w|^{1/n}$.',
+                'Area of inscribed $n$-gon: $n \\cdot \\frac{1}{2} R^2 \\sin\\left(\\frac{2\\pi}{n}\\right)$.'
+              ],
+              workedExample: {
+                problem: 'Find the area of the Argand triangle formed by the roots of $z^3 + 64 = 0$.',
+                steps: [
+                  '$z^3 = -64 = 64(\\cos\\pi + i\\sin\\pi)$, so $|z_k| = 64^{1/3} = 4$ for $k=0,1,2$.',
+                  'Three congruent central triangles each have sides $4, 4$ and angle $\\frac{2\\pi}{3}$.',
+                  'Total area $= 3 \\cdot \\frac{1}{2}(4)(4)\\sin\\left(\\frac{2\\pi}{3}\\right) = 24 \\cdot \\frac{\\sqrt{3}}{2} = 12\\sqrt{3}$.'
+                ]
+              }
+            }
+          }
+        ]
+      },
+      {
+        id: 'ib-aa-topic5',
+        title: 'Topic 5: Calculus & Kinematics (SL & HL)',
+        skills: [
+          {
+            id: 'ib-aa-calc',
+            title: 'u-Substitution & Kinematics Distance',
+            sectionId: 'ib-aa-p1',
+            lesson: {
+              summary: 'Transform definite integral limits cleanly during substitution, and split velocity integrals at turning points ($v = 0$) for total distance.',
+              diagramType: 'logs-exp',
+              keyPoints: [
+                'For definite integrals $\\int_a^b$, always convert both $dx$ and the limits $a, b$ into $u$.',
+                'Total distance $= \\int_{t_1}^{t_2} |v(t)|\\,dt$, whereas displacement $= \\int_{t_1}^{t_2} v(t)\\,dt$.'
+              ],
+              workedExample: {
+                problem: 'Evaluate $\\int_1^4 \\frac{\\sqrt{\\sqrt{x}-1}}{\\sqrt{x}}\\,dx$ using $u = \\sqrt{x}-1$.',
+                steps: [
+                  '$\\frac{du}{dx} = \\frac{1}{2\\sqrt{x}} \\implies \\frac{dx}{\\sqrt{x}} = 2\\,du$.',
+                  'Convert limits: $x=1 \\to u=0$ and $x=4 \\to u=1$.',
+                  '$\\int_0^1 2 u^{1/2}\\,du = 2\\left[\\frac{2}{3}u^{3/2}\\right]_0^1 = \\frac{4}{3}$.'
+                ]
+              }
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    id: 'ib-math-ai',
+    shortName: 'IB Math AI',
+    name: 'IB Mathematics: Applications & Interpretation (SL/HL)',
+    provider: 'IB',
+    color: '#f59e0b',
+    tagline: 'GDC Modeling, Financial TVM, Voronoi, Stats & Graph Theory',
+    calculatorAllowed: true,
+    scoring: { label: '+1 correct · 0 wrong (IB Markscheme)', correct: 1, wrong: 0 },
+    examSections: [
+      { id: 'ib-ai-sl', name: 'AI Core (Financial, Voronoi)', questions: 3, calculator: true },
+      { id: 'ib-ai-hl', name: 'AI HL Extensions (Hypothesis, TSP, Markov)', questions: 3, calculator: true }
+    ],
+    modules: [
+      {
+        id: 'ib-ai-topic1',
+        title: 'Topic 1: Financial Math & Matrices',
+        skills: [
+          {
+            id: 'ib-ai-finance',
+            title: 'Compound Interest, Loans & Crossover',
+            sectionId: 'ib-ai-sl',
+            lesson: {
+              summary: 'Model compounding with $FV = PV(1 + \\frac{r}{100k})^{kn}$ and compare against linear growth or TVM schedules.',
+              diagramType: 'financial-tvm',
+              keyPoints: [
+                'Set $P/Y = 12, C/Y = 12$ for monthly loans; $k=1$ for annual compounding.',
+                'When finding the first integer year compound exceeds linear, always round UP after solving the crossover.'
+              ],
+              workedExample: {
+                problem: 'Compare $50\\,000(1.05)^n$ against $50\\,000 + 3000n$ to find when compound first exceeds linear.',
+                steps: [
+                  'At $n=8$: $50\\,000(1.05)^8 \\approx 73\\,873 < 74\\,000$.',
+                  'At $n=9$: $50\\,000(1.05)^9 \\approx 77\\,566 > 77\\,000$.',
+                  'Crossover occurs at $n \\approx 8.20$, so the 9th year ($n=9$).'
+                ]
+              }
+            }
+          },
+          {
+            id: 'ib-ai-matrices',
+            title: 'Transition Matrices & Steady State (HL)',
+            sectionId: 'ib-ai-hl',
+            lesson: {
+              summary: 'Build column-stochastic transition matrices $T$ and solve $T\\mathbf{s} = \\mathbf{s}$ with $\\sum s_i = 1$ for long-run market shares.',
+              diagramType: 'financial-tvm',
+              keyPoints: [
+                'Each column of transition matrix $T$ must sum to $1$.',
+                'Steady state satisfies $T\\mathbf{s} = \\mathbf{s}$ and $a + b = 1$.'
+              ],
+              workedExample: {
+                problem: '10% of A moves to B and 15% of B moves to A annually. Find steady state $(a, b)$.',
+                steps: [
+                  'Balance flows: $0.10a = 0.15b \\implies a = 1.5b$.',
+                  'Substitute into $a + b = 1 \\implies 2.5b = 1 \\implies b = 0.40,\\; a = 0.60$.'
+                ]
+              }
+            }
+          }
+        ]
+      },
+      {
+        id: 'ib-ai-topic3-4',
+        title: 'Topics 3 & 4: Voronoi, Graphs & Hypothesis Testing',
+        skills: [
+          {
+            id: 'ib-ai-voronoi',
+            title: 'Voronoi Edges & Optimal Vertices',
+            sectionId: 'ib-ai-sl',
+            lesson: {
+              summary: 'Find perpendicular bisectors between sites and intersect them to locate Voronoi vertices maximizing minimum distance.',
+              diagramType: 'voronoi',
+              keyPoints: [
+                'Midpoint $M = (\\frac{x_1+x_2}{2}, \\frac{y_1+y_2}{2})$, normal gradient $m_\\perp = -\\frac{1}{m_{CD}}$.',
+                'Toxic-waste / optimal-site problems always compare distances at Voronoi vertices.'
+              ],
+              workedExample: {
+                problem: 'Find the perpendicular bisector of $C(26, -10)$ and $D(42, -2)$.',
+                steps: [
+                  '$M = (34, -6)$ and $m_{CD} = \\frac{-2 - (-10)}{42 - 26} = \\frac{1}{2}$.',
+                  'Normal gradient $m_\\perp = -2$, so $y + 6 = -2(x - 34) \\implies y = -2x + 62$.'
+                ]
+              }
+            }
+          },
+          {
+            id: 'ib-ai-stats',
+            title: 'Binomial Hypothesis Testing (HL)',
+            sectionId: 'ib-ai-hl',
+            lesson: {
+              summary: 'Determine critical regions with $\\Pr(X \\le r) \\le \\alpha$ (`binomInv`) and test observed statistics against $H_0$.',
+              diagramType: 'logs-exp',
+              keyPoints: [
+                'Critical region must have tail probability strictly $\\le \\alpha$.',
+                'If $x_{\\text{obs}}$ falls outside the critical region ($p$-value $> \\alpha$), fail to reject $H_0$.'
+              ],
+              workedExample: {
+                problem: 'For $H_0: p = 0.65, H_1: p < 0.65$ with $n = 18, \\alpha = 5\\%$, given $\\Pr(X \\le 7) = 0.0212$ and $\\Pr(X \\le 8) = 0.0591$, state the critical region.',
+                steps: [
+                  'Since $0.0212 \\le 0.05 < 0.0591$, the largest integer in the lower tail is $7$.',
+                  'Critical region: $X \\le 7$.'
+                ]
+              }
+            }
+          },
+          {
+            id: 'ib-ai-graphs',
+            title: 'TSP Deleted-Vertex Lower Bound (HL)',
+            sectionId: 'ib-ai-hl',
+            lesson: {
+              summary: 'Compute a TSP lower bound by deleting a vertex, finding the MST on the remainder, and reconnecting the two lightest edges.',
+              diagramType: 'voronoi',
+              keyPoints: [
+                '$\\text{LB} = \\text{MST}(G \\setminus \\{v\\}) + e_{\\min,1}(v) + e_{\\min,2}(v)$.',
+                'If a valid Hamiltonian cycle equals the lower bound, it is guaranteed optimal.'
+              ],
+              workedExample: {
+                problem: 'Deleting $A$ leaves MST weight $39$. Lightest edges to $A$ are $14$ and $16$. Find the lower bound.',
+                steps: [
+                  '$\\text{LB} = 39 + 14 + 16 = 69$.',
+                  'Any valid Hamiltonian cycle of weight $69$ is therefore optimal.'
+                ]
+              }
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    id: 'ib-physics',
+    shortName: 'IB Physics',
+    name: 'IB Physics (SL & HL · 2025 Syllabus)',
+    provider: 'IB',
+    color: '#3b82f6',
+    tagline: '2025 Syllabus · Calculator Allowed · IB SI Units',
+    calculatorAllowed: true,
+    scoring: { label: '+1 correct · 0 wrong (2025 IB Policy)', correct: 1, wrong: 0 },
+    examSections: [
+      { id: 'ib-phys-sl', name: '2025 SL Themes (Motion, Gas, SHM)', questions: 4, calculator: true },
+      { id: 'ib-phys-hl', name: '2025 HL Themes (Fields, Quantum)', questions: 2, calculator: true }
+    ],
+    modules: [
+      {
+        id: 'ib-phys-theme-a-b-c',
+        title: 'Themes A–C: Motion, Matter & Waves',
+        skills: [
+          {
+            id: 'ib-phys-motion',
+            title: 'Forces on Inclines & Friction',
+            sectionId: 'ib-phys-sl',
+            lesson: {
+              summary: 'Separate static ($\\mu_s$) and dynamic ($\\mu_d$) friction, resolve $mg\\sin\\theta$, and report IB units ($\\text{m s}^{-2}$).',
+              diagramType: 'incline-forces',
+              keyPoints: [
+                'Component along slope: $W_\\parallel = mg\\sin\\theta$; normal reaction $R = mg\\cos\\theta$.',
+                'Use $\\mu_d$ once sliding begins: $a = g(\\sin\\theta - \\mu_d\\cos\\theta)$.'
+              ],
+              workedExample: {
+                problem: 'Find the acceleration of a $3.0\\text{ kg}$ block sliding down a $30^\\circ$ slope with $\\mu_d = 0.40$ ($g=9.8\\text{ m s}^{-2}$).',
+                steps: [
+                  '✓ $W_\\parallel = 3.0 \\times 9.8 \\sin 30^\\circ = 14.7\\text{ N}$; $R = 3.0 \\times 9.8 \\cos 30^\\circ = 25.46\\text{ N}$.',
+                  '✓ $F_d = 0.40 \\times 25.46 = 10.18\\text{ N}$.',
+                  '✓ $a = (14.7 - 10.18)/3.0 = 1.5\\text{ m s}^{-2}$.'
+                ]
+              }
+            }
+          },
+          {
+            id: 'ib-phys-gas',
+            title: 'Ideal Gas Model & Mixtures',
+            sectionId: 'ib-phys-sl',
+            lesson: {
+              summary: 'Apply $PV = nRT$ and mole conservation across isothermal expansions and gas mixtures.',
+              diagramType: 'logs-exp',
+              keyPoints: [
+                'For isothermal processes ($T$ const), $P \\propto \\frac{n}{V}$.',
+                'When a balloon bursts inside a rigid chamber, combine $n_{\\text{total}} = n_1 + n_2$ in total volume.'
+              ],
+              workedExample: {
+                problem: '4.0 mol He at $P_0, V_0$ bursts into a $3V_0$ tank holding 2.0 mol air at constant $T$. Find $P_{\\text{final}}$.',
+                steps: [
+                  '✓ Initial balloon: $P_0 V_0 = 4.0 RT$.',
+                  '✓ Final mixture: $n_{\\text{total}} = 6.0\\text{ mol}$ in $3V_0$.',
+                  '✓ $P_{\\text{final}} = \\frac{6.0}{3 \\times 4.0} P_0 = 0.50 P_0$.'
+                ]
+              }
+            }
+          },
+          {
+            id: 'ib-phys-shm',
+            title: 'Simple Harmonic Motion & Pendulums',
+            sectionId: 'ib-phys-sl',
+            lesson: {
+              summary: 'Extract $k/m$ from $a$-$x$ graph gradients and propagate fractional changes through $T = 2\\pi\\sqrt{L/g}$.',
+              diagramType: 'shm-wave',
+              keyPoints: [
+                'SHM condition: $a = -\\omega^2 x = -\\frac{k}{m}x$ (straight line through origin, negative slope).',
+                'Small fractional change: $\\frac{\\Delta T}{T} \\approx \\frac{1}{2}\\frac{\\Delta L}{L}$.'
+              ],
+              workedExample: {
+                problem: 'A $2.0\\text{ kg}$ mass has $a = -5.0\\text{ m s}^{-2}$ at $x = +0.060\\text{ m}$. Find $k$.',
+                steps: [
+                  '✓ Gradient $= a/x = -k/m$.',
+                  '✓ $k = 2.0 \\times (5.0 / 0.060) = 167\\text{ N m}^{-1}$.'
+                ]
+              }
+            }
+          }
+        ]
+      },
+      {
+        id: 'ib-phys-theme-d-e',
+        title: 'Themes D–E: Fields & Quantum (HL)',
+        skills: [
+          {
+            id: 'ib-phys-fields',
+            title: 'Gravitational Fields & Orbital Mechanics',
+            sectionId: 'ib-phys-hl',
+            lesson: {
+              summary: 'Equate Newton universal gravitation with centripetal force to derive Kepler III and orbital speed.',
+              diagramType: 'shm-wave',
+              keyPoints: [
+                '$\\frac{GMm}{r^2} = \\frac{mv^2}{r} = m\\omega^2 r$ where $\\omega = \\frac{2\\pi}{T}$.',
+                'Orbital period $T = 2\\pi\\sqrt{\\frac{r^3}{GM}}$ is independent of satellite mass $m$.'
+              ],
+              workedExample: {
+                problem: 'Derive the orbital period $T$ of mass $m$ orbiting mass $M$ at radius $r$.',
+                steps: [
+                  '✓ $\\frac{GMm}{r^2} = m\\left(\\frac{4\\pi^2 r}{T^2}\\right)$.',
+                  '✓ Rearranging gives $T^2 = \\frac{4\\pi^2 r^3}{GM} \\implies T = 2\\pi\\sqrt{\\frac{r^3}{GM}}$.'
+                ]
+              }
+            }
+          },
+          {
+            id: 'ib-phys-quantum',
+            title: 'Photoelectric Effect & Matter Waves',
+            sectionId: 'ib-phys-hl',
+            lesson: {
+              summary: 'Relate threshold frequency $f_c$ to work function $\\phi = hf_c$, stopping potential $eV_s$, and de Broglie $\\lambda = h/\\sqrt{2mE}$.',
+              diagramType: 'quantum-photo',
+              keyPoints: [
+                '$E_{k,\\max} = hf - \\phi = eV_s$.',
+                'Show-that proofs must display one extra s.f. before rounding (e.g. $6.66 \\times 10^{-10}\\text{ m} \\approx 6.7 \\times 10^{-10}\\text{ m}$).'
+              ],
+              workedExample: {
+                problem: 'Light of $f = 7.50\\times 10^{14}\\text{ Hz}$ hits a metal with $f_c = 5.20\\times 10^{14}\\text{ Hz}$. Find $V_s$.',
+                steps: [
+                  '✓ $E_{k,\\max} = h(f - f_c) = 6.63\\times 10^{-34} \\times 2.30\\times 10^{14} = 1.525\\times 10^{-19}\\text{ J}$.',
+                  '✓ $V_s = E_{k,\\max}/e = (1.525\\times 10^{-19})/(1.60\\times 10^{-19}) = 0.95\\text{ V}$.'
+                ]
+              }
+            }
+          }
+        ]
+      }
+    ]
+  }
+];
+
+export function getTrackById(id) {
+  return EXAM_TRACKS.find(t => t.id === id) || EXAM_TRACKS[0];
+}
+
+export function getAllSkills(trackId) {
+  const track = getTrackById(trackId);
+  const list = [];
+  for (const mod of track.modules) {
+    for (const sk of mod.skills) {
+      list.push({
+        ...sk,
+        moduleId: mod.id,
+        moduleTitle: mod.title,
+        trackId: track.id,
+        trackName: track.shortName
+      });
+    }
+  }
+  return list;
+}

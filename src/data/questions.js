@@ -1,0 +1,349 @@
+export const QUESTION_BANK = [
+  // ================= CISIA TOLC STARTERS =================
+  {
+    id: 'ti-q1',
+    trackId: 'tolc-i',
+    moduleId: 'ti-mod-algebra',
+    skillId: 'ti-algebra-logs',
+    sectionId: 'ti-math',
+    difficulty: 'Easy',
+    estSeconds: 90,
+    prompt: 'Solve for real $x$: $\\log_2(x - 1) + \\log_2(x + 1) = 3$.',
+    options: ['$x = 3$', '$x = \\pm 3$', '$x = 4$', '$x = 2$'],
+    correctIndex: 0,
+    hints: ['Combine the two logs into $\\log_2((x-1)(x+1))$, then check $x - 1 > 0$.'],
+    explanation: '$\\log_2(x^2 - 1) = 3 \\implies x^2 - 1 = 8 \\implies x = \\pm 3$. Since $x - 1 > 0$ requires $x > 1$, only $x = 3$ is valid.'
+  },
+  {
+    id: 'ti-q2',
+    trackId: 'tolc-i',
+    moduleId: 'ti-mod-algebra',
+    skillId: 'ti-algebra-logs',
+    sectionId: 'ti-math',
+    difficulty: 'Medium',
+    estSeconds: 100,
+    prompt: 'If $3^{2x} - 4 \\cdot 3^x + 3 = 0$, what is the sum of all real solutions for $x$?',
+    options: ['$1$', '$0$', '$3$', '$4$'],
+    correctIndex: 0,
+    hints: ['Substitute $t = 3^x > 0$ to form a quadratic in $t$.'],
+    explanation: 'Let $t = 3^x$. Then $t^2 - 4t + 3 = 0 \\implies (t-1)(t-3) = 0$, giving $3^x = 1 \\implies x = 0$ and $3^x = 3 \\implies x = 1$. Sum $= 0 + 1 = 1$.'
+  },
+  {
+    id: 'ts-q1',
+    trackId: 'tolc-s',
+    moduleId: 'ts-mod-functions',
+    skillId: 'ts-quadratics',
+    sectionId: 'ts-math',
+    difficulty: 'Medium',
+    estSeconds: 95,
+    prompt: 'For which values of $k$ does $x^2 - 6x + k > 0$ hold for every real $x$?',
+    options: ['$k > 9$', '$k \\ge 9$', '$k < 9$', '$k > 36$'],
+    correctIndex: 0,
+    hints: ['An upward parabola stays strictly above the x-axis when its discriminant $\\Delta < 0$.'],
+    explanation: 'Require $\\Delta = (-6)^2 - 4(1)(k) < 0 \\implies 36 - 4k < 0 \\implies k > 9$.'
+  },
+  {
+    id: 'tm-q1',
+    trackId: 'tolc-med',
+    moduleId: 'tm-mod-stoich',
+    skillId: 'tm-ph-moles',
+    sectionId: 'tm-chem',
+    difficulty: 'Easy',
+    estSeconds: 85,
+    prompt: 'What is the pH of a $0.005\\text{ M}$ aqueous solution of $\\text{H}_2\\text{SO}_4$ assuming complete dissociation of both protons?',
+    options: ['$2.0$', '$2.3$', '$1.7$', '$3.0$'],
+    correctIndex: 0,
+    hints: ['Each mole of $\\text{H}_2\\text{SO}_4$ releases $2$ moles of $\\text{H}^+$.'],
+    explanation: '$[\\text{H}^+] = 2 \\times 0.005\\text{ M} = 0.01\\text{ M} = 10^{-2}\\text{ M}$, so $\\text{pH} = -\\log_{10}(10^{-2}) = 2.0$.'
+  },
+
+  // ================= IB MATH AA =================
+  {
+    id: 'ib-aa-q1',
+    trackId: 'ib-math-aa',
+    moduleId: 'ib-aa-topic1',
+    skillId: 'ib-aa-logs',
+    sectionId: 'ib-aa-p1',
+    difficulty: 'Easy',
+    estSeconds: 110,
+    prompt: '[Paper 1 · Calculator Not Allowed] Given $\\log_a 2 = 5$ ($a > 0, a \\neq 1$), find the exact value of $\\log_a 32 + \\log_{\\sqrt{a}} 2$.',
+    options: ['$35$', '$30$', '$27.5$', '$160$'],
+    correctIndex: 0,
+    hints: ['Write $32 = 2^5$, and convert $\\log_{\\sqrt{a}} 2$ using change-of-base to base $a$.'],
+    explanation: '$\\log_a 32 = \\log_a(2^5) = 5\\log_a 2 = 25$. Next, $\\log_{\\sqrt{a}} 2 = \\frac{\\log_a 2}{\\log_a(a^{1/2})} = \\frac{5}{1/2} = 10$. Total $= 25 + 10 = 35$.'
+  },
+  {
+    id: 'ib-aa-q2',
+    trackId: 'ib-math-aa',
+    moduleId: 'ib-aa-topic1',
+    skillId: 'ib-aa-logs',
+    sectionId: 'ib-aa-p1',
+    difficulty: 'Hard',
+    estSeconds: 150,
+    prompt: '[Paper 1 · Calculator Not Allowed] For what value of $k$ does the equation $\\log_2(x^2 - 4x + k) = 3$ have a unique real solution?',
+    options: ['$k = 12$', '$k = 4$', '$k = 8$', '$k = 14$'],
+    correctIndex: 0,
+    hints: ['Convert $\\log_2(\\dots) = 3$ to exponential form first, then set $\\Delta = 0$ on the resulting quadratic.'],
+    explanation: '$x^2 - 4x + k = 2^3 = 8 \\implies x^2 - 4x + (k - 8) = 0$. A unique root requires $\\Delta = (-4)^2 - 4(1)(k-8) = 0 \\implies 16 - 4k + 32 = 0 \\implies k = 12$. At $k=12$, $x=2$ gives argument $8 > 0$, so valid.'
+  },
+  {
+    id: 'ib-aa-q3',
+    trackId: 'ib-math-aa',
+    moduleId: 'ib-aa-topic1',
+    skillId: 'ib-aa-complex',
+    sectionId: 'ib-aa-p1',
+    difficulty: 'Medium',
+    estSeconds: 150,
+    prompt: '[HL · Paper 1 · Calculator Not Allowed] The three complex roots of $z^3 + 64 = 0$ form the vertices of a triangle on the Argand diagram. Find the exact area of this triangle.',
+    options: ['$12\\sqrt{3}$', '$24\\sqrt{3}$', '$4\\sqrt{3}$', '$12$'],
+    correctIndex: 0,
+    hints: ['Each root has modulus $R = 64^{1/3} = 4$ and adjacent roots are separated by $\\frac{2\\pi}{3}$ radians.'],
+    explanation: 'Writing $z^3 = 64(\\cos\\pi + i\\sin\\pi)$, de Moivre gives three roots of modulus $R = 4$ separated by $\\frac{2\\pi}{3}$. Decomposing into 3 congruent triangles: $\\text{Area} = 3 \\cdot \\frac{1}{2}(4)(4)\\sin\\left(\\frac{2\\pi}{3}\\right) = 24 \\cdot \\frac{\\sqrt{3}}{2} = 12\\sqrt{3}$.'
+  },
+  {
+    id: 'ib-aa-q4',
+    trackId: 'ib-math-aa',
+    moduleId: 'ib-aa-topic1',
+    skillId: 'ib-aa-complex',
+    sectionId: 'ib-aa-p1',
+    difficulty: 'Easy',
+    estSeconds: 100,
+    prompt: '[HL · Paper 1 · Calculator Not Allowed] In Cartesian form, which cube root of $z^3 = 1$ lies in the second quadrant ($\\text{Re}(z) < 0$, $\\text{Im}(z) > 0$)?',
+    options: [
+      '$-\\frac{1}{2} + \\frac{\\sqrt{3}}{2}i$',
+      '$\\frac{1}{2} + \\frac{\\sqrt{3}}{2}i$',
+      '$-\\frac{\\sqrt{3}}{2} + \\frac{1}{2}i$',
+      '$-\\frac{1}{2} - \\frac{\\sqrt{3}}{2}i$'
+    ],
+    correctIndex: 0,
+    hints: ['Apply de Moivre to $1 = \\cos 0 + i\\sin 0$ for $k = 0, 1, 2$ and pick $\\theta = \\frac{2\\pi}{3}$.'],
+    explanation: 'The roots are $\\cos\\left(\\frac{2k\\pi}{3}\\right) + i\\sin\\left(\\frac{2k\\pi}{3}\\right)$. At $k=1$, $\\theta = \\frac{2\\pi}{3}$ lies in Quadrant II: $\\cos\\frac{2\\pi}{3} + i\\sin\\frac{2\\pi}{3} = -\\frac{1}{2} + \\frac{\\sqrt{3}}{2}i$.'
+  },
+  {
+    id: 'ib-aa-q5',
+    trackId: 'ib-math-aa',
+    moduleId: 'ib-aa-topic5',
+    skillId: 'ib-aa-calc',
+    sectionId: 'ib-aa-p1',
+    difficulty: 'Medium',
+    estSeconds: 140,
+    prompt: '[HL · Paper 1 · Calculator Not Allowed] Using the substitution $u = \\sqrt{x} - 1$, find the exact value of $\\int_1^4 \\frac{\\sqrt{\\sqrt{x} - 1}}{\\sqrt{x}}\\,dx$.',
+    options: ['$\\frac{4}{3}$', '$\\frac{2}{3}$', '$\\frac{8}{3}$', '$\\frac{1}{3}$'],
+    correctIndex: 0,
+    hints: ['Differentiate $u = x^{1/2} - 1$ to express $\\frac{dx}{\\sqrt{x}}$ in terms of $du$, and update limits $x=1, 4$.'],
+    explanation: '$\\frac{du}{dx} = \\frac{1}{2\\sqrt{x}} \\implies \\frac{dx}{\\sqrt{x}} = 2\\,du$. Limits transform: $x=1 \\to u=0$ and $x=4 \\to u=1$. Thus $\\int_0^1 2 u^{1/2}\\,du = 2\\left[\\frac{2}{3}u^{3/2}\\right]_0^1 = \\frac{4}{3}$.'
+  },
+  {
+    id: 'ib-aa-q6',
+    trackId: 'ib-math-aa',
+    moduleId: 'ib-aa-topic5',
+    skillId: 'ib-aa-calc',
+    sectionId: 'ib-aa-p2',
+    difficulty: 'Medium',
+    estSeconds: 150,
+    prompt: '[Paper 2 · Calculator Allowed] A particle moves along a straight line with velocity $v(t) = 3t^2 - 12t + 9\\text{ m s}^{-1}$ for $t \\ge 0$. What is the total distance travelled during the first $4$ seconds?',
+    options: ['$12\\text{ m}$', '$4\\text{ m}$', '$8\\text{ m}$', '$16\\text{ m}$'],
+    correctIndex: 0,
+    hints: ['Factor $v(t) = 3(t-1)(t-3)$ to find where the particle reverses direction, then integrate $|v(t)|$.'],
+    explanation: '$v(t) = 0$ at $t=1$ and $t=3$. Integrating $s(t) = t^3 - 6t^2 + 9t$: on $[0,1]$, $\\Delta s = 4$; on $[1,3]$, $\\Delta s = 0 - 4 = -4$; on $[3,4]$, $\\Delta s = 4 - 0 = 4$. Total distance $= |4| + |-4| + |4| = 12\\text{ m}$.'
+  },
+
+  // ================= IB MATH AI =================
+  {
+    id: 'ib-ai-q1',
+    trackId: 'ib-math-ai',
+    moduleId: 'ib-ai-topic1',
+    skillId: 'ib-ai-finance',
+    sectionId: 'ib-ai-sl',
+    difficulty: 'Easy',
+    estSeconds: 120,
+    prompt: '[Calculator Allowed] Plan A invests $50\\,000\\text{ AUD}$ at $5\\%$ nominal annual interest compounded annually. Plan B starts at $50\\,000\\text{ AUD}$ and adds a fixed $3\\,000\\text{ AUD}$ each year. In which year $n$ ($n \\in \\mathbb{Z}^+$) does Plan A first exceed Plan B?',
+    options: ['$9\\text{th year}$', '$8\\text{th year}$', '$10\\text{th year}$', '$7\\text{th year}$'],
+    correctIndex: 0,
+    hints: ['Solve $50\\,000(1.05)^n > 50\\,000 + 3000n$ via GDC or test $n=8$ and $n=9$.'],
+    explanation: 'At $n=8$: $50\\,000(1.05)^8 \\approx 73\\,873 < 74\\,000$. At $n=9$: $50\\,000(1.05)^9 \\approx 77\\,566 > 77\\,000$. By GDC intersect, $n > 8.20$, so Plan A first exceeds Plan B in the $9\\text{th year}$.'
+  },
+  {
+    id: 'ib-ai-q2',
+    trackId: 'ib-math-ai',
+    moduleId: 'ib-ai-topic1',
+    skillId: 'ib-ai-finance',
+    sectionId: 'ib-ai-sl',
+    difficulty: 'Medium',
+    estSeconds: 140,
+    prompt: '[Calculator Allowed] A $60\\,000\\text{ EUR}$ car loan is repaid over $5$ years with monthly payments at $6\\%$ nominal annual interest compounded monthly. Using TVM ($N=60, I\\%=6, PV=60000, FV=0, P/Y=C/Y=12$), what is the monthly payment to the nearest euro?',
+    options: ['$1160\\text{ EUR}$', '$1000\\text{ EUR}$', '$1300\\text{ EUR}$', '$1060\\text{ EUR}$'],
+    correctIndex: 0,
+    hints: ['Use $PMT = \\frac{PV \\cdot i}{1 - (1+i)^{-N}}$ with monthly rate $i = 0.06/12 = 0.005$ and $N=60$.'],
+    explanation: 'With $i = 0.005$ and $N = 60$, $(1.005)^{-60} \\approx 0.74137$. Thus $PMT = \\frac{60000 \\times 0.005}{1 - 0.74137} = \\frac{300}{0.25863} \\approx 1159.97 \\approx 1160\\text{ EUR}$ [by using G.D.C. TVM Solver].'
+  },
+  {
+    id: 'ib-ai-q3',
+    trackId: 'ib-math-ai',
+    moduleId: 'ib-ai-topic3-4',
+    skillId: 'ib-ai-voronoi',
+    sectionId: 'ib-ai-sl',
+    difficulty: 'Hard',
+    estSeconds: 150,
+    prompt: '[Calculator Allowed] On a Voronoi map, towns $C(26, -10)$ and $D(42, -2)$ share a boundary $PB(C,D)$, while $PB(A,D)$ has equation $y = x - 25$. Find the coordinates of the Voronoi vertex where $PB(C,D)$ intersects $PB(A,D)$.',
+    options: ['$(29, 4)$', '$(34, -6)$', '$(21, -4)$', '$(17, -8)$'],
+    correctIndex: 0,
+    hints: ['Compute midpoint $M$ and perpendicular gradient $m_\\perp = -1/m_{CD}$ first, then intersect with $y = x - 25$.'],
+    explanation: 'Midpoint $M = (34, -6)$ and $m_{CD} = \\frac{-2 - (-10)}{42 - 26} = \\frac{1}{2}$, so $m_\\perp = -2$. Thus $PB(C,D)$ is $y + 6 = -2(x - 34) \\implies y = -2x + 62$. Intersecting with $y = x - 25$ gives $3x = 87 \\implies x = 29, y = 4$, vertex $(29, 4)$.'
+  },
+  {
+    id: 'ib-ai-q4',
+    trackId: 'ib-math-ai',
+    moduleId: 'ib-ai-topic3-4',
+    skillId: 'ib-ai-stats',
+    sectionId: 'ib-ai-hl',
+    difficulty: 'Medium',
+    estSeconds: 130,
+    prompt: '[HL · Calculator Allowed] A one-tailed binomial test at $\\alpha = 5\\%$ tests $H_0: p = 0.65$ against $H_1: p < 0.65$ with $n = 18$. Given $\\Pr(X \\le 7) = 0.0212$ and $\\Pr(X \\le 8) = 0.0591$, state the critical region and conclusion if $x_{\\text{obs}} = 8$.',
+    options: [
+      'Critical region $X \\le 7$; fail to reject $H_0$',
+      'Critical region $X \\le 8$; reject $H_0$',
+      'Critical region $X \\le 7$; reject $H_0$',
+      'Critical region $X \\ge 15$; fail to reject $H_0$'
+    ],
+    correctIndex: 0,
+    hints: ['Lower-tail critical region requires $\\Pr(X \\le r) \\le 0.05$ (`binomInv(0.05, 18, 0.65)`).'],
+    explanation: 'Since $\\Pr(X \\le 7) = 0.0212 \\le 0.05 < 0.0591 = \\Pr(X \\le 8)$, the critical region is $X \\le 7$. Because $x_{\\text{obs}} = 8 > 7$ ($p$-value $0.0591 > 0.05$), fail to reject $H_0$.'
+  },
+  {
+    id: 'ib-ai-q5',
+    trackId: 'ib-math-ai',
+    moduleId: 'ib-ai-topic3-4',
+    skillId: 'ib-ai-graphs',
+    sectionId: 'ib-ai-hl',
+    difficulty: 'Medium',
+    estSeconds: 120,
+    prompt: '[HL · Calculator Allowed] Using the deleted-vertex algorithm on $K_5$, vertex $A$ is removed. The MST of $\\{B,C,D,E\\}$ has weight $39$, and the four edges incident to $A$ have weights $14, 16, 19, 23$. If the Hamiltonian cycle $ABCEDA$ has weight $69$, what is the valid conclusion?',
+    options: [
+      'Lower bound is $69$, so $ABCEDA$ is an optimal TSP tour of weight $69$',
+      'Lower bound is $72$, so $ABCEDA$ is invalid',
+      'Lower bound is $53$, so optimal weight lies strictly below $69$',
+      'Lower bound is $69$, so $ABCEDA$ is only a non-optimal upper bound'
+    ],
+    correctIndex: 0,
+    hints: ['Add the two smallest edges incident to deleted vertex $A$ to the MST weight.'],
+    explanation: 'Deleted-vertex lower bound $= \\text{MST}(\\{B,C,D,E\\}) + 14 + 16 = 39 + 30 = 69$. Because valid cycle $ABCEDA$ achieves weight $69$, lower bound $=$ upper bound, proving $69$ is optimal.'
+  },
+  {
+    id: 'ib-ai-q6',
+    trackId: 'ib-math-ai',
+    moduleId: 'ib-ai-topic1',
+    skillId: 'ib-ai-matrices',
+    sectionId: 'ib-ai-hl',
+    difficulty: 'Medium',
+    estSeconds: 130,
+    prompt: '[HL · Calculator Allowed] Each year in a two-provider market ($A$ and $B$), $10\\%$ of $A$ switches to $B$ and $15\\%$ of $B$ switches to $A$. Find the long-term steady-state proportions $(a, b)$.',
+    options: ['$(0.60, 0.40)$', '$(0.40, 0.60)$', '$(0.525, 0.475)$', '$(0.50, 0.50)$'],
+    correctIndex: 0,
+    hints: ['Solve $T\\mathbf{s} = \\mathbf{s}$ using $0.90a + 0.15b = a$ and $a + b = 1$.'],
+    explanation: 'From $0.90a + 0.15b = a$, we get $0.10a = 0.15b \\implies a = 1.5b$. Substituting into $a + b = 1$ gives $2.5b = 1 \\implies b = 0.40$ and $a = 0.60$. (Note $(0.525, 0.475)$ is only the 1-year state from a 50/50 split.)'
+  },
+
+  // ================= IB PHYSICS 2025 =================
+  {
+    id: 'ib-phys-q1',
+    trackId: 'ib-physics',
+    moduleId: 'ib-phys-theme-a-b-c',
+    skillId: 'ib-phys-motion',
+    sectionId: 'ib-phys-sl',
+    difficulty: 'Medium',
+    estSeconds: 130,
+    prompt: '[2025 Syllabus · Calculator Allowed] A $3.0\\text{ kg}$ block slides down a rough $30^\\circ$ incline ($g = 9.8\\text{ m s}^{-2}$) with coefficient of dynamic friction $\\mu_d = 0.40$. What is its acceleration down the slope (to 2 s.f.)?',
+    options: ['$1.5\\text{ m s}^{-2}$', '$4.9\\text{ m s}^{-2}$', '$3.4\\text{ m s}^{-2}$', '$8.3\\text{ m s}^{-2}$'],
+    correctIndex: 0,
+    hints: ['Resolve weight along the plane ($mg\\sin 30^\\circ$) and subtract dynamic friction ($\\mu_d mg\\cos 30^\\circ$).'],
+    explanation: '✓ $W_\\parallel = mg\\sin 30^\\circ = 3.0(9.8)(0.5) = 14.7\\text{ N}$.\n✓ $R = mg\\cos 30^\\circ = 25.46\\text{ N}$, so $F_d = 0.40 \\times 25.46 = 10.18\\text{ N}$.\n✓ $a = \\frac{14.7 - 10.18}{3.0} = 1.51\\text{ m s}^{-2} \\approx 1.5\\text{ m s}^{-2}$.'
+  },
+  {
+    id: 'ib-phys-q2',
+    trackId: 'ib-physics',
+    moduleId: 'ib-phys-theme-a-b-c',
+    skillId: 'ib-phys-gas',
+    sectionId: 'ib-phys-sl',
+    difficulty: 'Medium',
+    estSeconds: 140,
+    prompt: '[2025 Syllabus · Calculator Allowed] A balloon holds $4.0\\text{ mol}$ of He at volume $V_0$ and pressure $P_0 = 100\\text{ kPa}$ inside a rigid tank of total volume $3V_0$. Air outside the balloon is pumped down to $n_{\\text{air}} = 2.0\\text{ mol}$ when the balloon bursts isothermally. Find the final pressure in the tank.',
+    options: ['$50\\text{ kPa}$', '$33\\text{ kPa}$', '$150\\text{ kPa}$', '$67\\text{ kPa}$'],
+    correctIndex: 0,
+    hints: ['Sum total moles $n_{\\text{total}} = n_{\\text{He}} + n_{\\text{air}}$ inside total volume $3V_0$ at constant temperature $T$.'],
+    explanation: '✓ Initially for the balloon: $P_0 V_0 = 4.0 RT$.\n✓ After bursting, $n_{\\text{total}} = 4.0 + 2.0 = 6.0\\text{ mol}$ occupy $3V_0$ at the same $T$.\n✓ $P_{\\text{final}}(3V_0) = 6.0 RT \\implies P_{\\text{final}} = \\frac{6.0}{3 \\times 4.0} P_0 = \\frac{1}{2}(100\\text{ kPa}) = 50\\text{ kPa}$.'
+  },
+  {
+    id: 'ib-phys-q3',
+    trackId: 'ib-physics',
+    moduleId: 'ib-phys-theme-a-b-c',
+    skillId: 'ib-phys-shm',
+    sectionId: 'ib-phys-sl',
+    difficulty: 'Hard',
+    estSeconds: 100,
+    prompt: '[2025 Paper 1A MCQ · Calculator Allowed] The length $L$ of a simple pendulum is increased by $16\\%$. What is the percentage increase in its period $T$ (to the nearest percent)?',
+    options: ['$8\\%$', '$16\\%$', '$4\\%$', '$32\\%$'],
+    correctIndex: 0,
+    hints: ['Use $T = 2\\pi\\sqrt{L/g}$: compare $\\sqrt{1.16}$ or apply $\\frac{\\Delta T}{T} \\approx \\frac{1}{2}\\frac{\\Delta L}{L}$.'],
+    explanation: '✓ Since $T \\propto L^{1/2}$, $T_{\\text{new}} = T\\sqrt{1.16} \\approx 1.077 T$, an increase of $7.7\\% \\approx 8\\%$ (matches fractional approximation $\\frac{1}{2} \\times 16\\% = 8\\%$).'
+  },
+  {
+    id: 'ib-phys-q4',
+    trackId: 'ib-physics',
+    moduleId: 'ib-phys-theme-a-b-c',
+    skillId: 'ib-phys-shm',
+    sectionId: 'ib-phys-sl',
+    difficulty: 'Medium',
+    estSeconds: 120,
+    prompt: '[2025 Syllabus · Calculator Allowed] A $2.0\\text{ kg}$ mass on a vertical spring undergoes SHM. Its $a$-$x$ graph is a straight line through the origin passing through $(+0.060\\text{ m}, -5.0\\text{ m s}^{-2})$. Calculate the spring constant $k$ (to 3 s.f.).',
+    options: ['$167\\text{ N m}^{-1}$', '$83.3\\text{ N m}^{-1}$', '$0.30\\text{ N m}^{-1}$', '$333\\text{ N m}^{-1}$'],
+    correctIndex: 0,
+    hints: ['Combine Hooke’s law $F = -kx$ with Newton’s 2nd law $F = ma$ to interpret the gradient $a/x$.'],
+    explanation: '✓ $a = -\\frac{k}{m} x \\implies \\text{gradient} = -\\frac{k}{m}$.\n✓ $k = -m\\frac{a}{x} = 2.0 \\times \\frac{5.0}{0.060} = 166.7 \\approx 167\\text{ N m}^{-1}$.'
+  },
+  {
+    id: 'ib-phys-q5',
+    trackId: 'ib-physics',
+    moduleId: 'ib-phys-theme-d-e',
+    skillId: 'ib-phys-fields',
+    sectionId: 'ib-phys-hl',
+    difficulty: 'Medium',
+    estSeconds: 110,
+    prompt: '[HL · 2025 Syllabus · Calculator Allowed] A satellite of mass $m$ orbits a planet of mass $M$ in a circular orbit of radius $r$. Which expression gives the orbital period $T$?',
+    options: [
+      '$2\\pi\\sqrt{\\frac{r^3}{GM}}$',
+      '$2\\pi\\sqrt{\\frac{r^2}{GM}}$',
+      '$2\\pi\\sqrt{\\frac{GM}{r^3}}$',
+      '$2\\pi\\sqrt{\\frac{r^3}{Gm}}$'
+    ],
+    correctIndex: 0,
+    hints: ['Equate gravitational force $\\frac{GMm}{r^2}$ to centripetal force $m\\omega^2 r$ with $\\omega = \\frac{2\\pi}{T}$.'],
+    explanation: '✓ $\\frac{GMm}{r^2} = m\\left(\\frac{4\\pi^2 r}{T^2}\\right)$ («cancels satellite mass $m$»).\n✓ $T^2 = \\frac{4\\pi^2 r^3}{GM} \\implies T = 2\\pi\\sqrt{\\frac{r^3}{GM}}$.'
+  },
+  {
+    id: 'ib-phys-q6',
+    trackId: 'ib-physics',
+    moduleId: 'ib-phys-theme-d-e',
+    skillId: 'ib-phys-quantum',
+    sectionId: 'ib-phys-hl',
+    difficulty: 'Medium',
+    estSeconds: 135,
+    prompt: '[HL · 2025 Syllabus · Calculator Allowed] A photoelectric cathode has threshold frequency $f_c = 5.20\\times 10^{14}\\text{ Hz}$ and receives violet light at $f = 7.50\\times 10^{14}\\text{ Hz}$. Given $h = 6.63\\times 10^{-34}\\text{ J s}$ and $e = 1.60\\times 10^{-19}\\text{ C}$, calculate the stopping potential $V_s$ (to 2 s.f.).',
+    options: ['$0.95\\text{ V}$', '$3.1\\text{ V}$', '$2.2\\text{ V}$', '$1.5\\text{ V}$'],
+    correctIndex: 0,
+    hints: ['Apply $eV_s = E_{k,\\max} = h(f - f_c)$ and divide Joules by $e$ to obtain Volts.'],
+    explanation: '✓ $\\phi = hf_c$; $E_{k,\\max} = h(f - f_c) = 6.63\\times 10^{-34}(2.30\\times 10^{14}) = 1.525\\times 10^{-19}\\text{ J}$ («allow ECF from $\\phi$»).\n✓ $V_s = \\frac{1.525\\times 10^{-19}}{1.60\\times 10^{-19}} = 0.953\\text{ V} \\approx 0.95\\text{ V}$.'
+  }
+];
+
+export function getQuestionsForSkill(skillId, customQuestions = []) {
+  const custom = (customQuestions || []).filter(q => q.skillId === skillId);
+  const base = QUESTION_BANK.filter(q => q.skillId === skillId);
+  return [...custom, ...base];
+}
+
+export function getQuestionsForTrack(trackId, customQuestions = []) {
+  const custom = (customQuestions || []).filter(q => q.trackId === trackId);
+  const base = QUESTION_BANK.filter(q => q.trackId === trackId);
+  return [...custom, ...base];
+}
