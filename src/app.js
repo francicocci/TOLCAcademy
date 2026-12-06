@@ -1,9 +1,9 @@
 import { store, computeLevelInfo } from './state/store.js';
-import { renderDashboard, renderLearnView, wireDashboardAndLearnEvents } from './components/DashboardAndLearn.js';
-import { renderSanctuaryView, wireSanctuaryEvents } from './components/SanctuaryView.js';
-import { wireDragonRoomAnimations } from './components/DragonArt.js?v=19';
-import { renderExamView, wireExamEvents, ensureExamTimer } from './components/ExamSimulator.js';
-import { renderStatsView, wireStatsEvents } from './components/StatsView.js';
+import { renderDashboard, renderLearnView, wireDashboardAndLearnEvents } from './components/DashboardAndLearn.js?v=20';
+import { renderSanctuaryView, wireSanctuaryEvents } from './components/SanctuaryView.js?v=20';
+import { wireDragonRoomAnimations } from './components/DragonArt.js?v=20';
+import { renderExamView, wireExamEvents, ensureExamTimer } from './components/ExamSimulator.js?v=20';
+import { renderStatsView, wireStatsEvents } from './components/StatsView.js?v=20';
 import { renderBillingView, wireBillingEvents, selectCheckoutPlan } from './components/BillingView.js';
 import { renderBuilderView, wireBuilderEvents } from './components/ModuleBuilder.js';
 import { renderAssetsDrawer, wireAssetsEvents } from './components/AssetsDrawer.js';
@@ -50,12 +50,12 @@ function render() {
           <nav class="nav-pills" aria-label="Main Navigation">
             <a class="nav-btn" href="./index.html">Home</a>
             <button class="nav-btn ${state.activeView === 'dashboard' ? 'active' : ''}" data-nav="dashboard">Overview</button>
-            <button class="nav-btn ${state.activeView === 'learn' ? 'active' : ''}" data-nav="learn">Learn</button>
+            <button class="nav-btn ${state.activeView === 'learn' ? 'active' : ''}" data-nav="learn"><img class="ui-icon ui-icon-gamified" src="./assets/sprites/icon-books-pi.png?v=1" alt="" aria-hidden="true" />Learn</button>
             ${!isSerious ? `
-              <button class="nav-btn ${state.activeView === 'sanctuary' ? 'active' : ''}" data-nav="sanctuary">Sanctuary</button>
+              <button class="nav-btn ${state.activeView === 'sanctuary' ? 'active' : ''}" data-nav="sanctuary"><img class="ui-icon ui-icon-gamified" src="./assets/sprites/icon-sanctuary.png?v=1" alt="" aria-hidden="true" />Sanctuary</button>
             ` : ''}
-            <button class="nav-btn ${state.activeView === 'exam' ? 'active' : ''}" data-nav="exam">Exam</button>
-            <button class="nav-btn ${state.activeView === 'stats' ? 'active' : ''}" data-nav="stats">Stats</button>
+            <button class="nav-btn ${state.activeView === 'exam' ? 'active' : ''}" data-nav="exam"><img class="ui-icon ui-icon-gamified" src="./assets/sprites/icon-exam.png?v=1" alt="" aria-hidden="true" />Exam</button>
+            <button class="nav-btn ${state.activeView === 'stats' ? 'active' : ''}" data-nav="stats"><img class="ui-icon ui-icon-gamified" src="./assets/sprites/icon-abacus.png?v=1" alt="" aria-hidden="true" />Stats</button>
             <button class="nav-btn ${state.activeView === 'billing' ? 'active' : ''}" data-nav="billing">Plans</button>
             <button class="nav-btn ${state.activeView === 'builder' ? 'active' : ''}" data-nav="builder">Add</button>
           </nav>

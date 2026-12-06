@@ -144,6 +144,9 @@ body[data-mode="gamified"] .brand-mark {
 }
 
 .nav-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   border: 1px solid transparent;
   background: transparent;
   color: var(--text-muted);
@@ -973,13 +976,30 @@ body[data-mode="gamified"] .track-card:hover {
   image-rendering: pixelated;
 }
 
-.starberry-icon {
+.starberry-icon,
+.ui-icon {
   width: 18px;
   height: 18px;
   object-fit: contain;
   image-rendering: pixelated;
   vertical-align: -3px;
   flex-shrink: 0;
+}
+
+.ui-icon-lg {
+  width: 22px;
+  height: 22px;
+  vertical-align: -5px;
+}
+
+.ui-icon-title {
+  width: 24px;
+  height: 24px;
+  vertical-align: -5px;
+}
+
+body[data-mode="serious"] .ui-icon-gamified {
+  display: none;
 }
 
 .dragon-carousel {
@@ -2522,6 +2542,7 @@ body[data-mode="gamified"] {
 }
 
 body[data-mode="gamified"] .card,
+body[data-mode="gamified"] .streak-spotlight,
 body[data-mode="gamified"] .mode-switch-group,
 body[data-mode="gamified"] .asset-trigger-btn:first-of-type {
   position: relative;
@@ -2530,6 +2551,8 @@ body[data-mode="gamified"] .asset-trigger-btn:first-of-type {
 /* Crisp pixel-art botanical vines & carved brass math emblems overlayed along outer box rims */
 body[data-mode="gamified"] .mode-switch-group::after,
 body[data-mode="gamified"] .asset-trigger-btn:first-of-type::after,
+body[data-mode="gamified"] .streak-spotlight::after,
+body[data-mode="gamified"] .stats-overview-card::after,
 body[data-mode="gamified"] .dragon-hero-card::before,
 body[data-mode="gamified"] .dragon-hero-card::after,
 body[data-mode="gamified"] .main-wrap > div > .card:first-child::before,
@@ -2552,7 +2575,7 @@ body[data-mode="gamified"] .mode-switch-group::after {
   height: 36px;
   top: -21px;
   right: 4px;
-  background-image: url('../../assets/sprites/ui-vine-sprig.png?v=11');
+  background-image: url('../../assets/sprites/ui-vine-sprig.png?v=12');
   filter: drop-shadow(0 3px 4px rgba(18, 9, 6, 0.55));
 }
 
@@ -2561,7 +2584,25 @@ body[data-mode="gamified"] .asset-trigger-btn:first-of-type::after {
   height: 18px;
   top: -7px;
   right: -7px;
-  background-image: url('../../assets/sprites/ui-math-pi.png?v=10');
+  background-image: url('../../assets/sprites/ui-math-pi.png?v=12');
+}
+
+body[data-mode="gamified"] .streak-spotlight::after {
+  width: 24px;
+  height: 24px;
+  bottom: 7px;
+  right: 12px;
+  opacity: 0.78;
+  background-image: url('../../assets/sprites/ui-math-inf.png?v=12');
+}
+
+body[data-mode="gamified"] .stats-overview-card::after {
+  width: 112px;
+  height: 56px;
+  top: -18px;
+  right: 12px;
+  background-image: url('../../assets/sprites/ui-vine-sprig-lush.png?v=12');
+  filter: drop-shadow(0 3px 4px rgba(18, 9, 6, 0.55));
 }
 
 body[data-mode="gamified"] .dragon-hero-card::before,
@@ -2570,7 +2611,7 @@ body[data-mode="gamified"] .main-wrap > div > .card:first-child::before {
   height: 106px;
   top: -22px;
   left: -30px;
-  background-image: url('../../assets/sprites/ui-vine-corner.png?v=11');
+  background-image: url('../../assets/sprites/ui-vine-corner.png?v=12');
   filter: drop-shadow(0 3px 4px rgba(18, 9, 6, 0.55));
 }
 
@@ -2581,7 +2622,7 @@ body[data-mode="gamified"] .main-wrap > div > .card:first-child::after {
   bottom: 8px;
   right: 10px;
   opacity: 0.85;
-  background-image: url('../../assets/sprites/ui-math-pi.png?v=10');
+  background-image: url('../../assets/sprites/ui-math-pi.png?v=12');
 }
 
 body[data-mode="gamified"] .dragon-stage {
@@ -2594,7 +2635,7 @@ body[data-mode="gamified"] .dragon-stage::after {
   top: -20px;
   right: -28px;
   transform: scaleX(-1);
-  background-image: url('../../assets/sprites/ui-vine-corner.png?v=11');
+  background-image: url('../../assets/sprites/ui-vine-corner.png?v=12');
   filter: drop-shadow(0 3px 4px rgba(18, 9, 6, 0.55));
 }
 
@@ -2604,7 +2645,7 @@ body[data-mode="gamified"] .grid-2 > .card:nth-child(2)::after {
   top: 10px;
   right: 12px;
   opacity: 0.82;
-  background-image: url('../../assets/sprites/ui-math-sigma.png?v=10');
+  background-image: url('../../assets/sprites/ui-math-sigma.png?v=12');
 }
 
 body[data-mode="gamified"] .main-wrap > div > .card:nth-of-type(3)::before {
@@ -2613,7 +2654,7 @@ body[data-mode="gamified"] .main-wrap > div > .card:nth-of-type(3)::before {
   top: -8px;
   left: -6px;
   opacity: 0.9;
-  background-image: url('../../assets/sprites/ui-math-integral.png?v=10');
+  background-image: url('../../assets/sprites/ui-math-sqrt.png?v=12');
 }
 
 body[data-mode="gamified"] .main-wrap > div > .card:nth-of-type(3)::after {
@@ -2622,7 +2663,7 @@ body[data-mode="gamified"] .main-wrap > div > .card:nth-of-type(3)::after {
   top: -22px;
   right: -30px;
   transform: scaleX(-1);
-  background-image: url('../../assets/sprites/ui-vine-corner.png?v=11');
+  background-image: url('../../assets/sprites/ui-vine-corner.png?v=12');
   filter: drop-shadow(0 3px 4px rgba(18, 9, 6, 0.55));
 }
 
@@ -2640,6 +2681,12 @@ body[data-mode="gamified"] .main-wrap > div > .card:nth-of-type(3)::after {
     height: 66px;
     top: -14px;
     right: -12px;
+  }
+  body[data-mode="gamified"] .stats-overview-card::after {
+    width: 76px;
+    height: 38px;
+    top: -12px;
+    right: 8px;
   }
 }
 

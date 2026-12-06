@@ -1,7 +1,7 @@
 import { EXAM_TRACKS, getTrackById, getAllSkills } from '../data/curriculum.js';
 import { getQuestionsForSkill } from '../data/questions.js';
 import { computeLevelInfo, computeDayStreak, store } from '../state/store.js';
-import { renderDragonRoom } from './DragonArt.js?v=19';
+import { renderDragonRoom } from './DragonArt.js?v=20';
 import { renderConceptPlayer, getAnimationSteps } from './LessonDiagrams.js';
 import { renderRichText } from '../utils/mathRender.js';
 import { getCrossUnlockPlanId, getTrackBundle, isTrackUnlocked } from '../utils/billing.js';
@@ -114,7 +114,7 @@ export function renderDashboard(state) {
 
           <div class="flash-cta-box">
             <button class="btn btn-flash-practice" data-start-flash="${track.id}">
-              ⚡ 5-Min Flash Practice
+              <img class="ui-icon ui-icon-lg" src="./assets/sprites/icon-flash5.png?v=1" alt="" aria-hidden="true" /> 5-Min Flash Practice
             </button>
             <div class="small muted" style="text-align:center;">
               5 rapid ${track.shortName} Qs · 05:00 timer · +XP &amp; Streak
@@ -137,7 +137,7 @@ export function renderDashboard(state) {
               <div class="progress-track" style="margin-top:6px;"><div class="progress-fill" style="width:${lvlInfo.pct}%"></div></div>
               <div style="display:flex; gap:12px; margin-top:8px; font-size:0.84rem; flex-wrap:wrap; align-items:center;">
                 <span style="display:inline-flex; align-items:center; gap:5px;"><img class="starberry-icon" src="./assets/sprites/icon-starberry.png?v=1" alt="" aria-hidden="true" /> Starberries <strong>${state.dragon.starberries}</strong></span>
-                <span>Essence <strong>${state.dragon.essence}</strong></span>
+                <span style="display:inline-flex; align-items:center; gap:5px;"><img class="ui-icon" src="./assets/sprites/icon-scales.png?v=1" alt="" aria-hidden="true" /> Essence <strong>${state.dragon.essence}</strong></span>
                 <span class="streak-inline-pill">🔥 Run <strong>${state.dragon.streak}</strong></span>
                 <button class="btn btn-sm" data-dragon-care="feed" ${state.dragon.starberries <= 0 ? 'disabled' : ''}><img class="starberry-icon" src="./assets/sprites/icon-starberry.png?v=1" alt="" aria-hidden="true" /> Feed Berry</button>
               </div>

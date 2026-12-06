@@ -114,7 +114,7 @@ function renderExamSetup(state) {
     <div style="display:flex; flex-direction:column; gap:18px;">
       <div class="card">
         <div class="section-header">
-          <h1 class="h1">Practice Exam</h1>
+          <h1 class="h1" style="display:flex; align-items:center; gap:10px;"><img class="ui-icon ui-icon-title ui-icon-gamified" src="./assets/sprites/icon-exam.png?v=1" alt="" aria-hidden="true" /> Practice Exam</h1>
         </div>
 
         <div class="grid-2">
@@ -200,7 +200,7 @@ function renderLiveExam(state) {
           <div>
             <div class="h3" style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
               <span>${exam.title || track.shortName}</span>
-              ${exam.isFlash ? '<span class="chip">⚡ 5-Min Flash</span>' : ''}
+              ${exam.isFlash ? '<span class="chip" style="display:inline-flex; align-items:center; gap:4px;"><img class="ui-icon" src="./assets/sprites/icon-flash5.png?v=1" alt="" aria-hidden="true" /> 5-Min Flash</span>' : ''}
             </div>
             <div class="small muted">${answeredCount}/${exam.questions.length} answered</div>
           </div>

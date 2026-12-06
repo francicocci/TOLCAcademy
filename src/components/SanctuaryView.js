@@ -13,7 +13,7 @@ import {
   isSpeciesUnlocked,
   store
 } from '../state/store.js';
-import { renderDragonRoom } from './DragonArt.js?v=19';
+import { renderDragonRoom } from './DragonArt.js?v=20';
 
 let editGridMode = false;
 let selectedDecorId = null;
@@ -62,7 +62,7 @@ export function renderSanctuaryView(state) {
             <div class="anim-test-bar">
               <div style="display:flex; gap:6px; flex-wrap:wrap; justify-content:center;">
                 <button class="btn btn-sm" type="button" data-dragon-anim="walk">Walk / Hop</button>
-                <button class="btn btn-sm" type="button" data-dragon-anim="blink">Nap</button>
+                <button class="btn btn-sm" type="button" data-dragon-anim="blink"><img class="ui-icon" src="./assets/sprites/icon-sanctuary.png?v=1" alt="" aria-hidden="true" /> Nap</button>
                 <button class="btn btn-sm btn-accent" type="button" data-dragon-anim="breath">${species.breathLabel}</button>
                 <button class="btn btn-sm ${editGridMode ? 'btn-primary' : ''}" type="button" id="toggle-room-grid-btn">
                   Room Grid: ${editGridMode ? 'ON' : 'OFF'}
@@ -136,12 +136,12 @@ export function renderSanctuaryView(state) {
             <div class="sanctuary-care-bar">
               <div style="display:flex; gap:14px; flex-wrap:wrap; font-size:0.88rem; align-items:center;">
                 <span style="display:inline-flex; align-items:center; gap:5px;">${STARBERRY_ICON} Starberries <strong>${d.starberries}</strong></span>
-                <span>Essence <strong>${d.essence}</strong></span>
+                <span style="display:inline-flex; align-items:center; gap:5px;"><img class="ui-icon" src="./assets/sprites/icon-scales.png?v=1" alt="" aria-hidden="true" /> Essence <strong>${d.essence}</strong></span>
                 <span>Best Streak <strong>${d.bestStreak}🔥</strong></span>
               </div>
               <div style="display:flex; gap:8px; flex-wrap:wrap;">
                 <button class="btn btn-accent btn-sm" data-dragon-care="feed" ${d.starberries <= 0 ? 'disabled' : ''}>${STARBERRY_ICON} Feed Starberry (+18% Energy)</button>
-                <button class="btn btn-primary btn-sm" data-dragon-care="train" ${d.essence <= 0 ? 'disabled' : ''}>Essence Training (+45 XP)</button>
+                <button class="btn btn-primary btn-sm" data-dragon-care="train" ${d.essence <= 0 ? 'disabled' : ''}><img class="ui-icon" src="./assets/sprites/icon-scales.png?v=1" alt="" aria-hidden="true" /> Essence Training (+45 XP)</button>
                 <button class="btn btn-sm" data-dragon-care="pet">Encourage (+6% Bond)</button>
               </div>
             </div>
@@ -213,7 +213,7 @@ export function renderSanctuaryView(state) {
         </div>
 
         <div class="card">
-          <div class="h3" style="margin-bottom:12px;">${species.name} Evolution Roadmap</div>
+          <div class="h3" style="margin-bottom:12px; display:flex; align-items:center; gap:8px;"><img class="ui-icon ui-icon-title" src="./assets/sprites/icon-egg.png?v=1" alt="" aria-hidden="true" /> ${species.name} Evolution Roadmap</div>
           <div style="display:flex; flex-direction:column; gap:8px;">
             ${species.stages.map(st => {
               const unlocked = lvlInfo.level >= st.minLevel;
