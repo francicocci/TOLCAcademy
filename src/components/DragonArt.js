@@ -40,26 +40,6 @@ const SPECIES_SPRITES = {
   }
 };
 
-const BREATH_PALETTES = {
-  pyro: ['#f6e4c1', '#fce28b', '#f29f2e', '#d66d18'],
-  aero: ['#e0f2fe', '#7ce0cc', '#38a394', '#1b7d6e'],
-  crystal: ['#e7f6d5', '#84c940', '#4e9a36', '#1f4b24'],
-  void: ['#f3e8ff', '#d8b4fe', '#c084fc', '#8b5cf6'],
-  electric: ['#f6e4c1', '#fce28b', '#38a394', '#f29f2e']
-};
-
-const LIGHTNING_BOLT_FRAMES = [
-  'M2,23 L22,16 L30,27 L54,13 L66,24 L94,10 L114,22',
-  'M2,23 L18,29 L34,14 L52,25 L70,11 L90,26 L114,17',
-  'M2,23 L26,18 L40,28 L60,15 L76,27 L98,14 L114,24'
-];
-
-const LIGHTNING_BRANCH_FRAMES = [
-  'M30,27 L42,39 M66,24 L80,36',
-  'M34,14 L48,5 M70,11 L86,4',
-  'M40,28 L52,40 M76,27 L92,37'
-];
-
 let animCleanupFns = [];
 const roomView = { zoom: 1, panX: 0, panY: 0 };
 
@@ -296,7 +276,6 @@ export function renderDragonRoom(dragon, { compact = false, featured = false, sa
               src="${sleepy ? spriteInfo.blink : spriteInfo.idle}"
               alt="${dragon.name} (${stageId})"
             />
-            <div class="pixel-breath-layer" style="left:${spriteInfo.mouthX}%; top:${spriteInfo.mouthY}%;" aria-hidden="true"></div>
           </div>
           <div class="pixel-nap-zzz" aria-hidden="true"><span>z</span><span>Z</span><span>z</span></div>
         </div>
@@ -323,14 +302,10 @@ export function wireDragonRoomAnimations(root, { isSerious = false } = {}) {
   if (actors.length === 0) return;
 
   actors.forEach(actor => {
-    const roomEl = actor.closest('.pixel-room');
     const sprite = actor.querySelector('.pixel-dragon-sprite');
-    const breathLayer = actor.querySelector('.pixel-breath-layer');
-    if (!sprite || !breathLayer) return;
+    if (!sprite) return;
 
     const stage = actor.dataset.dragonStage || 'hatchling';
-    const element = actor.dataset.dragonElement || 'pyro';
-    const breathType = actor.dataset.breathType || 'fire';
     const idleSrc = actor.dataset.idleSrc;
     const blinkSrc = actor.dataset.blinkSrc;
     const breathSrc = actor.dataset.breathSrc || idleSrc;
@@ -414,105 +389,18 @@ export function wireDragonRoomAnimations(root, { isSerious = false } = {}) {
     };
 
     const triggerBreath = () => {
-      if (isBreathing) return;
+      if (isBreathing || stage === 'egg' || !breathSrc || breathSrc === idleSrc) return;
       if (isNapping) {
         isNapping = false;
         actor.classList.remove('is-napping');
       }
       isBreathing = true;
-      const isElectric = breathType === 'electric';
-      const flashCls = isElectric ? 'breath-flash-electric' : 'breath-flash';
-      const palette = isElectric
-        ? BREATH_PALETTES.electric
-        : (BREATH_PALETTES[element] || BREATH_PALETTES.pyro);
-
-      // Phase 1: charge recoil & open mouth
-      actor.classList.add('is-charging');
-      if (stage !== 'egg' && breathSrc) {
-        sprite.src = breathSrc;
-      }
-      breathLayer.innerHTML = '';
-
-      let frameTimer = null;
+      sprite.src = breathSrc;
 
       addTimer(setTimeout(() => {
-        if (!isBreathing) return;
-        actor.classList.remove('is-charging');
-        actor.classList.add('is-breathing');
-        if (roomEl) roomEl.classList.add(flashCls);
-
-        if (isElectric) {
-          const svgNS = 'http://www.w3.org/2000/svg';
-          const boltSvg = document.createElementNS(svgNS, 'svg');
-          boltSvg.setAttribute('class', 'pixel-bolt-svg');
-          boltSvg.setAttribute('viewBox', '0 0 116 46');
-
-          const outerPath = document.createElementNS(svgNS, 'path');
-          outerPath.setAttribute('class', 'bolt-outer');
-          outerPath.setAttribute('d', LIGHTNING_BOLT_FRAMES[0]);
-
-          const branchPath = document.createElementNS(svgNS, 'path');
-          branchPath.setAttribute('class', 'bolt-branch');
-          branchPath.setAttribute('d', LIGHTNING_BRANCH_FRAMES[0]);
-
-          const corePath = document.createElementNS(svgNS, 'path');
-          corePath.setAttribute('class', 'bolt-core');
-          corePath.setAttribute('d', LIGHTNING_BOLT_FRAMES[0]);
-
-          boltSvg.appendChild(outerPath);
-          boltSvg.appendChild(branchPath);
-          boltSvg.appendChild(corePath);
-          breathLayer.appendChild(boltSvg);
-
-          let frame = 0;
-          frameTimer = addTimer(setInterval(() => {
-            frame = (frame + 1) % LIGHTNING_BOLT_FRAMES.length;
-            outerPath.setAttribute('d', LIGHTNING_BOLT_FRAMES[frame]);
-            corePath.setAttribute('d', LIGHTNING_BOLT_FRAMES[frame]);
-            branchPath.setAttribute('d', LIGHTNING_BRANCH_FRAMES[frame]);
-          }, 75), true);
-        } else if (stage !== 'egg') {
-          const flameImg = document.createElement('img');
-          flameImg.className = `pixel-flame-sprite el-${element}`;
-          flameImg.src = './assets/sprites/fx-flame-1.png?v=4';
-          flameImg.alt = '';
-          breathLayer.appendChild(flameImg);
-
-          let frame = 0;
-          frameTimer = addTimer(setInterval(() => {
-            frame = (frame + 1) % 3;
-            flameImg.src = `./assets/sprites/fx-flame-${frame + 1}.png?v=4`;
-          }, 85), true);
-        }
-
-        const particleCount = isElectric ? 14 : 12;
-        for (let i = 0; i < particleCount; i++) {
-          const ember = document.createElement('span');
-          ember.className = isElectric ? 'pixel-ember pixel-spark' : 'pixel-ember';
-          const color = palette[i % palette.length];
-          const size = i % 3 === 0 ? 5 : 3;
-          const dx = 42 + Math.random() * 58;
-          const dy = (Math.random() - 0.5) * (isElectric ? 28 : 20);
-          const delay = (i % 4) * 50;
-          ember.style.width = `${size}px`;
-          ember.style.height = `${size}px`;
-          ember.style.background = color;
-          ember.style.setProperty('--ex', `${dx}px`);
-          ember.style.setProperty('--ey', `${dy}px`);
-          ember.style.animationDelay = `${delay}ms`;
-          breathLayer.appendChild(ember);
-        }
-      }, 120));
-
-      // Phase 3: close mouth back to idle
-      addTimer(setTimeout(() => {
-        if (frameTimer) clearInterval(frameTimer);
         isBreathing = false;
-        actor.classList.remove('is-charging', 'is-breathing');
-        if (roomEl) roomEl.classList.remove(flashCls);
-        breathLayer.innerHTML = '';
         sprite.src = isNapping && blinkSrc ? blinkSrc : idleSrc;
-      }, 880));
+      }, 950));
     };
 
     actor.addEventListener('click', triggerBreath);
@@ -520,7 +408,6 @@ export function wireDragonRoomAnimations(root, { isSerious = false } = {}) {
 
     addTimer(setInterval(() => triggerBlink(230), 3200), true);
     addTimer(setInterval(() => triggerWalk(), 5400), true);
-    addTimer(setInterval(() => triggerBreath(), 9500), true);
 
     animCleanupFns.push(() => {
       actor.removeEventListener('click', triggerBreath);

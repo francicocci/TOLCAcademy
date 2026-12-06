@@ -10,12 +10,16 @@ import {
   ROOM_THEMES,
   computeLevelInfo,
   getDragonSpecies,
+  isSpeciesUnlocked,
   store
 } from '../state/store.js';
 import { renderDragonRoom } from './DragonArt.js';
 
 let editGridMode = false;
 let selectedDecorId = null;
+let carouselIndex = 0;
+
+const STARBERRY_ICON = '<img class="starberry-icon" src="./assets/sprites/icon-starberry.png?v=1" alt="" aria-hidden="true" />';
 
 export function renderSanctuaryView(state) {
   const d = state.dragon;
@@ -130,13 +134,13 @@ export function renderSanctuaryView(state) {
             </div>
 
             <div class="sanctuary-care-bar">
-              <div style="display:flex; gap:14px; flex-wrap:wrap; font-size:0.88rem;">
-                <span>Starberries <strong>${d.starberries}</strong></span>
+              <div style="display:flex; gap:14px; flex-wrap:wrap; font-size:0.88rem; align-items:center;">
+                <span style="display:inline-flex; align-items:center; gap:5px;">${STARBERRY_ICON} Starberries <strong>${d.starberries}</strong></span>
                 <span>Essence <strong>${d.essence}</strong></span>
                 <span>Best Streak <strong>${d.bestStreak}🔥</strong></span>
               </div>
               <div style="display:flex; gap:8px; flex-wrap:wrap;">
-                <button class="btn btn-accent btn-sm" data-dragon-care="feed" ${d.starberries <= 0 ? 'disabled' : ''}>Feed Starberry (+18% Energy)</button>
+                <button class="btn btn-accent btn-sm" data-dragon-care="feed" ${d.starberries <= 0 ? 'disabled' : ''}>${STARBERRY_ICON} Feed Starberry (+18% Energy)</button>
                 <button class="btn btn-primary btn-sm" data-dragon-care="train" ${d.essence <= 0 ? 'disabled' : ''}>Essence Training (+45 XP)</button>
                 <button class="btn btn-sm" data-dragon-care="pet">Encourage (+6% Bond)</button>
               </div>
@@ -148,18 +152,48 @@ export function renderSanctuaryView(state) {
       <div class="grid-2">
         <div class="card">
           <div class="h3" style="margin-bottom:12px;">Customize Companion</div>
-          <div class="small muted" style="margin-bottom:6px;">Dragon Species</div>
-          <div class="species-grid" style="margin-bottom:12px;">
-            ${DRAGON_SPECIES.map(sp => `
-              <button type="button" class="species-card ${species.id === sp.id ? 'active' : ''}" data-dragon-species="${sp.id}">
-                <img class="species-thumb" src="${sp.previewSprite}" alt="${sp.name}" />
-                <div style="text-align:left;">
-                  <div style="font-weight:700; font-size:0.86rem;">${sp.name}</div>
-                  <div class="small muted">${sp.type} · ${sp.breathLabel}</div>
+          <div class="small muted" style="margin-bottom:6px;">Select Dragon (unlock new species by leveling up)</div>
+          ${(() => {
+            const safeIdx = ((carouselIndex % DRAGON_SPECIES.length) + DRAGON_SPECIES.length) % DRAGON_SPECIES.length;
+            const viewSp = DRAGON_SPECIES[safeIdx];
+            const spUnlocked = isSpeciesUnlocked(viewSp.id, d.xp);
+            const isActive = species.id === viewSp.id;
+            const lvlsNeeded = Math.max(0, (viewSp.unlockLevel || 1) - lvlInfo.level);
+            return `
+              <div class="dragon-carousel" style="margin-bottom:12px;">
+                <button type="button" class="dragon-carousel-nav" data-carousel-step="-1" aria-label="Previous dragon">‹</button>
+                <div class="dragon-carousel-stage">
+                  <div style="position:relative;">
+                    <img class="dragon-carousel-img ${spUnlocked ? '' : 'is-locked'}" src="${viewSp.previewSprite}" alt="${viewSp.name}" />
+                  </div>
+                  <div style="flex:1; min-width:0;">
+                    <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+                      <strong style="font-size:0.95rem;">${viewSp.name}</strong>
+                      ${isActive
+                        ? '<span class="chip chip-mastered" style="font-size:0.7rem;">✓ Active</span>'
+                        : spUnlocked
+                          ? '<span class="chip" style="font-size:0.7rem;">Unlocked</span>'
+                          : `<span class="chip" style="font-size:0.7rem;">🔒 Lv ${viewSp.unlockLevel}</span>`}
+                    </div>
+                    <div class="small muted" style="margin-top:2px;">${viewSp.type} · ${viewSp.breathLabel}</div>
+                    <div style="margin-top:8px; display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                      ${isActive
+                        ? '<button type="button" class="btn btn-sm" disabled>Selected</button>'
+                        : spUnlocked
+                          ? `<button type="button" class="btn btn-sm btn-primary" data-dragon-species="${viewSp.id}">Select ${viewSp.name}</button>`
+                          : `<button type="button" class="btn btn-sm" disabled>Locked · ${lvlsNeeded} level${lvlsNeeded === 1 ? '' : 's'} to go</button>`}
+                    </div>
+                  </div>
                 </div>
-              </button>
-            `).join('')}
-          </div>
+                <button type="button" class="dragon-carousel-nav" data-carousel-step="1" aria-label="Next dragon">›</button>
+              </div>
+              <div class="dragon-carousel-dots" style="margin-bottom:12px;">
+                ${DRAGON_SPECIES.map((sp, idx) => `
+                  <button type="button" class="dragon-carousel-dot ${idx === safeIdx ? 'active' : ''}" data-carousel-goto="${idx}" aria-label="Show ${sp.name}"></button>
+                `).join('')}
+              </div>
+            `;
+          })()}
           <div class="form-field" style="margin-bottom:12px;">
             <label class="small muted" for="dragon-name-input">Dragon Name</label>
             <div style="display:flex; gap:8px;">
@@ -172,7 +206,7 @@ export function renderSanctuaryView(state) {
             ${DRAGON_ELEMENTS.map(el => `
               <button class="btn ${d.element === el.id ? 'btn-primary' : ''}" data-dragon-element="${el.id}">
                 <span style="width:10px; height:10px; border-radius:50%; background:${el.primary}; display:inline-block;"></span>
-                ${species.id === 'volt' && el.id === 'pyro' ? 'Natural (Cobalt & Gold)' : el.name}
+                ${species.id === 'volt' && el.id === 'pyro' ? 'Natural (Storm Teal & Gold)' : el.name}
               </button>
             `).join('')}
           </div>
@@ -203,7 +237,7 @@ export function renderSanctuaryView(state) {
             <span class="chip">COZY ROOM DECORATOR</span>
             <h2 class="h2" style="margin-top:6px;">Decorate ${escapeHtml(d.name)}'s Study Room</h2>
             <p class="small muted" style="margin:4px 0 0;">
-              Spend Starberries (${d.starberries}) and Focus Essence (${d.essence}) earned from practice to unlock &amp; arrange cozy furniture.
+              Spend ${STARBERRY_ICON} Starberries (${d.starberries}) and Focus Essence (${d.essence}) earned from practice to unlock &amp; arrange cozy furniture.
             </p>
           </div>
         </div>
@@ -305,6 +339,18 @@ export function renderSanctuaryView(state) {
 export function wireSanctuaryEvents(root, rerender) {
   root.querySelectorAll('[data-dragon-care]').forEach(btn => {
     btn.addEventListener('click', () => store.careForDragon(btn.dataset.dragonCare));
+  });
+  root.querySelectorAll('[data-carousel-step]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      carouselIndex = ((carouselIndex + Number(btn.dataset.carouselStep)) % DRAGON_SPECIES.length + DRAGON_SPECIES.length) % DRAGON_SPECIES.length;
+      if (rerender) rerender();
+    });
+  });
+  root.querySelectorAll('[data-carousel-goto]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      carouselIndex = Number(btn.dataset.carouselGoto) || 0;
+      if (rerender) rerender();
+    });
   });
   root.querySelectorAll('[data-dragon-species]').forEach(btn => {
     btn.addEventListener('click', () => store.updateDragonProfile({ species: btn.dataset.dragonSpecies }));

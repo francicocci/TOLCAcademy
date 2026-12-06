@@ -136,10 +136,10 @@ export function renderDashboard(state) {
               </div>
               <div class="progress-track" style="margin-top:6px;"><div class="progress-fill" style="width:${lvlInfo.pct}%"></div></div>
               <div style="display:flex; gap:12px; margin-top:8px; font-size:0.84rem; flex-wrap:wrap; align-items:center;">
-                <span>Berries <strong>${state.dragon.starberries}</strong></span>
+                <span style="display:inline-flex; align-items:center; gap:5px;"><img class="starberry-icon" src="./assets/sprites/icon-starberry.png?v=1" alt="" aria-hidden="true" /> Starberries <strong>${state.dragon.starberries}</strong></span>
                 <span>Essence <strong>${state.dragon.essence}</strong></span>
                 <span class="streak-inline-pill">🔥 Run <strong>${state.dragon.streak}</strong></span>
-                <button class="btn btn-sm" data-dragon-care="feed" ${state.dragon.starberries <= 0 ? 'disabled' : ''}>Feed Berry</button>
+                <button class="btn btn-sm" data-dragon-care="feed" ${state.dragon.starberries <= 0 ? 'disabled' : ''}><img class="starberry-icon" src="./assets/sprites/icon-starberry.png?v=1" alt="" aria-hidden="true" /> Feed Berry</button>
               </div>
             </div>
 

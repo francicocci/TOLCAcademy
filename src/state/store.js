@@ -7,6 +7,7 @@ export const DRAGON_SPECIES = [
     id: 'ember',
     name: 'Ember Dragon',
     type: 'Fire',
+    unlockLevel: 1,
     breathLabel: 'Fire Breath',
     breathType: 'fire',
     previewSprite: './assets/sprites/hatchling-idle.png?v=10',
@@ -22,6 +23,7 @@ export const DRAGON_SPECIES = [
     id: 'volt',
     name: 'Volt Dragon',
     type: 'Electricity',
+    unlockLevel: 5,
     breathLabel: 'Lightning Breath',
     breathType: 'electric',
     previewSprite: './assets/sprites/volt-hatchling-idle.png?v=11',
@@ -39,6 +41,12 @@ export const DRAGON_STAGES = DRAGON_SPECIES[0].stages;
 
 export function getDragonSpecies(speciesId = 'ember') {
   return DRAGON_SPECIES.find(sp => sp.id === speciesId) || DRAGON_SPECIES[0];
+}
+
+export function isSpeciesUnlocked(speciesId, xp) {
+  const sp = getDragonSpecies(speciesId);
+  const { level } = computeLevelInfo(xp, 'ember');
+  return level >= (sp.unlockLevel || 1);
 }
 
 export const DRAGON_ELEMENTS = [
@@ -304,26 +312,30 @@ function loadState() {
       const validPals = new Set(['crimson', 'amber', 'sage', 'indigo', 'plum']);
       if (!validPals.has(rugPalette)) rugPalette = 'crimson';
     }
+    const mergedDragon = {
+      ...base.dragon,
+      ...(parsed.dragon || {}),
+      daily: { ...base.dragon.daily, ...(parsed.dragon?.daily || {}) },
+      room: {
+        ...base.dragon.room,
+        ...parsedRoom,
+        rug,
+        rugPalette,
+        roomLayoutVersion: 7,
+        unlockedItems,
+        placedItems,
+        orientations,
+        palettes,
+        placements
+      }
+    };
+    if (!isSpeciesUnlocked(mergedDragon.species, mergedDragon.xp)) {
+      mergedDragon.species = 'ember';
+    }
     return {
       ...base,
       ...parsed,
-      dragon: {
-        ...base.dragon,
-        ...(parsed.dragon || {}),
-        daily: { ...base.dragon.daily, ...(parsed.dragon?.daily || {}) },
-        room: {
-          ...base.dragon.room,
-          ...parsedRoom,
-          rug,
-          rugPalette,
-          roomLayoutVersion: 7,
-          unlockedItems,
-          placedItems,
-          orientations,
-          palettes,
-          placements
-        }
-      },
+      dragon: mergedDragon,
       mastery: parsed.mastery || {},
       examHistory: Array.isArray(parsed.examHistory) ? parsed.examHistory : [],
       activityLog: Array.isArray(parsed.activityLog) ? parsed.activityLog : [],
@@ -533,6 +545,7 @@ class Store {
       ...(element ? { element } : {})
     };
     if (species && DRAGON_SPECIES.some(sp => sp.id === species)) {
+      if (!isSpeciesUnlocked(species, this.state.dragon.xp)) return;
       const spDef = getDragonSpecies(species);
       nextDragon.species = species;
       nextDragon.previewStage = null;
@@ -831,11 +844,13 @@ class Store {
   setDragonStage(stageId) {
     const xp = STAGE_TARGET_XP[stageId];
     if (xp === undefined) return;
-    const info = computeLevelInfo(xp, this.state.dragon.species);
+    const speciesId = isSpeciesUnlocked(this.state.dragon.species, xp) ? this.state.dragon.species : 'ember';
+    const info = computeLevelInfo(xp, speciesId);
     this.state = {
       ...this.state,
       dragon: {
         ...this.state.dragon,
+        species: speciesId,
         xp,
         previewStage: null,
         lastActionText: `${this.state.dragon.name} evolved to Lv ${info.level} ${info.stage.name}!`
