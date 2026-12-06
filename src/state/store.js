@@ -90,7 +90,7 @@ export const ROOM_DECOR_ITEMS = [
   { id: 'cushion', name: 'Plush Velvet Cushion', desc: 'Big fluffy tufted velvet cushion centered for your dragon.', costBerries: 2, costEssence: 0, sprite: './assets/sprites/decor-cushion.png?v=12', zone: 'floor', layer: 'floor-mat', baseW: 18.5, animClass: '', defaultSlot: { zone: 'floor', col: 2.5, row: 2.5 } },
   { id: 'tea', name: 'Steaming Honey Tea', desc: 'Isometric oak study table with velvet-teal teapot.', costBerries: 3, costEssence: 0, sprite: './assets/sprites/decor-tea.png?v=15', zone: 'floor', layer: 'solid', baseW: 11, animClass: '', defaultSlot: { zone: 'floor', col: 1, row: 4 } },
   { id: 'fern', name: 'Glowing Crystal Fern', desc: 'Spiky glowing emerald fern in a ribbed terracotta pot.', costBerries: 0, costEssence: 0, sprite: './assets/sprites/decor-fern.png?v=7', zone: 'floor', layer: 'solid', baseW: 10.5, lightHalo: 'emerald', animClass: 'decor-glow', defaultSlot: { zone: 'floor', col: 5, row: 0 } },
-  { id: 'plant', name: 'Teal-Glazed Monstera', desc: 'Monstera & blossoms in a cozy glazed study pot.', costBerries: 4, costEssence: 0, sprite: './assets/sprites/decor-plant-bush.png?v=15', zone: 'floor', layer: 'solid', baseW: 11.5, animClass: '', defaultSlot: { zone: 'floor', col: 5, row: 3 } },
+  { id: 'plant', name: 'Teal-Glazed Monstera', desc: 'Monstera & blossoms in a cozy glazed study pot.', costBerries: 0, costEssence: 0, sprite: './assets/sprites/decor-plant-bush.png?v=16', zone: 'floor', layer: 'solid', baseW: 11.5, animClass: '', defaultSlot: { zone: 'floor', col: 5, row: 3 } },
   { id: 'globe', name: 'Brass Celestial Globe', desc: 'Spins softly near the window.', costBerries: 3, costEssence: 1, sprite: './assets/sprites/decor-globe.png?v=12', zone: 'floor', layer: 'solid', baseW: 9.5, animClass: '', defaultSlot: { zone: 'floor', col: 4, row: 0 } },
   { id: 'chandelier', name: 'Floating Candle Ring', desc: 'Drifting academy candlelight.', costBerries: 0, costEssence: 0, sprite: './assets/sprites/decor-chandelier.png?v=12', zone: 'ceiling', layer: 'ceiling', baseW: 15.5, lightHalo: 'warm', animClass: 'decor-glow', defaultSlot: { zone: 'ceiling', hook: 'ceil-right' } },
   { id: 'telescope', name: 'Astral Brass Telescope', desc: 'Stargazing corner for Sovereign dragons.', costBerries: 6, costEssence: 2, sprite: './assets/sprites/decor-telescope.png?v=12', zone: 'floor', layer: 'solid', baseW: 12, animClass: '', defaultSlot: { zone: 'floor', col: 4, row: 1 } }
@@ -167,9 +167,9 @@ function defaultState() {
         wallpaper: 'hearth',
         rug: 'hearth-woven',
         rugPalette: 'crimson',
-        roomLayoutVersion: 6,
-        unlockedItems: ['lantern', 'chandelier', 'bookshelf', 'cushion', 'fern'],
-        placedItems: ['lantern', 'chandelier', 'bookshelf', 'cushion', 'fern'],
+        roomLayoutVersion: 7,
+        unlockedItems: ['lantern', 'chandelier', 'bookshelf', 'cushion', 'fern', 'plant'],
+        placedItems: ['lantern', 'chandelier', 'bookshelf', 'cushion', 'fern', 'plant'],
         placements: defaultPlacements(),
         orientations: { bookshelf: 'sw' },
         palettes: {}
@@ -274,7 +274,7 @@ function loadState() {
       else orientations[id] = 'se';
     }
     const palettes = parsedRoom.palettes || {};
-    const starterItems = ['lantern', 'chandelier', 'bookshelf', 'cushion', 'fern'];
+    const starterItems = ['lantern', 'chandelier', 'bookshelf', 'cushion', 'fern', 'plant'];
     let unlockedItems = Array.isArray(parsedRoom.unlockedItems)
       ? parsedRoom.unlockedItems
       : base.dragon.room.unlockedItems;
@@ -285,9 +285,9 @@ function loadState() {
     let rug = parsedRoom.rug || 'hearth-woven';
     let rugPalette = parsedRoom.rugPalette || 'crimson';
 
-    if ((parsedRoom.roomLayoutVersion || 0) < 6) {
-      unlockedItems = Array.from(new Set([...unlockedItems.filter(id => id !== 'plant'), ...starterItems]));
-      placedItems = Array.from(new Set([...placedItems.filter(id => id !== 'plant'), ...starterItems]));
+    if ((parsedRoom.roomLayoutVersion || 0) < 7) {
+      unlockedItems = Array.from(new Set([...unlockedItems, ...starterItems]));
+      placedItems = Array.from(new Set([...placedItems, ...starterItems]));
       orientations.bookshelf = orientations.bookshelf || 'sw';
       placements = {
         ...placements,
@@ -316,7 +316,7 @@ function loadState() {
           ...parsedRoom,
           rug,
           rugPalette,
-          roomLayoutVersion: 6,
+          roomLayoutVersion: 7,
           unlockedItems,
           placedItems,
           orientations,
