@@ -298,7 +298,7 @@ export function renderLearnView(state) {
           </button>
         </div>
       ` : `
-      <div class="exam-layout" style="grid-template-columns: 270px minmax(0, 1fr);">
+      <div class="exam-layout learn-layout">
         <!-- Skill Path Sidebar -->
         <div class="card" style="padding:16px;">
           <div class="h3" style="margin-bottom:12px;">${track.shortName} Topics</div>

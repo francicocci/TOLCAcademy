@@ -1342,9 +1342,32 @@ body[data-mode="serious"] .option-btn.selected {
   align-items: start;
 }
 
+.learn-layout {
+  grid-template-columns: 270px minmax(0, 1fr);
+}
+
+.exam-layout > *,
+.main-wrap > * {
+  min-width: 0;
+}
+
 @media (max-width: 900px) {
-  .exam-layout {
+  .exam-layout,
+  .learn-layout {
     grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 600px) {
+  .main-wrap {
+    padding: 14px 12px 64px;
+  }
+  .card {
+    padding: 14px;
+  }
+  .formula-row,
+  .concept-player {
+    overflow-x: auto;
   }
 }
 
