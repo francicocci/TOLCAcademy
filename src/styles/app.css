@@ -942,6 +942,22 @@ body[data-mode="gamified"] .track-card:hover {
   50% { transform: translateY(-9px); }
 }
 
+.pixel-breath-fx-layer {
+  position: absolute;
+  width: 118%;
+  max-width: 148px;
+  transform: translateY(-50%);
+  pointer-events: none;
+  z-index: 4;
+}
+
+.pixel-breath-fx-sprite {
+  display: block;
+  width: 100%;
+  height: auto;
+  image-rendering: pixelated;
+}
+
 .starberry-icon {
   width: 18px;
   height: 18px;

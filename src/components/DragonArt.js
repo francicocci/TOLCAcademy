@@ -28,8 +28,8 @@ const SPECIES_SPRITES = {
     egg: { idle: './assets/sprites/egg-idle.png?v=4', blink: './assets/sprites/egg-idle.png?v=4', breath: './assets/sprites/egg-idle.png?v=4', sizeClass: 'size-egg', mouthX: 50, mouthY: 32 },
     hatchling: { idle: './assets/sprites/hatchling-idle.png?v=4', blink: './assets/sprites/hatchling-blink.png?v=4', breath: './assets/sprites/hatchling-breath.png?v=10', sizeClass: 'size-hatchling', mouthX: 84, mouthY: 48 },
     wyvern: { idle: './assets/sprites/wyvern-idle.png?v=4', blink: './assets/sprites/wyvern-idle.png?v=4', breath: './assets/sprites/wyvern-breath.png?v=10', sizeClass: 'size-wyvern', mouthX: 70, mouthY: 54 },
-    drake: { idle: './assets/sprites/drake-idle.png?v=12', blink: './assets/sprites/drake-idle.png?v=12', breath: './assets/sprites/drake-breath.png?v=13', sizeClass: 'size-drake', mouthX: 62, mouthY: 42 },
-    sovereign: { idle: './assets/sprites/drake-idle.png?v=12', blink: './assets/sprites/drake-idle.png?v=12', breath: './assets/sprites/drake-breath.png?v=13', sizeClass: 'size-drake', mouthX: 62, mouthY: 42 }
+    drake: { idle: './assets/sprites/drake-idle.png?v=12', blink: './assets/sprites/drake-idle.png?v=12', breath: './assets/sprites/drake-breath.png?v=13', sizeClass: 'size-drake', mouthX: 62, mouthY: 42, hasBakedBreath: true },
+    sovereign: { idle: './assets/sprites/drake-idle.png?v=12', blink: './assets/sprites/drake-idle.png?v=12', breath: './assets/sprites/drake-breath.png?v=13', sizeClass: 'size-drake', mouthX: 62, mouthY: 42, hasBakedBreath: true }
   },
   volt: {
     egg: { idle: './assets/sprites/volt-egg-idle.png?v=11', blink: './assets/sprites/volt-egg-idle.png?v=11', breath: './assets/sprites/volt-egg-idle.png?v=11', sizeClass: 'size-egg', mouthX: 50, mouthY: 38 },
@@ -38,6 +38,21 @@ const SPECIES_SPRITES = {
     drake: { idle: './assets/sprites/volt-drake-idle.png?v=11', blink: './assets/sprites/volt-drake-idle.png?v=11', breath: './assets/sprites/volt-drake-breath.png?v=11', sizeClass: 'size-drake', mouthX: 72, mouthY: 44 },
     sovereign: { idle: './assets/sprites/volt-drake-idle.png?v=11', blink: './assets/sprites/volt-drake-idle.png?v=11', breath: './assets/sprites/volt-drake-breath.png?v=11', sizeClass: 'size-drake', mouthX: 72, mouthY: 44 }
   }
+};
+
+const BREATH_FX_FRAMES = {
+  fire: [
+    './assets/sprites/fx-fire-1.png?v=1',
+    './assets/sprites/fx-fire-2.png?v=1',
+    './assets/sprites/fx-fire-3.png?v=1',
+    './assets/sprites/fx-fire-4.png?v=1'
+  ],
+  electric: [
+    './assets/sprites/fx-volt-1.png?v=1',
+    './assets/sprites/fx-volt-2.png?v=1',
+    './assets/sprites/fx-volt-3.png?v=1',
+    './assets/sprites/fx-volt-4.png?v=1'
+  ]
 };
 
 let animCleanupFns = [];
@@ -276,6 +291,9 @@ export function renderDragonRoom(dragon, { compact = false, featured = false, sa
               src="${sleepy ? spriteInfo.blink : spriteInfo.idle}"
               alt="${dragon.name} (${stageId})"
             />
+            ${!spriteInfo.hasBakedBreath && stageId !== 'egg'
+              ? `<div class="pixel-breath-fx-layer" style="left:${spriteInfo.mouthX}%; top:${spriteInfo.mouthY}%;" aria-hidden="true"></div>`
+              : ''}
           </div>
           <div class="pixel-nap-zzz" aria-hidden="true"><span>z</span><span>Z</span><span>z</span></div>
         </div>
@@ -305,13 +323,16 @@ export function wireDragonRoomAnimations(root, { isSerious = false } = {}) {
     const sprite = actor.querySelector('.pixel-dragon-sprite');
     if (!sprite) return;
 
+    const fxLayer = actor.querySelector('.pixel-breath-fx-layer');
     const stage = actor.dataset.dragonStage || 'hatchling';
+    const breathType = actor.dataset.breathType || 'fire';
+    const fxFrames = BREATH_FX_FRAMES[breathType] || BREATH_FX_FRAMES.fire;
     const idleSrc = actor.dataset.idleSrc;
     const blinkSrc = actor.dataset.blinkSrc;
     const breathSrc = actor.dataset.breathSrc || idleSrc;
 
-    // Preload blink & open-mouth frames for instant frame swaps
-    [blinkSrc, breathSrc].forEach(src => {
+    // Preload blink, open-mouth, and breath FX frames for instant swaps
+    [blinkSrc, breathSrc, ...(fxLayer ? fxFrames : [])].forEach(src => {
       if (src && src !== idleSrc) {
         const pre = new Image();
         pre.src = src;
@@ -397,10 +418,30 @@ export function wireDragonRoomAnimations(root, { isSerious = false } = {}) {
       isBreathing = true;
       sprite.src = breathSrc;
 
+      let fxTimer = null;
+      if (fxLayer && fxFrames.length > 0) {
+        fxLayer.innerHTML = '';
+        const fxImg = document.createElement('img');
+        fxImg.className = 'pixel-breath-fx-sprite';
+        fxImg.src = fxFrames[0];
+        fxImg.alt = '';
+        fxLayer.appendChild(fxImg);
+
+        let frame = 0;
+        fxTimer = addTimer(setInterval(() => {
+          frame += 1;
+          if (frame < fxFrames.length) {
+            fxImg.src = fxFrames[frame];
+          }
+        }, 170), true);
+      }
+
       addTimer(setTimeout(() => {
+        if (fxTimer) clearInterval(fxTimer);
+        if (fxLayer) fxLayer.innerHTML = '';
         isBreathing = false;
         sprite.src = isNapping && blinkSrc ? blinkSrc : idleSrc;
-      }, 950));
+      }, 760));
     };
 
     actor.addEventListener('click', triggerBreath);
