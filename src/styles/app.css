@@ -517,10 +517,12 @@ body[data-mode="gamified"] .track-card:hover {
   justify-content: center;
   padding: 16px;
   border-radius: var(--radius-md);
-  background: radial-gradient(circle at 50% 45%, rgba(245, 158, 11, 0.16), rgba(28, 21, 24, 0.72));
+  background: radial-gradient(circle at 50% 45%, rgba(242, 159, 46, 0.16), rgba(28, 21, 24, 0.72));
   border: 1px solid var(--border);
   position: relative;
   overflow: hidden;
+  isolation: isolate;
+  z-index: 1;
 }
 
 .dragon-room-wrap {
@@ -551,17 +553,85 @@ body[data-mode="gamified"] .track-card:hover {
   aspect-ratio: 580 / 440;
   border-radius: var(--radius-md);
   overflow: hidden;
-  border: 2px solid rgba(251, 191, 36, 0.34);
+  isolation: isolate;
+  z-index: 1;
+  border: 2px solid rgba(242, 159, 46, 0.34);
   box-shadow: inset 0 0 26px rgba(0, 0, 0, 0.42), 0 10px 26px rgba(0, 0, 0, 0.35);
-  background: #180c08;
+  background: #1c1518;
   user-select: none;
+}
+
+.pixel-room.is-zoomed {
+  cursor: grab;
+  touch-action: none;
+}
+
+.pixel-room.is-zoomed.is-panning {
+  cursor: grabbing;
+}
+
+.pixel-room-viewport {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-origin: center center;
+  transition: transform 0.16s ease-out;
+}
+
+.pixel-room.is-panning .pixel-room-viewport {
+  transition: none;
+}
+
+.room-zoom-controls {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  z-index: 1000;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 6px;
+  border-radius: 999px;
+  background: rgba(28, 21, 24, 0.86);
+  border: 1px solid rgba(242, 159, 46, 0.38);
+  backdrop-filter: blur(6px);
+}
+
+.room-zoom-btn {
+  border: 1px solid rgba(246, 228, 193, 0.22);
+  background: rgba(49, 35, 38, 0.92);
+  color: #f6e4c1;
+  border-radius: 999px;
+  min-width: 24px;
+  height: 24px;
+  padding: 0 7px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.room-zoom-btn:hover {
+  border-color: #f29f2e;
+}
+
+.room-zoom-label {
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: #f6e4c1;
+  min-width: 38px;
+  text-align: center;
+}
+
+.room-zoom-reset.hidden {
+  display: none;
 }
 
 .pixel-room.breath-flash::after {
   content: '';
   position: absolute;
   inset: 0;
-  background: radial-gradient(circle at 50% 62%, rgba(251, 191, 36, 0.25), transparent 62%);
+  background: radial-gradient(circle at 50% 62%, rgba(242, 159, 46, 0.25), transparent 62%);
   pointer-events: none;
   z-index: 12;
 }
@@ -570,7 +640,7 @@ body[data-mode="gamified"] .track-card:hover {
   content: '';
   position: absolute;
   inset: 0;
-  background: radial-gradient(circle at 50% 60%, rgba(56, 189, 248, 0.3), transparent 64%);
+  background: radial-gradient(circle at 50% 60%, rgba(56, 163, 148, 0.3), transparent 64%);
   pointer-events: none;
   z-index: 12;
 }
@@ -804,10 +874,57 @@ body[data-mode="gamified"] .track-card:hover {
   animation: dragonHop 0.36s steps(4) infinite;
 }
 
-.pixel-dragon-actor.is-blinking .pixel-dragon-sprite,
+.pixel-dragon-actor.is-blinking .pixel-dragon-sprite {
+  transform: scaleY(0.97);
+}
+
 .pixel-dragon-actor.is-napping .pixel-dragon-sprite {
-  transform: scaleY(0.95);
-  filter: brightness(0.92);
+  animation: dragonNapBreath 3.4s ease-in-out infinite;
+}
+
+@keyframes dragonNapBreath {
+  0%, 100% { transform: translateY(1px) scale(1.02, 0.95); }
+  50% { transform: translateY(-1px) scale(1, 0.97); }
+}
+
+.pixel-nap-zzz {
+  display: none;
+  position: absolute;
+  top: -8%;
+  right: 8%;
+  pointer-events: none;
+  font-family: var(--font-pixel, monospace);
+  font-weight: 700;
+  color: #fce28b;
+  text-shadow: 0 2px 0 #24110a;
+}
+
+.pixel-dragon-actor.is-napping .pixel-nap-zzz {
+  display: flex;
+  gap: 2px;
+  align-items: flex-end;
+}
+
+.pixel-nap-zzz span {
+  font-size: 0.72rem;
+  opacity: 0;
+  animation: napFloatZ 2.4s ease-in-out infinite;
+}
+
+.pixel-nap-zzz span:nth-child(2) {
+  font-size: 0.88rem;
+  animation-delay: 0.5s;
+}
+
+.pixel-nap-zzz span:nth-child(3) {
+  font-size: 0.68rem;
+  animation-delay: 1s;
+}
+
+@keyframes napFloatZ {
+  0% { opacity: 0; transform: translate(0, 6px) scale(0.8); }
+  35% { opacity: 0.95; }
+  100% { opacity: 0; transform: translate(6px, -16px) scale(1.1); }
 }
 
 .pixel-dragon-actor.is-charging .pixel-dragon-sprite {

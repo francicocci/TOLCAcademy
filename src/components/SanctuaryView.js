@@ -117,7 +117,7 @@ export function renderSanctuaryView(state) {
                   <span>Flame Energy</span>
                   <strong>${d.energy}%</strong>
                 </div>
-                <div class="progress-track"><div class="progress-fill" style="width:${d.energy}%; background:#f59e0b;"></div></div>
+                <div class="progress-track"><div class="progress-fill" style="width:${d.energy}%; background:#f29f2e;"></div></div>
               </div>
 
               <div>
@@ -125,7 +125,7 @@ export function renderSanctuaryView(state) {
                   <span>Scholar Bond</span>
                   <strong>${d.bond}%</strong>
                 </div>
-                <div class="progress-track"><div class="progress-fill" style="width:${d.bond}%; background:#10b981;"></div></div>
+                <div class="progress-track"><div class="progress-fill" style="width:${d.bond}%; background:#4e9a36;"></div></div>
               </div>
             </div>
 

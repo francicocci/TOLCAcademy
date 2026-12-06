@@ -61,6 +61,23 @@ const LIGHTNING_BRANCH_FRAMES = [
 ];
 
 let animCleanupFns = [];
+const roomView = { zoom: 1, panX: 0, panY: 0 };
+
+function clampRoomView(roomEl) {
+  roomView.zoom = Math.max(1, Math.min(2.25, Number(roomView.zoom.toFixed(2))));
+  if (roomView.zoom <= 1) {
+    roomView.zoom = 1;
+    roomView.panX = 0;
+    roomView.panY = 0;
+    return;
+  }
+  const w = roomEl?.clientWidth || 580;
+  const h = roomEl?.clientHeight || 440;
+  const maxX = ((roomView.zoom - 1) * w) / 2;
+  const maxY = ((roomView.zoom - 1) * h) / 2;
+  roomView.panX = Math.max(-maxX, Math.min(maxX, roomView.panX));
+  roomView.panY = Math.max(-maxY, Math.min(maxY, roomView.panY));
+}
 
 export function renderDragonSvg(dragon, { compact = false } = {}) {
   const { stage } = computeLevelInfo(dragon.xp, dragon.species);
@@ -146,7 +163,7 @@ export function renderDragonRoom(dragon, { compact = false, featured = false, sa
     wallpaper: 'hearth',
     rug: 'hearth-woven',
     rugPalette: 'crimson',
-    placedItems: ['lantern', 'chandelier', 'bookshelf', 'cushion', 'fern', 'plant'],
+    placedItems: ['lantern', 'chandelier', 'bookshelf', 'cushion', 'fern'],
     placements: {},
     orientations: {},
     palettes: {}
@@ -183,7 +200,7 @@ export function renderDragonRoom(dragon, { compact = false, featured = false, sa
       const selectedCls = isSelected ? 'is-selected' : '';
       const filterParts = [];
       if (pal.filter !== 'none') filterParts.push(pal.filter);
-      if (isSelected) filterParts.push('drop-shadow(0 0 4px #34d399)');
+      if (isSelected) filterParts.push('drop-shadow(0 0 4px #84c940)');
       filterParts.push('drop-shadow(0 3px 0 rgba(20,10,8,0.42))');
       const filterStyle = filterParts.join(' ');
 
@@ -235,49 +252,64 @@ export function renderDragonRoom(dragon, { compact = false, featured = false, sa
 
   const rugFilter = rugPaletteDef.filter || 'none';
 
+  const zoomPct = Math.round(roomView.zoom * 100);
+  const vpTransform = compact ? 'none' : `translate(${roomView.panX.toFixed(1)}px, ${roomView.panY.toFixed(1)}px) scale(${roomView.zoom})`;
+
   return `
-    <div class="pixel-room room-theme-${theme.id} ${compact ? 'pixel-room-compact' : ''} ${featured ? 'pixel-room-featured' : ''} ${sanctuary ? 'pixel-room-sanctuary' : ''} ${editGrid ? 'is-grid-editing' : ''}" data-dragon-room>
-      <img class="habbo-room-img" src="./assets/scenes/room-habbo-25d.png?v=14" alt="Cozy 2:1 Isometric Dragon Study Room" />
-      <div class="pixel-hearth-glow" aria-hidden="true"></div>
-      ${rugDef && rugDef.sprite ? `
-        <img
-          class="habbo-carpet-img"
-          src="${rugDef.sprite}"
-          alt="${rugDef.name} (${rugPaletteDef.name})"
-          style="filter:${rugFilter};"
-        />
-      ` : ''}
-
-      ${editGrid && !compact ? renderInteractiveGridOverlay(placedIds, placements, orientations, selectedItemId) : ''}
-
-      ${placedDecorHtml}
-
-      <div
-        class="pixel-dragon-actor ${spriteInfo.sizeClass}"
-        data-dragon-species="${speciesId}"
-        data-dragon-stage="${stageId}"
-        data-dragon-element="${el}"
-        data-breath-type="${speciesDef.breathType}"
-        data-idle-src="${spriteInfo.idle}"
-        data-blink-src="${spriteInfo.blink}"
-        data-breath-src="${spriteInfo.breath}"
-        data-sleepy="${sleepy ? '1' : '0'}"
-        data-col="${startTile.col}"
-        data-row="${startTile.row}"
-        data-walkable-tiles='${JSON.stringify(walkable)}'
-        title="Click ${dragon.name} for ${speciesDef.breathLabel}!"
-        style="left:${startTile.xPct}%; bottom:${startTile.bottomPct}%; z-index:${startTile.zIndex}; --depth-scale:${startTile.scale};"
-      >
-        <div class="pixel-dragon-flip" style="--facing:1;">
-          <div class="pixel-dragon-shadow" aria-hidden="true"></div>
+    <div class="pixel-room room-theme-${theme.id} ${compact ? 'pixel-room-compact' : ''} ${featured ? 'pixel-room-featured' : ''} ${sanctuary ? 'pixel-room-sanctuary' : ''} ${editGrid ? 'is-grid-editing' : ''} ${!compact && roomView.zoom > 1 ? 'is-zoomed' : ''}" data-dragon-room>
+      <div class="pixel-room-viewport" data-room-viewport style="transform:${vpTransform};">
+        <img class="habbo-room-img" src="./assets/scenes/room-habbo-25d.png?v=14" alt="Cozy 2:1 Isometric Dragon Study Room" />
+        <div class="pixel-hearth-glow" aria-hidden="true"></div>
+        ${rugDef && rugDef.sprite ? `
           <img
-            class="pixel-dragon-sprite ${tintClass}"
-            src="${sleepy ? spriteInfo.blink : spriteInfo.idle}"
-            alt="${dragon.name} (${stageId})"
+            class="habbo-carpet-img"
+            src="${rugDef.sprite}"
+            alt="${rugDef.name} (${rugPaletteDef.name})"
+            style="filter:${rugFilter};"
           />
-          <div class="pixel-breath-layer" style="left:${spriteInfo.mouthX}%; top:${spriteInfo.mouthY}%;" aria-hidden="true"></div>
+        ` : ''}
+
+        ${editGrid && !compact ? renderInteractiveGridOverlay(placedIds, placements, orientations, selectedItemId) : ''}
+
+        ${placedDecorHtml}
+
+        <div
+          class="pixel-dragon-actor ${spriteInfo.sizeClass} ${sleepy ? 'is-napping' : ''}"
+          data-dragon-species="${speciesId}"
+          data-dragon-stage="${stageId}"
+          data-dragon-element="${el}"
+          data-breath-type="${speciesDef.breathType}"
+          data-idle-src="${spriteInfo.idle}"
+          data-blink-src="${spriteInfo.blink}"
+          data-breath-src="${spriteInfo.breath}"
+          data-sleepy="${sleepy ? '1' : '0'}"
+          data-col="${startTile.col}"
+          data-row="${startTile.row}"
+          data-walkable-tiles='${JSON.stringify(walkable)}'
+          title="Click ${dragon.name} for ${speciesDef.breathLabel}!"
+          style="left:${startTile.xPct}%; bottom:${startTile.bottomPct}%; z-index:${startTile.zIndex}; --depth-scale:${startTile.scale};"
+        >
+          <div class="pixel-dragon-flip" style="--facing:1;">
+            <div class="pixel-dragon-shadow" aria-hidden="true"></div>
+            <img
+              class="pixel-dragon-sprite ${tintClass}"
+              src="${sleepy ? spriteInfo.blink : spriteInfo.idle}"
+              alt="${dragon.name} (${stageId})"
+            />
+            <div class="pixel-breath-layer" style="left:${spriteInfo.mouthX}%; top:${spriteInfo.mouthY}%;" aria-hidden="true"></div>
+          </div>
+          <div class="pixel-nap-zzz" aria-hidden="true"><span>z</span><span>Z</span><span>z</span></div>
         </div>
       </div>
+
+      ${!compact ? `
+        <div class="room-zoom-controls" data-room-zoom-bar>
+          <button type="button" class="room-zoom-btn" data-room-zoom="out" aria-label="Zoom out" title="Zoom out">−</button>
+          <span class="room-zoom-label" data-room-zoom-label>${zoomPct}%</span>
+          <button type="button" class="room-zoom-btn" data-room-zoom="in" aria-label="Zoom in" title="Zoom in">+</button>
+          <button type="button" class="room-zoom-btn room-zoom-reset ${roomView.zoom <= 1 ? 'hidden' : ''}" data-room-zoom="reset" aria-label="Reset zoom" title="Reset zoom">Reset</button>
+        </div>
+      ` : ''}
     </div>
   `;
 }
@@ -511,5 +543,110 @@ export function wireDragonRoomAnimations(root, { isSerious = false } = {}) {
     };
     btn.addEventListener('click', handler);
     animCleanupFns.push(() => btn.removeEventListener('click', handler));
+  });
+
+  // Interactive Room Zoom & Drag-to-Pan
+  root.querySelectorAll('[data-dragon-room]').forEach(roomEl => {
+    if (roomEl.classList.contains('pixel-room-compact')) return;
+    const viewport = roomEl.querySelector('[data-room-viewport]');
+    const label = roomEl.querySelector('[data-room-zoom-label]');
+    const resetBtn = roomEl.querySelector('[data-room-zoom="reset"]');
+    if (!viewport) return;
+
+    const syncZoomDom = () => {
+      clampRoomView(roomEl);
+      viewport.style.transform = `translate(${roomView.panX.toFixed(1)}px, ${roomView.panY.toFixed(1)}px) scale(${roomView.zoom})`;
+      roomEl.classList.toggle('is-zoomed', roomView.zoom > 1);
+      if (label) label.textContent = `${Math.round(roomView.zoom * 100)}%`;
+      if (resetBtn) resetBtn.classList.toggle('hidden', roomView.zoom <= 1);
+    };
+
+    roomEl.querySelectorAll('[data-room-zoom]').forEach(btn => {
+      const onZoomBtn = e => {
+        e.stopPropagation();
+        const action = btn.dataset.roomZoom;
+        if (action === 'in') roomView.zoom += 0.25;
+        else if (action === 'out') roomView.zoom -= 0.25;
+        else if (action === 'reset') {
+          roomView.zoom = 1;
+          roomView.panX = 0;
+          roomView.panY = 0;
+        }
+        syncZoomDom();
+      };
+      btn.addEventListener('click', onZoomBtn);
+      animCleanupFns.push(() => btn.removeEventListener('click', onZoomBtn));
+    });
+
+    let dragState = null;
+    let suppressClick = false;
+
+    const onPointerDown = e => {
+      if (roomView.zoom <= 1) return;
+      if (e.target.closest('[data-room-zoom-bar]')) return;
+      dragState = {
+        id: e.pointerId,
+        startX: e.clientX,
+        startY: e.clientY,
+        origPanX: roomView.panX,
+        origPanY: roomView.panY,
+        moved: false
+      };
+    };
+
+    const onPointerMove = e => {
+      if (!dragState || e.pointerId !== dragState.id) return;
+      const dx = e.clientX - dragState.startX;
+      const dy = e.clientY - dragState.startY;
+      if (!dragState.moved && Math.hypot(dx, dy) > 5) {
+        dragState.moved = true;
+        roomEl.classList.add('is-panning');
+      }
+      if (dragState.moved) {
+        roomView.panX = dragState.origPanX + dx;
+        roomView.panY = dragState.origPanY + dy;
+        syncZoomDom();
+      }
+    };
+
+    const onPointerUp = e => {
+      if (!dragState || e.pointerId !== dragState.id) return;
+      if (dragState.moved) {
+        suppressClick = true;
+        setTimeout(() => { suppressClick = false; }, 50);
+      }
+      dragState = null;
+      roomEl.classList.remove('is-panning');
+    };
+
+    const onClickCapture = e => {
+      if (suppressClick) {
+        e.stopPropagation();
+        e.preventDefault();
+      }
+    };
+
+    const onWheel = e => {
+      if (!e.ctrlKey && !e.metaKey) return;
+      e.preventDefault();
+      roomView.zoom += e.deltaY < 0 ? 0.15 : -0.15;
+      syncZoomDom();
+    };
+
+    roomEl.addEventListener('pointerdown', onPointerDown);
+    window.addEventListener('pointermove', onPointerMove);
+    window.addEventListener('pointerup', onPointerUp);
+    window.addEventListener('pointercancel', onPointerUp);
+    roomEl.addEventListener('click', onClickCapture, true);
+    roomEl.addEventListener('wheel', onWheel, { passive: false });
+
+    animCleanupFns.push(() => {
+      roomEl.removeEventListener('pointerdown', onPointerDown);
+      window.removeEventListener('pointermove', onPointerMove);
+      window.removeEventListener('pointerup', onPointerUp);
+      window.removeEventListener('pointercancel', onPointerUp);
+      roomEl.removeEventListener('click', onClickCapture, true);
+      roomEl.removeEventListener('wheel', onWheel);
+    });
   });
 }
