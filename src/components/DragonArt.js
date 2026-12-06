@@ -27,9 +27,9 @@ const SPECIES_SPRITES = {
   ember: {
     egg: { idle: './assets/sprites/egg-idle.png?v=4', blink: './assets/sprites/egg-idle.png?v=4', breath: './assets/sprites/egg-idle.png?v=4', sizeClass: 'size-egg', mouthX: 50, mouthY: 32 },
     hatchling: { idle: './assets/sprites/hatchling-idle.png?v=4', blink: './assets/sprites/hatchling-blink.png?v=4', breath: './assets/sprites/hatchling-breath.png?v=10', sizeClass: 'size-hatchling', mouthX: 84, mouthY: 48 },
-    wyvern: { idle: './assets/sprites/wyvern-idle.png?v=4', blink: './assets/sprites/wyvern-idle.png?v=4', breath: './assets/sprites/wyvern-breath.png?v=10', sizeClass: 'size-wyvern', mouthX: 70, mouthY: 54 },
-    drake: { idle: './assets/sprites/drake-idle.png?v=12', blink: './assets/sprites/drake-idle.png?v=12', breath: './assets/sprites/drake-idle.png?v=12', sizeClass: 'size-drake', mouthX: 82, mouthY: 36 },
-    sovereign: { idle: './assets/sprites/drake-idle.png?v=12', blink: './assets/sprites/drake-idle.png?v=12', breath: './assets/sprites/drake-idle.png?v=12', sizeClass: 'size-drake', mouthX: 82, mouthY: 36 }
+    wyvern: { idle: './assets/sprites/wyvern-idle.png?v=4', blink: './assets/sprites/wyvern-idle.png?v=4', breath: './assets/sprites/wyvern-breath.png?v=14', sizeClass: 'size-wyvern', mouthX: 70, mouthY: 54 },
+    drake: { idle: './assets/sprites/drake-idle.png?v=12', blink: './assets/sprites/drake-idle.png?v=12', breath: './assets/sprites/drake-breath.png?v=14', sizeClass: 'size-drake', mouthX: 82, mouthY: 38 },
+    sovereign: { idle: './assets/sprites/drake-idle.png?v=12', blink: './assets/sprites/drake-idle.png?v=12', breath: './assets/sprites/drake-breath.png?v=14', sizeClass: 'size-drake', mouthX: 82, mouthY: 38 }
   },
   volt: {
     egg: { idle: './assets/sprites/volt-egg-idle.png?v=11', blink: './assets/sprites/volt-egg-idle.png?v=11', breath: './assets/sprites/volt-egg-idle.png?v=11', sizeClass: 'size-egg', mouthX: 50, mouthY: 38 },
@@ -292,7 +292,7 @@ export function renderDragonRoom(dragon, { compact = false, featured = false, sa
               alt="${dragon.name} (${stageId})"
             />
             ${stageId !== 'egg'
-              ? `<div class="pixel-breath-fx-layer" style="left:${spriteInfo.mouthX}%; top:${spriteInfo.mouthY}%;" aria-hidden="true"></div>`
+              ? `<div class="pixel-breath-fx-layer fx-stage-${stageId === 'sovereign' ? 'drake' : stageId}" style="left:${spriteInfo.mouthX}%; top:${spriteInfo.mouthY}%;" aria-hidden="true"></div>`
               : ''}
           </div>
           <div class="pixel-nap-zzz" aria-hidden="true"><span>z</span><span>Z</span><span>z</span></div>
@@ -326,7 +326,13 @@ export function wireDragonRoomAnimations(root, { isSerious = false } = {}) {
     const fxLayer = actor.querySelector('.pixel-breath-fx-layer');
     const stage = actor.dataset.dragonStage || 'hatchling';
     const breathType = actor.dataset.breathType || 'fire';
-    const fxFrames = BREATH_FX_FRAMES[breathType] || BREATH_FX_FRAMES.fire;
+    const allFxFrames = BREATH_FX_FRAMES[breathType] || BREATH_FX_FRAMES.fire;
+    const fxPlan = stage === 'hatchling'
+      ? { frames: [allFxFrames[0]], stepMs: 180, holdMs: 520 }
+      : stage === 'wyvern'
+        ? { frames: [allFxFrames[0], allFxFrames[1], allFxFrames[3]], stepMs: 175, holdMs: 620 }
+        : { frames: allFxFrames, stepMs: 180, holdMs: 820 };
+    const fxFrames = fxPlan.frames;
     const idleSrc = actor.dataset.idleSrc;
     const blinkSrc = actor.dataset.blinkSrc;
     const breathSrc = actor.dataset.breathSrc || idleSrc;
@@ -435,7 +441,7 @@ export function wireDragonRoomAnimations(root, { isSerious = false } = {}) {
           if (frame < fxFrames.length) {
             fxImg.src = fxFrames[frame];
           }
-        }, 180), true);
+        }, fxPlan.stepMs), true);
       }
 
       addTimer(setTimeout(() => {
@@ -443,7 +449,7 @@ export function wireDragonRoomAnimations(root, { isSerious = false } = {}) {
         if (fxLayer) fxLayer.innerHTML = '';
         isBreathing = false;
         sprite.src = isNapping && blinkSrc ? blinkSrc : idleSrc;
-      }, 820));
+      }, fxPlan.holdMs));
     };
 
     actor.addEventListener('click', triggerBreath);

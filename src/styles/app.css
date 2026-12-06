@@ -944,11 +944,26 @@ body[data-mode="gamified"] .track-card:hover {
 
 .pixel-breath-fx-layer {
   position: absolute;
-  width: 155%;
-  max-width: 190px;
+  width: 115%;
+  max-width: 140px;
   transform: translateY(-50%);
   pointer-events: none;
   z-index: 10;
+}
+
+.pixel-breath-fx-layer.fx-stage-hatchling {
+  width: 82%;
+  max-width: 82px;
+}
+
+.pixel-breath-fx-layer.fx-stage-wyvern {
+  width: 115%;
+  max-width: 140px;
+}
+
+.pixel-breath-fx-layer.fx-stage-drake {
+  width: 165%;
+  max-width: 210px;
 }
 
 .pixel-breath-fx-sprite {

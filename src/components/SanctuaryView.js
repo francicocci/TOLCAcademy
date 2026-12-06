@@ -13,7 +13,7 @@ import {
   isSpeciesUnlocked,
   store
 } from '../state/store.js';
-import { renderDragonRoom } from './DragonArt.js?v=17';
+import { renderDragonRoom } from './DragonArt.js?v=18';
 
 let editGridMode = false;
 let selectedDecorId = null;
