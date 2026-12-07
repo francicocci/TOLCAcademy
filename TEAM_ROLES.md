@@ -2,6 +2,7 @@
 
 > Edit this file anytime to add, merge, split, or refine agent roles, file ownership, and workflows.
 > Agents reading this file should follow the ownership boundaries, mode rules, and source-ingestion standards below.
+> Active product & growth priorities live in [`docs/PROJECT_PLAN.md`](docs/PROJECT_PLAN.md).
 
 ---
 
@@ -83,8 +84,8 @@
     - 2025 themes: `Space, Time & Motion` (Kinematics, Forces & Momentum, Work/Energy/Power, Rotational Mechanics HL, Special Relativity HL), `The Particulate Nature of Matter` (Thermal, Greenhouse, Ideal Gas, Circuits, Thermodynamics HL), `Wave Behaviour` (SHM, Waves, Interference, Standing Waves, Doppler), `Fields` (Gravitational, Electromagnetic, Induction HL), `Nuclear & Quantum Physics` (Atomic, Decay, Fission, Stellar, Quantum HL).
     - **Calculator policy**: Under **2025 IB Physics**, both Paper 1A MCQs and Paper 2 structured items allow calculators (`Calculator Allowed`); legacy 2024 Paper 1 forbids calculators.
     - **Markscheme style**: `✓` marking points, `«...»` optional/intermediate cues, `allow ECF`, explicit extra s.f. on "Show that..." proofs (e.g., `6.66×10⁻¹⁰ m ≈ 6.7×10⁻¹⁰ m`), negative-exponent IB SI units (`m s⁻¹`, `m s⁻²`, `N m⁻¹`, `J K⁻¹ mol⁻¹`).
-- **Source Ingestion Workflow (URL Webpage, `.pdf`, or Notes)**:
-  1. **Ingest Source**: For webpages, follow the 3-tier filter in `AGENTS.md` (Keenable Markdown first with `prompt`/`max_chars` → Headroom compression for bulky outputs → `browser` only if JS/auth blocks Tier 1). For `.pdf` textbooks, past papers, or problem sets, read directly with `read_file`.
+- **Source Ingestion Workflow (URL Webpage, `.pdf`, or Notes — Token-Efficient)**:
+  1. **Ingest Source (Minimum Tokens):** For webpages, strictly follow the 3-tier filter in `AGENTS.md` (Keenable Markdown first with targeted `prompt` and `max_chars` → Headroom compression for bulky outputs → `browser` only if JS/auth blocks Tier 1). For `.pdf` textbooks, past papers, or problem sets, read targeted page ranges/exercise sections with `read_file` rather than dumping full documents into context.
   2. **Extract & Map**: Identify key concepts, formulas, common misconceptions, and worked exercise patterns; map them to an existing `trackId` / `moduleId` / `skillId` or propose a new module/skill entry.
   3. **Synthesize Affine Questions** (never copy copyrighted verbatim text blindly when generating practice variants—learn the structure, difficulty curve, trap types, and mathematical patterns to produce clean, original or adapted exam-authentic items):
      - Match exact app schema:
@@ -173,8 +174,10 @@
 - **Owns**:
   - Visual hierarchy, learning path UX, feedback states, and gamification balance across `src/styles/app.css` and component layouts (coordinating with Roles 2, 3, 6, and 7)
 - **UX Principles & Benchmark Patterns**:
-  - **Khan Academy — Effort vs. Mastery Separation**: Reward persistence with Effort XP / Energy Points (`+5 Effort XP` even on misses, reviewing walkthroughs) while keeping Skill Mastery (`new → familiar → proficient → mastered`) strictly tied to accuracy and completion.
-  - **Khan Academy — Guided Sequential Flow**: Enforce `Concept Walkthrough → Guided Practice → Timed Exam Check` with progressive step reveals and non-punitive hints before grading.
+  - **Deep Benchmark Study for Younger Learners**: Study exactly how Khan Academy and Duolingo structure onboarding, visual hierarchy, navigation, and pacing, and simplify PrepDragon's entire experience for younger students.
+  - **Khan Academy — Effort vs. Mastery Separation & Unit/Level Roadmap**: Organize topics into **Units → Levels** with **mini tests** and **final unit tests**, paired with interactive **mastery boxes** (half-filled = attempted/not yet proficient, filled = proficient, mastered = revisited & mastered) and chapter-end rewards (tints, Starberries, special furniture gems).
+  - **Khan Academy — Interactive Guided Flow**: Enforce interactive `Concept Walkthrough → Guided Practice → Timed Exam Check` with progressive step reveals and non-punitive hints before grading.
   - **Brilliant.org — Color-Coded Paths & Interactive Visuals**: Present tracks/modules as clear, color-coded nodes with scannable progress indicators and step-by-step interactive diagrams synced to user clicks.
-  - **Duolingo — Micro-Sessions & Momentum Safety Valves**: Keep practice sets bite-sized (3–5 min), surface immediate micro-win feedback on streaks (`streak` XP boost, Starberry drops), and soften errors with constructive next steps so learners don't abandon sessions.
-  - **Dual-Mode Restraint**: Keep all celebratory cues, dragon reactions, and reward loops exclusively inside **Dragon Mode (`gamified`)**; preserve zero-distraction exam ergonomics in **Serious Exam (`serious`)**.
+  - **Duolingo — Micro-Sessions, Rankings & Momentum**: Keep practice sets bite-sized (3–5 min), run a motivating **ranking/league system**, surface immediate micro-win feedback on streaks, and soften errors so younger learners keep going.
+  - **Game-Like, Button-First Sanctuary & Motion**: Make the Sanctuary immersive and tactile (less text, more icon buttons), give the **Dragon Carousel** prominent animation, and add a crisp animated **Exam Mode ON/OFF toggle**.
+  - **Dual-Mode Restraint**: Keep all celebratory cues, dragon reactions, rankings, and reward loops exclusively inside **Dragon Mode (`gamified`)**; preserve zero-distraction exam ergonomics in **Serious Exam (`serious`)**.

@@ -1,11 +1,11 @@
 import { EXAM_TRACKS, getTrackById, getAllSkills } from '../data/curriculum.js';
 import { getQuestionsForSkill } from '../data/questions.js';
-import { computeLevelInfo, computeDayStreak, store } from '../state/store.js';
-import { renderDragonRoom } from './DragonArt.js?v=20';
+import { computeLevelInfo, computeLeagueInfo, computeDayStreak, store } from '../state/store.js';
+import { renderDragonRoom } from './DragonArt.js?v=21';
 import { renderConceptPlayer, getAnimationSteps } from './LessonDiagrams.js';
 import { renderRichText } from '../utils/mathRender.js';
 import { getCrossUnlockPlanId, getTrackBundle, isTrackUnlocked } from '../utils/billing.js';
-import { startFlashPractice } from './ExamSimulator.js';
+import { startFlashPractice, startModuleQuiz } from './ExamSimulator.js?v=21';
 
 let practiceSession = {
   skillId: null,
@@ -35,6 +35,7 @@ export function renderDashboard(state) {
   const allSkills = getAllSkills(track.id);
   const masteredCount = allSkills.filter(s => state.mastery[s.id]?.level === 'mastered').length;
   const lvlInfo = computeLevelInfo(state.dragon.xp, state.dragon.species);
+  const league = computeLeagueInfo(state.dragon.xp);
   const dayStreak = computeDayStreak(state);
   const dailyGoal = state.dragon.daily?.goal || 5;
   const dailySolved = state.dragon.daily?.date === new Date().toDateString() ? (state.dragon.daily.solved || 0) : 0;
@@ -132,6 +133,7 @@ export function renderDashboard(state) {
               <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
                 <span class="h2">${escapeHtml(state.dragon.name)}</span>
                 <span class="chip">Lv ${lvlInfo.level} · ${lvlInfo.stage.name}</span>
+                <span class="chip league-pill" style="border-color:${league.color};">🏆 ${league.name}</span>
                 <span class="small muted">XP ${lvlInfo.currentInLevel}/${lvlInfo.nextStep}</span>
               </div>
               <div class="progress-track" style="margin-top:6px;"><div class="progress-fill" style="width:${lvlInfo.pct}%"></div></div>
@@ -299,26 +301,54 @@ export function renderLearnView(state) {
         </div>
       ` : `
       <div class="exam-layout learn-layout">
-        <!-- Skill Path Sidebar -->
+        <!-- Khan-Style Unit & Level Roadmap Sidebar -->
         <div class="card" style="padding:16px;">
-          <div class="h3" style="margin-bottom:12px;">${track.shortName} Topics</div>
-          ${track.modules.map(mod => `
-            <div style="margin-bottom:14px;">
-              <div class="small" style="font-weight:800; margin-bottom:8px; color:var(--text-muted); text-transform:uppercase; font-size:0.72rem;">${mod.title}</div>
-              <div class="path-list">
-                ${mod.skills.map(sk => {
-                  const m = state.mastery[sk.id]?.level || 'new';
-                  const active = sk.id === activeSkill.id;
-                  return `
-                    <button class="btn path-node level-${m} ${active ? 'active-node' : ''}" data-select-skill="${sk.id}">
-                      <span style="font-size:0.83rem;">${sk.title}</span>
-                      <span class="chip chip-${m}" style="font-size:0.68rem; text-transform:capitalize;">${m}</span>
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px;">
+            <div class="h3">${track.shortName} Roadmap</div>
+          </div>
+          <div class="mastery-legend small muted" aria-label="Mastery box legend">
+            <span><i class="mastery-box box-new"></i>New</span>
+            <span><i class="mastery-box box-familiar"></i>Half</span>
+            <span><i class="mastery-box box-proficient"></i>Full</span>
+            <span><i class="mastery-box box-mastered"></i>Mastered</span>
+          </div>
+          ${track.modules.map((mod, modIdx) => {
+            const unitKey = `${track.id}:${mod.id}`;
+            const unitReady = mod.skills.length > 0 && mod.skills.every(sk => {
+              const lv = state.mastery[sk.id]?.level;
+              return lv === 'proficient' || lv === 'mastered';
+            });
+            const unitClaimed = (state.claimedUnitRewards || []).includes(unitKey);
+            return `
+              <div class="roadmap-unit">
+                <div class="roadmap-unit-head">
+                  <span class="small" style="font-weight:800; color:var(--text-muted); text-transform:uppercase; font-size:0.72rem;">Unit ${modIdx + 1} · ${mod.title}</span>
+                </div>
+                <div class="path-list">
+                  ${mod.skills.map((sk, skIdx) => {
+                    const m = state.mastery[sk.id]?.level || 'new';
+                    const active = sk.id === activeSkill.id;
+                    return `
+                      <button class="btn path-node level-${m} ${active ? 'active-node' : ''}" data-select-skill="${sk.id}">
+                        <span style="display:inline-flex; align-items:center; gap:8px; min-width:0; text-align:left;">
+                          <span class="mastery-box box-${m}" title="${m}" aria-hidden="true"></span>
+                          <span style="font-size:0.83rem;">L${skIdx + 1} · ${sk.title}</span>
+                        </span>
+                      </button>
+                    `;
+                  }).join('')}
+                </div>
+                <div class="roadmap-unit-actions">
+                  <button type="button" class="btn btn-sm" data-start-unit-quiz="${track.id}|${mod.id}|${escapeHtml(mod.title)}">Unit Test</button>
+                  ${!isSerious ? `
+                    <button type="button" class="btn btn-sm ${unitReady && !unitClaimed ? 'btn-accent' : ''}" data-claim-unit="${unitKey}|${escapeHtml(mod.title)}" ${!unitReady || unitClaimed ? 'disabled' : ''}>
+                      ${unitClaimed ? '✓ Claimed' : unitReady ? '🎁 Claim Reward' : '🔒 Unit Reward'}
                     </button>
-                  `;
-                }).join('')}
+                  ` : ''}
+                </div>
               </div>
-            </div>
-          `).join('')}
+            `;
+          }).join('')}
         </div>
 
         <!-- Sequential Learning Workspace -->
@@ -351,6 +381,14 @@ export function renderLearnView(state) {
                   <span class="chip chip-${skillMastery.level}" style="text-transform:capitalize;">${skillMastery.level}</span>
                   <div class="small muted" style="margin-top:4px;">${skillMastery.correct} / ${skillMastery.attempts} solved</div>
                 </div>
+              </div>
+
+              <div class="pre-activity-bar">
+                <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                  <span class="mastery-box box-${skillMastery.level}" aria-hidden="true"></span>
+                  <span class="small"><strong>${questions.length} Questions</strong> · ~${Math.max(2, Math.ceil(questions.length * 1.2))} min</span>
+                </div>
+                <button class="btn btn-sm btn-primary" data-learn-stage="practice">Start Practice →</button>
               </div>
 
               <p style="margin:0;">${renderRichText(activeSkill.lesson.summary)}</p>
@@ -506,6 +544,23 @@ export function wireDashboardAndLearnEvents(root, rerender) {
       if (!startFlashPractice(btn.dataset.startFlash)) {
         store.navigate('billing');
       }
+    });
+  });
+
+  root.querySelectorAll('[data-start-unit-quiz]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      stopAnimationTimer();
+      const [tId, modId, modTitle] = btn.dataset.startUnitQuiz.split('|');
+      if (!startModuleQuiz(tId, modId, modTitle)) {
+        store.navigate('billing');
+      }
+    });
+  });
+
+  root.querySelectorAll('[data-claim-unit]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const [unitKey, unitTitle] = btn.dataset.claimUnit.split('|');
+      store.claimUnitReward(unitKey, unitTitle);
     });
   });
 

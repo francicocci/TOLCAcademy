@@ -1,5 +1,5 @@
 import { EXAM_TRACKS, getTrackById } from '../data/curriculum.js';
-import { computeLevelInfo, store } from '../state/store.js';
+import { computeLevelInfo, computeLeagueInfo, store } from '../state/store.js';
 import { computeStatsSnapshot } from '../utils/statsAnalytics.js';
 import { getTrackBundle, isTrackUnlocked } from '../utils/billing.js';
 
@@ -18,6 +18,7 @@ export function renderStatsView(state) {
   const snap = computeStatsSnapshot(state, selectedStatsTrack);
   const ov = snap.overview;
   const lvlInfo = computeLevelInfo(state.dragon.xp, state.dragon.species);
+  const league = computeLeagueInfo(state.dragon.xp);
   const isSerious = state.mode === 'serious';
   const isIbFilter = selectedStatsTrack.startsWith('ib-');
   const benchmarkPct = isIbFilter ? 72 : 75;
@@ -50,7 +51,10 @@ export function renderStatsView(state) {
             `).join('')}
           </div>
           ${!isSerious ? `
-            <span class="chip">Lv ${lvlInfo.level} · ${state.dragon.xp} XP · ${state.dragon.bestStreak} Best Streak</span>
+            <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+              <span class="chip league-pill" style="border-color:${league.color};">🏆 ${league.name}</span>
+              <span class="chip">Lv ${lvlInfo.level} · ${state.dragon.xp} XP · ${state.dragon.bestStreak} Best Streak</span>
+            </div>
           ` : ''}
         </div>
       </div>
@@ -59,8 +63,8 @@ export function renderStatsView(state) {
       <section class="card stats-overview-card">
         <div class="stats-overview-top">
           <div>
-            <div class="small muted" style="font-weight:700; text-transform:uppercase; letter-spacing:0.04em; display:flex; align-items:center; gap:6px;">
-              <img class="ui-icon ui-icon-gamified" src="./assets/sprites/icon-abacus.png?v=1" alt="" aria-hidden="true" />
+            <div class="small muted" style="font-weight:700; text-transform:uppercase; letter-spacing:0.04em; display:flex; align-items:center; gap:8px;">
+              <img class="ui-icon ui-icon-lg ui-icon-gamified" src="./assets/sprites/icon-abacus.png?v=1" alt="" aria-hidden="true" />
               ${activeTrack ? `${activeTrack.shortName} Score Overview` : 'Score Overview & Readiness'}
             </div>
             <div class="stats-headline">${headlineValue}</div>

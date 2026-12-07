@@ -1,9 +1,9 @@
 import { store, computeLevelInfo } from './state/store.js';
-import { renderDashboard, renderLearnView, wireDashboardAndLearnEvents } from './components/DashboardAndLearn.js?v=20';
-import { renderSanctuaryView, wireSanctuaryEvents } from './components/SanctuaryView.js?v=20';
-import { wireDragonRoomAnimations } from './components/DragonArt.js?v=20';
-import { renderExamView, wireExamEvents, ensureExamTimer } from './components/ExamSimulator.js?v=20';
-import { renderStatsView, wireStatsEvents } from './components/StatsView.js?v=20';
+import { renderDashboard, renderLearnView, wireDashboardAndLearnEvents } from './components/DashboardAndLearn.js?v=21';
+import { renderSanctuaryView, wireSanctuaryEvents } from './components/SanctuaryView.js?v=21';
+import { wireDragonRoomAnimations } from './components/DragonArt.js?v=21';
+import { renderExamView, wireExamEvents, ensureExamTimer } from './components/ExamSimulator.js?v=21';
+import { renderStatsView, wireStatsEvents } from './components/StatsView.js?v=21';
 import { renderBillingView, wireBillingEvents, selectCheckoutPlan } from './components/BillingView.js';
 import { renderBuilderView, wireBuilderEvents } from './components/ModuleBuilder.js';
 import { renderAssetsDrawer, wireAssetsEvents } from './components/AssetsDrawer.js';
@@ -48,7 +48,6 @@ function render() {
           </div>
 
           <nav class="nav-pills" aria-label="Main Navigation">
-            <a class="nav-btn" href="./index.html">Home</a>
             <button class="nav-btn ${state.activeView === 'dashboard' ? 'active' : ''}" data-nav="dashboard">Overview</button>
             <button class="nav-btn ${state.activeView === 'learn' ? 'active' : ''}" data-nav="learn"><img class="ui-icon ui-icon-gamified" src="./assets/sprites/icon-books-pi.png?v=1" alt="" aria-hidden="true" />Learn</button>
             ${!isSerious ? `
@@ -56,18 +55,32 @@ function render() {
             ` : ''}
             <button class="nav-btn ${state.activeView === 'exam' ? 'active' : ''}" data-nav="exam"><img class="ui-icon ui-icon-gamified" src="./assets/sprites/icon-exam.png?v=1" alt="" aria-hidden="true" />Exam</button>
             <button class="nav-btn ${state.activeView === 'stats' ? 'active' : ''}" data-nav="stats"><img class="ui-icon ui-icon-gamified" src="./assets/sprites/icon-abacus.png?v=1" alt="" aria-hidden="true" />Stats</button>
-            <button class="nav-btn ${state.activeView === 'billing' ? 'active' : ''}" data-nav="billing">Plans</button>
-            <button class="nav-btn ${state.activeView === 'builder' ? 'active' : ''}" data-nav="builder">Add</button>
+            <details class="nav-more-menu">
+              <summary class="nav-btn ${state.activeView === 'billing' || state.activeView === 'builder' ? 'active' : ''}">More ▾</summary>
+              <div class="nav-more-dropdown">
+                <a class="nav-more-item" href="./index.html">Landing Page</a>
+                <button class="nav-more-item ${state.activeView === 'billing' ? 'active' : ''}" data-nav="billing">Plans &amp; Tracks</button>
+                <button class="nav-more-item ${state.activeView === 'builder' ? 'active' : ''}" data-nav="builder">Add Questions</button>
+              </div>
+            </details>
           </nav>
 
           <div class="header-actions">
             <button class="asset-trigger-btn ${bookletOpen ? 'active' : ''}" id="toggle-booklet-btn" title="Formula & Data Booklet">Formulas</button>
             <button class="asset-trigger-btn ${toolsOpen ? 'active' : ''}" id="toggle-tools-btn" title="Periodic Table, ${isIb ? 'Graphing Calculator (GDC)' : 'Calculator'} & Scratchpad">Tools</button>
 
-            <div class="mode-switch-group" role="group" aria-label="Mode Switcher">
-              <button class="mode-seg-btn ${!isSerious ? 'active gamified' : ''}" data-set-mode="gamified" title="Dragon Mode (Alt+M)">Dragon</button>
-              <button class="mode-seg-btn ${isSerious ? 'active serious' : ''}" data-set-mode="serious" title="Exam Mode (Alt+M)">Exam</button>
-            </div>
+            <button
+              type="button"
+              class="exam-mode-toggle ${isSerious ? 'is-on' : ''}"
+              id="exam-mode-toggle"
+              role="switch"
+              aria-checked="${isSerious}"
+              title="Toggle Serious Exam Mode (Alt+M)"
+            >
+              <span class="exam-toggle-label">Exam Mode</span>
+              <span class="exam-toggle-track" aria-hidden="true"><span class="exam-toggle-thumb"></span></span>
+              <span class="exam-toggle-state">${isSerious ? 'ON' : 'OFF'}</span>
+            </button>
           </div>
         </div>
       </header>
@@ -134,6 +147,11 @@ function wireGlobalEvents() {
   root.querySelectorAll('[data-set-mode]').forEach(btn => {
     btn.addEventListener('click', () => store.setMode(btn.dataset.setMode));
   });
+
+  const examToggle = root.querySelector('#exam-mode-toggle');
+  if (examToggle) {
+    examToggle.addEventListener('click', () => store.toggleMode());
+  }
 
   const bookletBtn = root.querySelector('#toggle-booklet-btn');
   if (bookletBtn) {

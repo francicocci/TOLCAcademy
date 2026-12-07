@@ -189,6 +189,7 @@ function defaultState() {
     activeExam: null,
     customQuestions: [],
     badges: [],
+    claimedUnitRewards: [],
     billing: {
       primaryCohort: 'all',
       unlockedBundles: ['tolc', 'ib'],
@@ -196,6 +197,28 @@ function defaultState() {
       receipts: []
     }
   };
+}
+
+export const LEAGUE_TIERS = [
+  { id: 'spark', name: 'Spark League', minXp: 0, color: '#d97706' },
+  { id: 'bronze', name: 'Bronze Ember', minXp: 150, color: '#cd7f32' },
+  { id: 'silver', name: 'Silver Wing', minXp: 400, color: '#94a3b8' },
+  { id: 'gold', name: 'Gold Flame', minXp: 800, color: '#f59e0b' },
+  { id: 'sapphire', name: 'Sapphire Storm', minXp: 1400, color: '#38bdf8' },
+  { id: 'sovereign', name: 'Obsidian Sovereign', minXp: 2200, color: '#c084fc' }
+];
+
+export function computeLeagueInfo(xp = 0) {
+  let idx = 0;
+  for (let i = 0; i < LEAGUE_TIERS.length; i++) {
+    if (xp >= LEAGUE_TIERS[i].minXp) idx = i;
+  }
+  const current = LEAGUE_TIERS[idx];
+  const next = LEAGUE_TIERS[idx + 1] || null;
+  const pct = next
+    ? Math.max(0, Math.min(100, Math.round(((xp - current.minXp) / (next.minXp - current.minXp)) * 100)))
+    : 100;
+  return { ...current, rankIndex: idx + 1, next, pct };
 }
 
 function todayIso() {
@@ -341,6 +364,7 @@ function loadState() {
       activityLog: Array.isArray(parsed.activityLog) ? parsed.activityLog : [],
       customQuestions: Array.isArray(parsed.customQuestions) ? parsed.customQuestions : [],
       badges: Array.isArray(parsed.badges) ? parsed.badges : [],
+      claimedUnitRewards: Array.isArray(parsed.claimedUnitRewards) ? parsed.claimedUnitRewards : [],
       billing: {
         ...base.billing,
         ...(parsed.billing || {}),
@@ -711,6 +735,23 @@ class Store {
     };
     dragon.lastActionText = `Applied ${pal.name} palette to ${def.name}!`;
     this.state = { ...this.state, dragon: { ...dragon, room } };
+    this._commit();
+    return true;
+  }
+
+  claimUnitReward(unitKey, unitTitle = 'Unit') {
+    const claimed = Array.isArray(this.state.claimedUnitRewards) ? this.state.claimedUnitRewards : [];
+    if (claimed.includes(unitKey)) return false;
+    const dragon = { ...this.state.dragon };
+    dragon.starberries += 3;
+    dragon.essence += 2;
+    dragon.xp += 50;
+    dragon.lastActionText = `Chapter Complete (${unitTitle})! +3 Starberries, +2 Essence & +50 XP!`;
+    this.state = {
+      ...this.state,
+      dragon,
+      claimedUnitRewards: [...claimed, unitKey]
+    };
     this._commit();
     return true;
   }

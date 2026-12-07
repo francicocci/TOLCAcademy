@@ -978,28 +978,392 @@ body[data-mode="gamified"] .track-card:hover {
 
 .starberry-icon,
 .ui-icon {
-  width: 18px;
-  height: 18px;
+  width: 24px;
+  height: 24px;
   object-fit: contain;
   image-rendering: pixelated;
-  vertical-align: -3px;
+  vertical-align: -5px;
   flex-shrink: 0;
 }
 
-.ui-icon-lg {
+.nav-btn .ui-icon {
   width: 22px;
   height: 22px;
-  vertical-align: -5px;
+  vertical-align: middle;
+}
+
+.ui-icon-lg {
+  width: 32px;
+  height: 32px;
+  vertical-align: -7px;
 }
 
 .ui-icon-title {
-  width: 24px;
-  height: 24px;
-  vertical-align: -5px;
+  width: 34px;
+  height: 34px;
+  vertical-align: -7px;
 }
 
 body[data-mode="serious"] .ui-icon-gamified {
   display: none;
+}
+
+/* Compact More Nav Menu */
+.nav-more-menu {
+  position: relative;
+}
+
+.nav-more-menu > summary {
+  list-style: none;
+}
+
+.nav-more-menu > summary::-webkit-details-marker {
+  display: none;
+}
+
+.nav-more-dropdown {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  min-width: 160px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.42);
+  padding: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  z-index: 1300;
+}
+
+.nav-more-item {
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 7px 10px;
+  border-radius: 6px;
+  border: none;
+  background: transparent;
+  color: var(--text);
+  font-size: 0.84rem;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.nav-more-item:hover,
+.nav-more-item.active {
+  background: var(--bg-subtle);
+  color: var(--primary);
+}
+
+/* Animated Exam Mode ON/OFF Toggle */
+.exam-mode-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--bg-elevated);
+  color: var(--text);
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.22s ease, border-color 0.22s ease, transform 0.16s ease;
+}
+
+.exam-mode-toggle:hover {
+  transform: translateY(-1px);
+  border-color: var(--primary);
+}
+
+.exam-toggle-track {
+  position: relative;
+  width: 36px;
+  height: 20px;
+  border-radius: 999px;
+  background: rgba(242, 159, 46, 0.28);
+  border: 1px solid rgba(242, 159, 46, 0.55);
+  transition: background 0.24s ease, border-color 0.24s ease;
+  flex-shrink: 0;
+}
+
+.exam-toggle-thumb {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #f29f2e;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), background 0.24s ease;
+}
+
+.exam-mode-toggle.is-on .exam-toggle-track {
+  background: #0f172a;
+  border-color: #334155;
+}
+
+.exam-mode-toggle.is-on .exam-toggle-thumb {
+  transform: translateX(16px);
+  background: #38bdf8;
+}
+
+.exam-toggle-state {
+  font-size: 0.72rem;
+  letter-spacing: 0.04em;
+  min-width: 24px;
+  text-align: center;
+  color: var(--text-muted);
+}
+
+.exam-mode-toggle.is-on .exam-toggle-state {
+  color: #0f172a;
+}
+
+/* Game-Like Button-First Sanctuary HUD */
+.sanctuary-hud-shell {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.sanctuary-top-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+
+.sanctuary-currency-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.sanctuary-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border);
+  font-size: 0.88rem;
+}
+
+.sanctuary-action-dock {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  justify-content: center;
+  margin-top: 10px;
+}
+
+.sanctuary-bars-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 12px;
+  width: 100%;
+  max-width: 680px;
+}
+
+.sanctuary-mini-label {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.78rem;
+  margin-bottom: 4px;
+}
+
+.sanctuary-tab-bar {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 12px;
+  margin-bottom: 14px;
+}
+
+.sanctuary-tab-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 14px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--bg-subtle);
+  color: var(--text);
+  font-size: 0.86rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.14s ease, border-color 0.15s ease, background 0.15s ease;
+}
+
+.sanctuary-tab-btn:hover {
+  transform: translateY(-1px);
+  border-color: var(--primary);
+}
+
+.sanctuary-tab-btn.active {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #1c1518;
+}
+
+.dragon-carousel-featured {
+  padding: 14px 12px;
+  background: linear-gradient(135deg, rgba(242, 159, 46, 0.1), rgba(45, 31, 37, 0.75));
+  border: 1px solid rgba(242, 159, 46, 0.32);
+}
+
+.dragon-carousel-pedestal {
+  width: 120px;
+  height: 120px;
+  border-radius: 16px;
+  background: radial-gradient(circle at 50% 62%, rgba(242, 159, 46, 0.24), rgba(20, 13, 16, 0.65) 70%);
+  border: 1px solid rgba(242, 159, 46, 0.28);
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.dragon-carousel-img-lg {
+  width: 106px;
+  height: 106px;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+
+.dragon-carousel-img-lg.is-alive {
+  animation: carouselFloat 2.6s ease-in-out infinite;
+}
+
+@keyframes carouselFloat {
+  0%, 100% { transform: translateY(0) scale(1); }
+  50% { transform: translateY(-5px) scale(1.03); }
+}
+
+.sanctuary-quick-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+}
+
+.sanctuary-style-swatches {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.swatch-group {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+/* Khan Academy Mastery Boxes & Unit Roadmap */
+.mastery-legend {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+  font-size: 0.72rem;
+}
+
+.mastery-legend > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.mastery-box {
+  display: inline-grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  border-radius: 4px;
+  border: 2px solid var(--border);
+  background: transparent;
+  flex-shrink: 0;
+  position: relative;
+  overflow: hidden;
+  transition: transform 0.16s ease, border-color 0.2s ease;
+}
+
+.mastery-box.box-familiar {
+  border-color: #f59e0b;
+  background: linear-gradient(to top, #f59e0b 50%, transparent 50%);
+}
+
+.mastery-box.box-proficient {
+  border-color: #22c55e;
+  background: #22c55e;
+}
+
+.mastery-box.box-mastered {
+  border-color: #fbbf24;
+  background: linear-gradient(135deg, #fde047, #f59e0b);
+  box-shadow: 0 0 8px rgba(251, 191, 36, 0.55);
+}
+
+.mastery-box.box-mastered::after {
+  content: '★';
+  font-size: 10px;
+  line-height: 1;
+  color: #1c1518;
+  font-weight: 900;
+}
+
+.roadmap-unit {
+  margin-bottom: 16px;
+  padding-bottom: 12px;
+  border-bottom: 1px dashed var(--border);
+}
+
+.roadmap-unit:last-child {
+  margin-bottom: 0;
+  padding-bottom: 0;
+  border-bottom: none;
+}
+
+.roadmap-unit-head {
+  margin-bottom: 8px;
+}
+
+.roadmap-unit-actions {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-top: 8px;
+}
+
+.pre-activity-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 10px 14px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-subtle);
+  border: 1px solid var(--border);
+}
+
+.league-pill {
+  font-weight: 800;
 }
 
 .dragon-carousel {
@@ -2543,13 +2907,13 @@ body[data-mode="gamified"] {
 
 body[data-mode="gamified"] .card,
 body[data-mode="gamified"] .streak-spotlight,
-body[data-mode="gamified"] .mode-switch-group,
+body[data-mode="gamified"] .exam-mode-toggle,
 body[data-mode="gamified"] .asset-trigger-btn:first-of-type {
   position: relative;
 }
 
 /* Crisp pixel-art botanical vines & carved brass math emblems overlayed along outer box rims */
-body[data-mode="gamified"] .mode-switch-group::after,
+body[data-mode="gamified"] .exam-mode-toggle::after,
 body[data-mode="gamified"] .asset-trigger-btn:first-of-type::after,
 body[data-mode="gamified"] .streak-spotlight::after,
 body[data-mode="gamified"] .stats-overview-card::after,
@@ -2570,7 +2934,7 @@ body[data-mode="gamified"] .main-wrap > div > .card:nth-of-type(3)::after {
   image-rendering: pixelated;
 }
 
-body[data-mode="gamified"] .mode-switch-group::after {
+body[data-mode="gamified"] .exam-mode-toggle::after {
   width: 96px;
   height: 36px;
   top: -21px;
@@ -2580,19 +2944,19 @@ body[data-mode="gamified"] .mode-switch-group::after {
 }
 
 body[data-mode="gamified"] .asset-trigger-btn:first-of-type::after {
-  width: 18px;
-  height: 18px;
-  top: -7px;
-  right: -7px;
+  width: 24px;
+  height: 24px;
+  top: -10px;
+  right: -10px;
   background-image: url('../../assets/sprites/ui-math-pi.png?v=12');
 }
 
 body[data-mode="gamified"] .streak-spotlight::after {
-  width: 24px;
-  height: 24px;
-  bottom: 7px;
+  width: 34px;
+  height: 34px;
+  bottom: 8px;
   right: 12px;
-  opacity: 0.78;
+  opacity: 0.85;
   background-image: url('../../assets/sprites/ui-math-inf.png?v=12');
 }
 
@@ -2617,11 +2981,11 @@ body[data-mode="gamified"] .main-wrap > div > .card:first-child::before {
 
 body[data-mode="gamified"] .dragon-hero-card::after,
 body[data-mode="gamified"] .main-wrap > div > .card:first-child::after {
-  width: 24px;
-  height: 24px;
+  width: 34px;
+  height: 34px;
   bottom: 8px;
   right: 10px;
-  opacity: 0.85;
+  opacity: 0.88;
   background-image: url('../../assets/sprites/ui-math-pi.png?v=12');
 }
 
@@ -2640,20 +3004,20 @@ body[data-mode="gamified"] .dragon-stage::after {
 }
 
 body[data-mode="gamified"] .grid-2 > .card:nth-child(2)::after {
-  width: 24px;
-  height: 24px;
+  width: 34px;
+  height: 34px;
   top: 10px;
   right: 12px;
-  opacity: 0.82;
+  opacity: 0.86;
   background-image: url('../../assets/sprites/ui-math-sigma.png?v=12');
 }
 
 body[data-mode="gamified"] .main-wrap > div > .card:nth-of-type(3)::before {
-  width: 24px;
-  height: 24px;
-  top: -8px;
-  left: -6px;
-  opacity: 0.9;
+  width: 34px;
+  height: 34px;
+  top: -12px;
+  left: -10px;
+  opacity: 0.92;
   background-image: url('../../assets/sprites/ui-math-sqrt.png?v=12');
 }
 
@@ -2668,6 +3032,30 @@ body[data-mode="gamified"] .main-wrap > div > .card:nth-of-type(3)::after {
 }
 
 @media (max-width: 720px) {
+  .starberry-icon,
+  .ui-icon {
+    width: 20px;
+    height: 20px;
+  }
+  .ui-icon-lg {
+    width: 24px;
+    height: 24px;
+  }
+  .ui-icon-title {
+    width: 26px;
+    height: 26px;
+  }
+  .sanctuary-bars-row {
+    grid-template-columns: 1fr;
+  }
+  body[data-mode="gamified"] .streak-spotlight::after,
+  body[data-mode="gamified"] .dragon-hero-card::after,
+  body[data-mode="gamified"] .main-wrap > div > .card:first-child::after,
+  body[data-mode="gamified"] .grid-2 > .card:nth-child(2)::after,
+  body[data-mode="gamified"] .main-wrap > div > .card:nth-of-type(3)::before {
+    width: 24px;
+    height: 24px;
+  }
   body[data-mode="gamified"] .dragon-hero-card::before,
   body[data-mode="gamified"] .main-wrap > div > .card:first-child::before {
     width: 46px;

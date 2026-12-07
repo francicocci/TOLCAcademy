@@ -1,0 +1,60 @@
+# PrepDragon (`TOLCAcademy`) — Project Plan & Roadmap
+
+> Master roadmap of product, UX, content, localization, and growth priorities.
+> Agent ownership maps directly to [`TEAM_ROLES.md`](../TEAM_ROLES.md).
+
+---
+
+## 1. UX/UI Research & Younger-Target Simplification *(Blueprint Ready)*
+- **Owner:** Role 10 — Gamified Learning UX Designer
+- **Spec:** [`docs/UX_BLUEPRINT.md`](UX_BLUEPRINT.md)
+- Study exactly how **Khan Academy** and **Duolingo** structure onboarding, navigation, pacing, visual cues, and positive reinforcement.
+- Simplify every core screen for a **younger target audience**: fewer dense text blocks, clearer visual hierarchy, obvious primary actions, and gentle error recovery.
+
+## 2. Token-Efficient Question Bank Agent (PDF & Web Retrieval)
+- **Owner:** Role 4 — Question & Topics Maker
+- Specialize the Question Bank agent in retrieving and converting exam exercises from **PDFs** and **websites** using tokens very efficiently:
+  - **Websites:** Strictly follow the 3-tier filter in `AGENTS.md` — Keenable Markdown first with targeted `prompt` / `max_chars`, then Headroom compression for large pages, and `browser` fallback only when JS/auth blocks Tier 1.
+  - **PDFs:** Extract targeted page ranges and exercise sections instead of dumping full documents into context; synthesize clean, verified JSON question packs matching the app schema.
+
+## 3. Interactive Learning, Unit/Level Roadmap & Ranking System
+- **Owners:** Role 3 (Study/Exam UI), Role 4 (Curriculum & Questions), Role 10 (UX Designer)
+- **Khan Academy-Style Interactive Learning:** Make the `Learn` section hands-on and interactive (step-by-step guided walkthroughs, interactive checks, progressive hints, visual diagrams) instead of passive reading.
+- **Units, Levels & Tests Roadmap:** Divide each exam track/subject into structured **Units** and **Levels**, with:
+  - **Mini tests (quizzes)** between levels
+  - **Final unit tests** at the end of each unit
+- **Interactive Mastery Boxes:** Visual progress boxes for every topic/unit that update dynamically:
+  - **Half-filled:** Completed / attempted, not yet proficient
+  - **Filled:** Proficient
+  - **Mastered:** Revisited and mastered on review / unit test
+- **Chapter-End Rewards:** Completing a chapter/unit grants tangible rewards — **new dragon tints**, **Starberries**, or **special gems** to buy Sanctuary furniture.
+- **Duolingo-Style Ranking System:** Add a motivating league / ranking ladder tied to consistent study XP (active in Dragon Mode, hidden in Serious Exam Mode).
+
+## 4. Game-Like, Immersive & Button-First Sanctuary UI
+- **Owners:** Role 6 (Sprite Artist), Role 7 (Dragon Animator), Role 10 (UX Designer)
+- Overhaul the Sanctuary UI to be **far less text-oriented and more buttonable** — replace paragraphs and form-heavy controls with crisp icon buttons, visual selectors, and quick-tap care/decor actions.
+- Make the Sanctuary feel **game-like and immersive** (tactile HUD, animated dragon reactions, gem/furniture shop feel, visual carpet & prop controls).
+
+## 5. Website & App Animations
+- **Owners:** Role 2 (App Shell), Role 7 (Dragon Animator), Role 10 (UX Designer)
+- Add livelier, purposeful animations across both the landing page and app:
+  - Make the **Dragon Carousel** more prominent and smoothly animated.
+  - Add a crisp, tactile animated **Exam Mode ON/OFF toggle** so switching between Dragon Mode and Serious Exam Mode feels unmistakable and rewarding.
+
+## 6. Landing Page Positioning, Tutoring Services & About Us Page
+- **Owners:** Role 2 (App Shell), Role 10 (UX Designer), Founder
+- **Landing Page (`index.html`) Reframe:**
+  - Center the messaging on **learning in a safe, supportive environment** and **academic professionalism**.
+  - **Never disparage or bring down human tutors** (the founder is a tutor). Position PrepDragon as an ally to good tutoring, not a replacement that belittles teachers.
+  - Plan integration of human-led services: **live webinars** and **1-to-1 private lessons with specialized PrepDragon tutors**.
+- **About Us Page (`about.html` or dedicated route):**
+  - Tell the founder's real story as both a **tutor and a learner**, and explain the mission behind building a fun, safe, encouraging study environment.
+
+## 7. Italian Translation (Bilingual EN / IT)
+- **Owners:** Role 2 (App Shell), Role 3 (Study/Exam UI), Role 4 (Curriculum)
+- Translate the entire experience — **landing page**, **About Us page**, and **web app UI** — into **Italian** alongside English, with a persistent `EN / IT` language switcher.
+
+## 8. Genuine Marketing & University Outreach Strategy
+- **Owner:** Marketing & Founder (`docs/marketing/`)
+- Build a university-focused outreach strategy (student associations, university orientation / open days, TOLC prep workshops, peer tutoring communities).
+- Create **genuine, founder-led online content** connected directly to the founder's real tutoring experience and journey building PrepDragon — **not generic AI ads**.

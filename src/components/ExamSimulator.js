@@ -55,6 +55,38 @@ export function startFlashPractice(trackId) {
   return true;
 }
 
+export function startModuleQuiz(trackId, moduleId, moduleTitle = 'Unit Test') {
+  const state = store.getState();
+  const track = getTrackById(trackId || state.selectedTrackId);
+  if (!isTrackUnlocked(state, track.id)) return false;
+
+  const allQs = getQuestionsForTrack(track.id, state.customQuestions);
+  const modQs = allQs.filter(q => q.moduleId === moduleId);
+  const pool = modQs.length > 0 ? modQs : allQs;
+  if (!pool.length) return false;
+
+  const picked = shuffleList(pool).slice(0, Math.min(6, pool.length));
+  lastExamReport = null;
+  store.setState({
+    activeView: 'exam',
+    selectedTrackId: track.id,
+    activeExam: {
+      trackId: track.id,
+      sectionId: moduleId || 'unit-quiz',
+      isFlash: true,
+      title: `Unit Test · ${moduleTitle}`,
+      questions: picked,
+      answers: {},
+      flags: {},
+      currentIndex: 0,
+      startedAt: Date.now(),
+      durationSeconds: Math.max(180, picked.length * 75),
+      calculatorAllowed: Boolean(track.calculatorAllowed)
+    }
+  });
+  return true;
+}
+
 export function ensureExamTimer(onTick, onExpire) {
   const state = store.getState();
   if (!state.activeExam) {
