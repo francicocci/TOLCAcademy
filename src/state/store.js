@@ -129,7 +129,7 @@ export const STAGE_TARGET_XP = {
   sovereign: 7100
 };
 
-export function computeLevelInfo(xp, speciesId = 'ember') {
+export function computeLevelInfo(xp, speciesId = 'ember', everstoneStageId = null) {
   let level = 1;
   let threshold = 0;
   let step = 80;
@@ -141,8 +141,11 @@ export function computeLevelInfo(xp, speciesId = 'ember') {
   const currentInLevel = xp - threshold;
   const pct = Math.min(100, Math.round((currentInLevel / step) * 100));
   const stages = getDragonSpecies(speciesId).stages;
-  const stage = [...stages].reverse().find(s => level >= s.minLevel) || stages[0];
-  return { level, currentInLevel, nextStep: step, pct, stage };
+  const naturalStage = [...stages].reverse().find(s => level >= s.minLevel) || stages[0];
+  const stage = everstoneStageId
+    ? (stages.find(s => s.id === everstoneStageId) || naturalStage)
+    : naturalStage;
+  return { level, currentInLevel, nextStep: step, pct, stage, naturalStage };
 }
 
 function defaultState() {
@@ -165,6 +168,11 @@ function defaultState() {
       streak: 0,
       bestStreak: 0,
       previewStage: null,
+      isSleeping: false,
+      everstoneOwned: false,
+      everstoneEquipped: false,
+      everstoneStageId: null,
+      lastReaction: null,
       lastActionText: 'Ignis is cozy by the hearth and ready to study with you!',
       daily: {
         date: new Date().toDateString(),
@@ -539,21 +547,46 @@ class Store {
     if (action === 'feed') {
       if (dragon.starberries <= 0) return false;
       dragon.starberries -= 1;
+      dragon.isSleeping = false;
       dragon.energy = Math.min(100, dragon.energy + 18);
       dragon.xp += 15;
       dragon.bond = Math.min(100, dragon.bond + 4);
-      dragon.lastActionText = `${dragon.name} happily munched a Starberry! (+18% Energy, +15 XP)`;
+      dragon.lastReaction = { type: 'feed', ts: Date.now() };
+      dragon.lastActionText = `Yum! Starberry! (+18% Energy, +15 XP)`;
+    } else if (action === 'treat') {
+      if (dragon.starberries < 2) return false;
+      dragon.starberries -= 2;
+      dragon.isSleeping = false;
+      dragon.energy = Math.min(100, dragon.energy + 35);
+      dragon.xp += 25;
+      dragon.bond = Math.min(100, dragon.bond + 10);
+      dragon.lastReaction = { type: 'feed', ts: Date.now() };
+      dragon.lastActionText = `Warm Honey Tea! (+35% Energy, +25 XP)`;
     } else if (action === 'train') {
       if (dragon.essence <= 0) return false;
       dragon.essence -= 1;
+      dragon.isSleeping = false;
       dragon.xp += 45;
       dragon.energy = Math.max(10, dragon.energy - 8);
       dragon.bond = Math.min(100, dragon.bond + 8);
-      dragon.lastActionText = `Essence Focus Training complete! (+45 XP, +8% Bond)`;
+      dragon.lastReaction = { type: 'train', ts: Date.now() };
+      dragon.lastActionText = `Essence Training! (+45 XP, +8% Bond)`;
     } else if (action === 'pet') {
+      dragon.isSleeping = false;
       dragon.bond = Math.min(100, dragon.bond + 6);
       dragon.xp += 5;
-      dragon.lastActionText = `${dragon.name} purrs warmly at your encouragement! (+6% Bond)`;
+      dragon.lastReaction = { type: 'pet', ts: Date.now() };
+      dragon.lastActionText = `Purr~ I love studying with you! ♥`;
+    } else if (action === 'sleep') {
+      dragon.isSleeping = !dragon.isSleeping;
+      if (dragon.isSleeping) {
+        dragon.energy = Math.min(100, dragon.energy + 20);
+        dragon.lastReaction = { type: 'sleep', ts: Date.now() };
+        dragon.lastActionText = `Zzz... recharging my flames (+20% Energy)`;
+      } else {
+        dragon.lastReaction = null;
+        dragon.lastActionText = `Good morning! Ready to study!`;
+      }
     }
     const lvlInfo = computeLevelInfo(dragon.xp);
     if (lvlInfo.level >= 3 && dragon.bond >= 90) badges.add('dragon-bond');
@@ -597,6 +630,34 @@ class Store {
       }
     };
     this._commit();
+  }
+
+  toggleEverstone() {
+    const dragon = { ...this.state.dragon };
+    const lvlInfo = computeLevelInfo(dragon.xp, dragon.species);
+    if (!dragon.everstoneOwned) {
+      if (dragon.starberries < 5) return false;
+      dragon.starberries -= 5;
+      dragon.everstoneOwned = true;
+      dragon.everstoneEquipped = true;
+      dragon.everstoneStageId = lvlInfo.stage.id;
+      dragon.previewStage = null;
+      dragon.lastActionText = `Everstone equipped! ${dragon.name} will stay a ${lvlInfo.stage.name}.`;
+    } else if (dragon.everstoneEquipped) {
+      dragon.everstoneEquipped = false;
+      dragon.everstoneStageId = null;
+      dragon.previewStage = null;
+      const evolved = computeLevelInfo(dragon.xp, dragon.species);
+      dragon.lastActionText = `Everstone removed! ${dragon.name} can evolve freely (${evolved.stage.name}).`;
+    } else {
+      dragon.everstoneEquipped = true;
+      dragon.everstoneStageId = lvlInfo.stage.id;
+      dragon.previewStage = null;
+      dragon.lastActionText = `Everstone equipped! Evolution paused at ${lvlInfo.stage.name}.`;
+    }
+    this.state = { ...this.state, dragon };
+    this._commit();
+    return true;
   }
 
   setPreviewStage(stageId) {

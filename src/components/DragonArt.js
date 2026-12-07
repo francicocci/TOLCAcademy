@@ -173,10 +173,11 @@ export function renderDragonRoom(dragon, { compact = false, featured = false, sa
   const speciesId = dragon.species || 'ember';
   const speciesDef = getDragonSpecies(speciesId);
   const speciesSprites = SPECIES_SPRITES[speciesId] || SPECIES_SPRITES.ember;
-  const computedStage = computeLevelInfo(dragon.xp, speciesId).stage.id;
+  const computedStage = computeLevelInfo(dragon.xp, speciesId, dragon.everstoneEquipped ? dragon.everstoneStageId : null).stage.id;
   const stageId = previewStage || dragon.previewStage || computedStage;
   const spriteInfo = speciesSprites[stageId] || speciesSprites.hatchling;
-  const sleepy = dragon.energy < 30;
+  const sleepy = Boolean(dragon.isSleeping || dragon.energy < 30);
+  const recentReaction = dragon.lastReaction && (Date.now() - dragon.lastReaction.ts < 2000) ? dragon.lastReaction.type : '';
   const el = dragon.element || 'pyro';
   const tintClass = speciesId === 'volt' && el === 'pyro' ? '' : `el-${el}`;
 
@@ -278,6 +279,7 @@ export function renderDragonRoom(dragon, { compact = false, featured = false, sa
           data-blink-src="${spriteInfo.blink}"
           data-breath-src="${spriteInfo.breath}"
           data-sleepy="${sleepy ? '1' : '0'}"
+          data-reaction="${recentReaction}"
           data-col="${startTile.col}"
           data-row="${startTile.row}"
           data-walkable-tiles='${JSON.stringify(walkable)}'
@@ -296,6 +298,7 @@ export function renderDragonRoom(dragon, { compact = false, featured = false, sa
               : ''}
           </div>
           <div class="pixel-nap-zzz" aria-hidden="true"><span>z</span><span>Z</span><span>z</span></div>
+          <div class="pixel-pet-hearts" aria-hidden="true"><span>♥</span><span>♥</span><span>♥</span><span>♥</span></div>
         </div>
       </div>
 
@@ -452,8 +455,31 @@ export function wireDragonRoomAnimations(root, { isSerious = false } = {}) {
       }, fxPlan.holdMs));
     };
 
+    const triggerPet = (durationMs = 1750) => {
+      if (isNapping) {
+        isNapping = false;
+        actor.classList.remove('is-napping');
+      }
+      if (blinkSrc && blinkSrc !== idleSrc) {
+        sprite.src = blinkSrc;
+      }
+      actor.classList.remove('is-petted');
+      void actor.offsetWidth;
+      actor.classList.add('is-petted');
+      addTimer(setTimeout(() => {
+        actor.classList.remove('is-petted');
+        if (!isBreathing) {
+          sprite.src = isNapping && blinkSrc ? blinkSrc : idleSrc;
+        }
+      }, durationMs));
+    };
+
     actor.addEventListener('click', triggerBreath);
-    actor._animHandlers = { triggerWalk, triggerBlink, toggleNap, triggerBreath };
+    actor._animHandlers = { triggerWalk, triggerBlink, toggleNap, triggerBreath, triggerPet };
+
+    if (actor.dataset.reaction === 'pet' || actor.dataset.reaction === 'feed') {
+      addTimer(setTimeout(() => triggerPet(1750), 60));
+    }
 
     addTimer(setInterval(() => triggerBlink(230), 3200), true);
     addTimer(setInterval(() => triggerWalk(), 5400), true);
@@ -479,6 +505,7 @@ export function wireDragonRoomAnimations(root, { isSerious = false } = {}) {
       if (mode === 'walk') h.triggerWalk();
       else if (mode === 'blink') h.toggleNap();
       else if (mode === 'breath') h.triggerBreath();
+      else if (mode === 'pet') h.triggerPet();
     };
     btn.addEventListener('click', handler);
     animCleanupFns.push(() => btn.removeEventListener('click', handler));
