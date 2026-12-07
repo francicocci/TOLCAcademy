@@ -298,7 +298,12 @@ export function renderDragonRoom(dragon, { compact = false, featured = false, sa
               : ''}
           </div>
           <div class="pixel-nap-zzz" aria-hidden="true"><span>z</span><span>Z</span><span>z</span></div>
-          <div class="pixel-pet-hearts" aria-hidden="true"><span>♥</span><span>♥</span><span>♥</span><span>♥</span></div>
+          <div class="pixel-pet-hearts" aria-hidden="true">
+            <img class="pet-heart-sprite" src="./assets/sprites/icon-heart.png?v=1" alt="" />
+            <img class="pet-heart-sprite" src="./assets/sprites/icon-heart.png?v=1" alt="" />
+            <img class="pet-heart-sprite" src="./assets/sprites/icon-heart.png?v=1" alt="" />
+            <img class="pet-heart-sprite" src="./assets/sprites/icon-heart.png?v=1" alt="" />
+          </div>
         </div>
       </div>
 

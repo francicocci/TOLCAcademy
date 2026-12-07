@@ -1,7 +1,7 @@
 import { EXAM_TRACKS, getTrackById, getAllSkills } from '../data/curriculum.js';
 import { getQuestionsForSkill } from '../data/questions.js';
 import { computeLevelInfo, computeLeagueInfo, computeDayStreak, store } from '../state/store.js';
-import { renderDragonRoom } from './DragonArt.js?v=23';
+import { renderDragonRoom } from './DragonArt.js?v=24';
 import { renderConceptPlayer, getAnimationSteps } from './LessonDiagrams.js';
 import { renderRichText } from '../utils/mathRender.js';
 import { getCrossUnlockPlanId, getTrackBundle, isTrackUnlocked } from '../utils/billing.js';
@@ -133,7 +133,7 @@ export function renderDashboard(state) {
               <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
                 <span class="h2">${escapeHtml(state.dragon.name)}</span>
                 <span class="chip">Lv ${lvlInfo.level} · ${lvlInfo.stage.name}</span>
-                <span class="chip league-pill" style="border-color:${league.color};">🏆 ${league.name}</span>
+                <span class="chip league-pill" style="border-color:${league.color}; display:inline-flex; align-items:center; gap:5px;"><img class="ui-icon-xs" src="./assets/sprites/icon-trophy.png?v=1" alt="" aria-hidden="true" /> ${league.name}</span>
                 <span class="small muted">XP ${lvlInfo.currentInLevel}/${lvlInfo.nextStep}</span>
               </div>
               <div class="progress-track" style="margin-top:6px;"><div class="progress-fill" style="width:${lvlInfo.pct}%"></div></div>
@@ -342,7 +342,11 @@ export function renderLearnView(state) {
                   <button type="button" class="btn btn-sm" data-start-unit-quiz="${track.id}|${mod.id}|${escapeHtml(mod.title)}">Unit Test</button>
                   ${!isSerious ? `
                     <button type="button" class="btn btn-sm ${unitReady && !unitClaimed ? 'btn-accent' : ''}" data-claim-unit="${unitKey}|${escapeHtml(mod.title)}" ${!unitReady || unitClaimed ? 'disabled' : ''}>
-                      ${unitClaimed ? '✓ Claimed' : unitReady ? '🎁 Claim Reward' : '🔒 Unit Reward'}
+                      ${unitClaimed
+                        ? '✓ Claimed'
+                        : unitReady
+                          ? '<img class="ui-icon-xs" src="./assets/sprites/icon-chest.png?v=1" alt="" aria-hidden="true" /> Claim Reward'
+                          : '<img class="ui-icon-xs" src="./assets/sprites/icon-lock.png?v=1" alt="" aria-hidden="true" /> Unit Reward'}
                     </button>
                   ` : ''}
                 </div>

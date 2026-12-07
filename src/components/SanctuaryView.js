@@ -13,7 +13,7 @@ import {
   isSpeciesUnlocked,
   store
 } from '../state/store.js';
-import { renderDragonRoom } from './DragonArt.js?v=23';
+import { renderDragonRoom } from './DragonArt.js?v=24';
 
 let editGridMode = false;
 let selectedDecorId = null;
@@ -73,7 +73,7 @@ export function renderSanctuaryView(state) {
               <strong>${lvlInfo.currentInLevel}/${lvlInfo.nextStep}</strong>
             </div>
             <div class="pet-energy-bolts" title="Energy ${d.energy}%">
-              ${Array.from({ length: 5 }, (_, i) => `<span class="pet-bolt ${i < litBolts ? 'lit' : ''}">⚡</span>`).join('')}
+              ${Array.from({ length: 5 }, (_, i) => `<img class="pet-bolt-img ${i < litBolts ? 'lit' : ''}" src="./assets/sprites/icon-bolt.png?v=1" alt="" aria-hidden="true" />`).join('')}
             </div>
           </div>
 
@@ -85,12 +85,12 @@ export function renderSanctuaryView(state) {
           <!-- Floating Side Icon Controls -->
           <div class="pet-float-left">
             <button type="button" class="pet-float-btn ${editGridMode ? 'active' : ''}" id="toggle-room-grid-btn" title="Edit Room Layout">
-              <span>🛋️</span>
+              <img class="ui-icon" src="./assets/sprites/icon-cottage.png?v=1" alt="" aria-hidden="true" />
               <small>${editGridMode ? 'DONE' : 'EDIT'}</small>
             </button>
             ${d.everstoneEquipped ? `
               <button type="button" class="pet-float-btn active" data-sanctuary-tab="sleep" title="Everstone Active (Evolution Paused)">
-                <span>🪨</span>
+                <img class="ui-icon" src="./assets/sprites/icon-everstone.png?v=1" alt="" aria-hidden="true" />
                 <small>LOCK</small>
               </button>
             ` : ''}
@@ -133,15 +133,15 @@ export function renderSanctuaryView(state) {
             <span>Food</span>
           </button>
           <button type="button" class="pet-tab ${sanctuaryTab === 'care' ? 'active' : ''}" data-sanctuary-tab="care" title="Pet & Play">
-            <span class="pet-tab-emoji">♥</span>
+            <img class="ui-icon" src="./assets/sprites/icon-heart.png?v=1" alt="" aria-hidden="true" />
             <span>Pet</span>
           </button>
           <button type="button" class="pet-tab ${sanctuaryTab === 'sleep' ? 'active' : ''}" data-sanctuary-tab="sleep" title="Sleep & Everstone">
-            <img class="ui-icon" src="./assets/sprites/icon-sanctuary.png?v=2" alt="" aria-hidden="true" />
+            <img class="ui-icon" src="./assets/sprites/icon-sleep.png?v=1" alt="" aria-hidden="true" />
             <span>Sleep</span>
           </button>
           <button type="button" class="pet-tab ${sanctuaryTab === 'room' ? 'active' : ''}" data-sanctuary-tab="room" title="Room & Shop">
-            <img class="ui-icon" src="./assets/sprites/decor-bookshelf-iso.png?v=10" alt="" aria-hidden="true" />
+            <img class="ui-icon" src="./assets/sprites/icon-cottage.png?v=1" alt="" aria-hidden="true" />
             <span>Room</span>
           </button>
           <button type="button" class="pet-tab ${sanctuaryTab === 'dragons' ? 'active' : ''}" data-sanctuary-tab="dragons" title="Dragons & Tints">
@@ -163,8 +163,8 @@ export function renderSanctuaryView(state) {
 
               <button type="button" class="pet-tile ${d.starberries >= 2 ? '' : 'is-empty'}" data-dragon-care="treat" ${d.starberries < 2 ? 'disabled' : ''}>
                 <span class="pet-tile-tag">+35% ⚡</span>
-                <img class="pet-tile-img" src="./assets/sprites/decor-tea.png?v=12" alt="Honey Tea" />
-                <span class="pet-tile-count">2 🍓</span>
+                <img class="pet-tile-img" src="./assets/sprites/icon-tea.png?v=1" alt="Honey Tea" />
+                <span class="pet-tile-count">2 Berries</span>
                 <span class="pet-tile-name">Honey Tea</span>
               </button>
 
@@ -178,9 +178,9 @@ export function renderSanctuaryView(state) {
           ` : sanctuaryTab === 'care' ? `
             <div class="pet-tile-grid">
               <button type="button" class="pet-tile pet-tile-heart" data-dragon-care="pet">
-                <span class="pet-tile-tag">+6% ♥</span>
-                <div class="pet-tile-emoji-art">♥</div>
-                <span class="pet-tile-count">Bond ${d.bond}%</span>
+                <span class="pet-tile-tag">+6% Bond</span>
+                <img class="pet-tile-img" src="./assets/sprites/icon-pet.png?v=1" alt="Pet Dragon" />
+                <span class="pet-tile-count">${d.bond}%</span>
                 <span class="pet-tile-name">Pet Dragon</span>
               </button>
 
@@ -202,15 +202,15 @@ export function renderSanctuaryView(state) {
             <div class="pet-tile-grid">
               <button type="button" class="pet-tile ${d.isSleeping ? 'is-active' : ''}" data-dragon-care="sleep">
                 <span class="pet-tile-tag">${d.isSleeping ? 'ZZZ' : '+20% ⚡'}</span>
-                <img class="pet-tile-img" src="./assets/sprites/icon-sanctuary.png?v=2" alt="Sleep" />
+                <img class="pet-tile-img" src="./assets/sprites/icon-sleep.png?v=1" alt="Sleep" />
                 <span class="pet-tile-count">${d.isSleeping ? 'ON' : 'OFF'}</span>
                 <span class="pet-tile-name">${d.isSleeping ? 'Wake Up' : 'Sleep / Nap'}</span>
               </button>
 
               <button type="button" class="pet-tile ${d.everstoneEquipped ? 'is-active' : ''} ${!d.everstoneOwned && d.starberries < 5 ? 'is-empty' : ''}" id="toggle-everstone-btn" ${!d.everstoneOwned && d.starberries < 5 ? 'disabled' : ''}>
                 <span class="pet-tile-tag">${d.everstoneEquipped ? 'HOLDING' : 'STOP EVO'}</span>
-                <div class="pet-tile-emoji-art">🪨</div>
-                <span class="pet-tile-count">${d.everstoneOwned ? (d.everstoneEquipped ? 'ON' : 'OFF') : '5 🍓'}</span>
+                <img class="pet-tile-img" src="./assets/sprites/icon-everstone.png?v=1" alt="Everstone" />
+                <span class="pet-tile-count">${d.everstoneOwned ? (d.everstoneEquipped ? 'ON' : 'OFF') : '5 Berries'}</span>
                 <span class="pet-tile-name">Everstone</span>
               </button>
 
@@ -292,7 +292,7 @@ export function renderSanctuaryView(state) {
                       ? '<span class="chip chip-mastered">✓ Active</span>'
                       : spUnlocked
                         ? '<span class="chip">Unlocked</span>'
-                        : `<span class="chip">🔒 Lv ${viewSp.unlockLevel}</span>`}
+                        : `<span class="chip" style="display:inline-flex; align-items:center; gap:4px;"><img class="ui-icon-xs" src="./assets/sprites/icon-lock.png?v=1" alt="" aria-hidden="true" /> Lv ${viewSp.unlockLevel}</span>`}
                   </div>
                   <div class="small muted" style="margin-top:4px;">${viewSp.type} · ${viewSp.breathLabel}</div>
                   <div style="margin-top:10px; display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
@@ -332,7 +332,7 @@ export function renderSanctuaryView(state) {
             <div style="display:flex; gap:6px; flex-wrap:wrap; margin-top:12px;">
               ${BADGE_DEFS.map(b => {
                 const unlocked = state.badges.includes(b.id);
-                return `<span class="chip ${unlocked ? 'chip-mastered' : ''}" style="opacity:${unlocked ? '1' : '0.45'};" title="${b.desc}">${unlocked ? '✓' : '🔒'} ${b.title}</span>`;
+                return `<span class="chip ${unlocked ? 'chip-mastered' : ''}" style="opacity:${unlocked ? '1' : '0.45'}; display:inline-flex; align-items:center; gap:4px;" title="${b.desc}">${unlocked ? '✓' : '<img class="ui-icon-xs" src="./assets/sprites/icon-lock.png?v=1" alt="" aria-hidden="true" />'} ${b.title}</span>`;
               }).join('')}
             </div>
           `}

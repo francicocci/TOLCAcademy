@@ -950,21 +950,22 @@ body[data-mode="gamified"] .track-card:hover {
   display: block;
 }
 
-.pixel-pet-hearts span {
+.pixel-pet-hearts .pet-heart-sprite {
   position: absolute;
   bottom: 0;
-  color: #fb7185;
-  font-size: 1.05rem;
-  font-weight: 900;
-  text-shadow: 0 2px 0 #24110a, 0 0 8px rgba(251, 113, 133, 0.7);
+  width: 22px;
+  height: 22px;
+  object-fit: contain;
+  image-rendering: auto;
+  filter: drop-shadow(0 2px 3px rgba(36, 17, 10, 0.55));
   opacity: 0;
   animation: petHeartFloat 1.45s ease-out forwards;
 }
 
-.pixel-pet-hearts span:nth-child(1) { left: 18%; animation-delay: 0s; font-size: 0.95rem; }
-.pixel-pet-hearts span:nth-child(2) { left: 45%; animation-delay: 0.2s; font-size: 1.2rem; color: #f43f5e; }
-.pixel-pet-hearts span:nth-child(3) { left: 72%; animation-delay: 0.35s; font-size: 0.9rem; color: #fda4af; }
-.pixel-pet-hearts span:nth-child(4) { left: 32%; animation-delay: 0.55s; font-size: 1.05rem; }
+.pixel-pet-hearts .pet-heart-sprite:nth-child(1) { left: 16%; animation-delay: 0s; width: 20px; height: 20px; }
+.pixel-pet-hearts .pet-heart-sprite:nth-child(2) { left: 44%; animation-delay: 0.2s; width: 26px; height: 26px; }
+.pixel-pet-hearts .pet-heart-sprite:nth-child(3) { left: 70%; animation-delay: 0.35s; width: 19px; height: 19px; }
+.pixel-pet-hearts .pet-heart-sprite:nth-child(4) { left: 30%; animation-delay: 0.55s; width: 23px; height: 23px; }
 
 @keyframes dragonPetSquash {
   0%, 100% { transform: scale(1, 1); }
@@ -1038,6 +1039,15 @@ body[data-mode="gamified"] .track-card:hover {
   width: 22px;
   height: 22px;
   vertical-align: middle;
+}
+
+.ui-icon-xs {
+  width: 18px;
+  height: 18px;
+  object-fit: contain;
+  image-rendering: auto;
+  vertical-align: -3px;
+  flex-shrink: 0;
 }
 
 .ui-icon-lg {
@@ -1261,12 +1271,16 @@ body[data-mode="serious"] .ui-icon-gamified {
   line-height: 1;
 }
 
-.pet-bolt {
-  opacity: 0.24;
+.pet-bolt-img {
+  width: 22px;
+  height: 22px;
+  object-fit: contain;
+  image-rendering: auto;
+  opacity: 0.22;
   filter: grayscale(1);
 }
 
-.pet-bolt.lit {
+.pet-bolt-img.lit {
   opacity: 1;
   filter: drop-shadow(0 1px 0 #7d3410);
 }
@@ -3427,7 +3441,16 @@ body[data-mode="gamified"] .main-wrap > div > .card:nth-of-type(3)::after {
     width: 20px;
     height: 20px;
   }
-  .ui-icon-lg {
+  .ui-icon-xs {
+  width: 18px;
+  height: 18px;
+  object-fit: contain;
+  image-rendering: auto;
+  vertical-align: -3px;
+  flex-shrink: 0;
+}
+
+.ui-icon-lg {
     width: 24px;
     height: 24px;
   }
