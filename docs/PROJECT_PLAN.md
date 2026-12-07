@@ -5,21 +5,22 @@
 
 ---
 
-## 1. UX/UI Research & Younger-Target Simplification *(Blueprint Ready)*
+## 1. UX/UI Research & Younger-Target Simplification *(Done)*
 - **Owner:** Role 10 — Gamified Learning UX Designer
 - **Spec:** [`docs/UX_BLUEPRINT.md`](UX_BLUEPRINT.md)
 - Study exactly how **Khan Academy** and **Duolingo** structure onboarding, navigation, pacing, visual cues, and positive reinforcement.
 - Simplify every core screen for a **younger target audience**: fewer dense text blocks, clearer visual hierarchy, obvious primary actions, and gentle error recovery.
 
-## 2. Token-Efficient Question Bank Agent (PDF & Web Retrieval)
+## 2. Token-Efficient Question Bank Agent (PDF & Web Retrieval) *(Implemented)*
 - **Owner:** Role 4 — Question & Topics Maker
+- **Skill:** [`.agents/skills/question-bank-agent/SKILL.md`](../.agents/skills/question-bank-agent/SKILL.md)
 - Specialize the Question Bank agent in retrieving and converting exam exercises from **PDFs** and **websites** using tokens very efficiently:
   - **Websites:** Strictly follow the 3-tier filter in `AGENTS.md` — Keenable Markdown first with targeted `prompt` / `max_chars`, then Headroom compression for large pages, and `browser` fallback only when JS/auth blocks Tier 1.
   - **PDFs:** Extract targeted page ranges and exercise sections instead of dumping full documents into context; synthesize clean, verified JSON question packs matching the app schema.
 
-## 3. Interactive Learning, Unit/Level Roadmap & Ranking System
+## 3. Interactive Learning, Unit/Level Roadmap & Ranking System *(Implemented)*
 - **Owners:** Role 3 (Study/Exam UI), Role 4 (Curriculum & Questions), Role 10 (UX Designer)
-- **Khan Academy-Style Interactive Learning:** Make the `Learn` section hands-on and interactive (step-by-step guided walkthroughs, interactive checks, progressive hints, visual diagrams) instead of passive reading.
+- **Khan Academy-Style Interactive Learning:** Make the `Learn` section hands-on and interactive (step-by-step guided walkthroughs, interactive Quick Concept Check, progressive hints, visual diagrams) instead of passive reading.
 - **Units, Levels & Tests Roadmap:** Divide each exam track/subject into structured **Units** and **Levels**, with:
   - **Mini tests (quizzes)** between levels
   - **Final unit tests** at the end of each unit
@@ -27,15 +28,15 @@
   - **Half-filled:** Completed / attempted, not yet proficient
   - **Filled:** Proficient
   - **Mastered:** Revisited and mastered on review / unit test
-- **Chapter-End Rewards:** Completing a chapter/unit grants tangible rewards — **new dragon tints**, **Starberries**, or **special gems** to buy Sanctuary furniture.
+- **Chapter-End Rewards:** Completing a chapter/unit grants tangible rewards — **new dragon tints** (`Solar Gold`, `Rose Quartz`), **Starberries**, and **Furniture Gems**.
 - **Duolingo-Style Ranking System:** Add a motivating league / ranking ladder tied to consistent study XP (active in Dragon Mode, hidden in Serious Exam Mode).
 
-## 4. Game-Like, Immersive & Button-First Sanctuary UI
+## 4. Game-Like, Immersive & Button-First Sanctuary UI *(Implemented)*
 - **Owners:** Role 6 (Sprite Artist), Role 7 (Dragon Animator), Role 10 (UX Designer)
 - Overhaul the Sanctuary UI to be **far less text-oriented and more buttonable** — replace paragraphs and form-heavy controls with crisp icon buttons, visual selectors, and quick-tap care/decor actions.
 - Make the Sanctuary feel **game-like and immersive** (tactile HUD, animated dragon reactions, gem/furniture shop feel, visual carpet & prop controls).
 
-## 5. Website & App Animations
+## 5. Website & App Animations *(App Implemented; Landing Page Pending)*
 - **Owners:** Role 2 (App Shell), Role 7 (Dragon Animator), Role 10 (UX Designer)
 - Add livelier, purposeful animations across both the landing page and app:
   - Make the **Dragon Carousel** more prominent and smoothly animated.

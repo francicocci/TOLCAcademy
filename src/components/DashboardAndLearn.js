@@ -1,11 +1,11 @@
 import { EXAM_TRACKS, getTrackById, getAllSkills } from '../data/curriculum.js';
 import { getQuestionsForSkill } from '../data/questions.js';
-import { computeLevelInfo, computeLeagueInfo, computeDayStreak, store } from '../state/store.js';
-import { renderDragonRoom } from './DragonArt.js?v=26';
+import { computeLevelInfo, computeLeagueInfo, buildLeagueStandings, computeDayStreak, store } from '../state/store.js';
+import { renderDragonRoom } from './DragonArt.js?v=27';
 import { renderConceptPlayer, getAnimationSteps } from './LessonDiagrams.js';
 import { renderRichText } from '../utils/mathRender.js';
 import { getCrossUnlockPlanId, getTrackBundle, isTrackUnlocked } from '../utils/billing.js';
-import { startFlashPractice, startModuleQuiz } from './ExamSimulator.js?v=22';
+import { startFlashPractice, startModuleQuiz, startMiniQuiz } from './ExamSimulator.js?v=27';
 
 let practiceSession = {
   skillId: null,
@@ -13,6 +13,7 @@ let practiceSession = {
   animStep: 0,
   isPlaying: false,
   exampleStepsRevealed: 1,
+  quickCheckChoice: null,
   qIndex: 0,
   selectedOption: null,
   submitted: false,
@@ -171,10 +172,30 @@ export function renderDashboard(state) {
         </section>
       ` : ''}
 
-      <section>
-        <div class="section-header" style="margin-bottom:12px;">
-          <h2 class="h2">Tracks</h2>
-        </div>
+        <section class="card league-card">
+          <div class="section-header" style="margin-bottom:10px;">
+            <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+              <img class="ui-icon" src="./assets/sprites/icon-trophy.png?v=1" alt="" aria-hidden="true" />
+              <h2 class="h3" style="margin:0;">${league.name} Standings</h2>
+            </div>
+            <span class="small muted">${league.next ? `${league.next.minXp - state.dragon.xp} XP to ${league.next.name}` : 'Top League Reached'}</span>
+          </div>
+          <div class="league-ladder">
+            ${buildLeagueStandings(state.dragon.xp, state.dragon.name).map(row => `
+              <div class="league-row ${row.isSelf ? 'is-self' : ''}">
+                <span class="league-rank">#${row.rank}</span>
+                <span class="league-name">${escapeHtml(row.name)}</span>
+                <span class="chip" style="font-size:0.68rem;">${row.badge}</span>
+                <strong class="mono">${row.xp} XP</strong>
+              </div>
+            `).join('')}
+          </div>
+        </section>
+
+        <section>
+          <div class="section-header" style="margin-bottom:12px;">
+            <h2 class="h2">Tracks</h2>
+          </div>
         <div class="grid-5">
           ${EXAM_TRACKS.map(t => {
             const skills = getAllSkills(t.id);
@@ -259,6 +280,7 @@ export function renderLearnView(state) {
       animStep: 0,
       isPlaying: false,
       exampleStepsRevealed: 1,
+      quickCheckChoice: null,
       qIndex: 0,
       selectedOption: null,
       submitted: false,
@@ -325,28 +347,37 @@ export function renderLearnView(state) {
                   <span class="small" style="font-weight:800; color:var(--text-muted); text-transform:uppercase; font-size:0.72rem;">Unit ${modIdx + 1} · ${mod.title}</span>
                 </div>
                 <div class="path-list">
-                  ${mod.skills.map((sk, skIdx) => {
-                    const m = state.mastery[sk.id]?.level || 'new';
-                    const active = sk.id === activeSkill.id;
-                    return `
-                      <button class="btn path-node level-${m} ${active ? 'active-node' : ''}" data-select-skill="${sk.id}">
-                        <span style="display:inline-flex; align-items:center; gap:8px; min-width:0; text-align:left;">
-                          <span class="mastery-box box-${m}" title="${m}" aria-hidden="true"></span>
-                          <span style="font-size:0.83rem;">L${skIdx + 1} · ${sk.title}</span>
-                        </span>
-                      </button>
-                    `;
-                  }).join('')}
+                  ${(() => {
+                    const midIdx = Math.ceil(mod.skills.length / 2);
+                    const hasMini = mod.skills.length >= 2;
+                    const miniIds = mod.skills.slice(0, midIdx).map(s => s.id).join(',');
+                    return mod.skills.map((sk, skIdx) => {
+                      const m = state.mastery[sk.id]?.level || 'new';
+                      const active = sk.id === activeSkill.id;
+                      const nodeBtn = `
+                        <button class="btn path-node level-${m} ${active ? 'active-node' : ''}" data-select-skill="${sk.id}">
+                          <span style="display:inline-flex; align-items:center; gap:8px; min-width:0; text-align:left;">
+                            <span class="mastery-box box-${m}" title="${m}" aria-hidden="true"></span>
+                            <span style="font-size:0.83rem;">L${skIdx + 1} · ${sk.title}</span>
+                          </span>
+                        </button>
+                      `;
+                      const miniBtn = hasMini && skIdx === midIdx - 1
+                        ? `<button type="button" class="btn btn-sm mini-quiz-divider" data-start-mini-quiz="${track.id}|${mod.id}|${miniIds}|${escapeHtml(mod.title)}">⚡ Mini Quiz (L1–L${midIdx})</button>`
+                        : '';
+                      return nodeBtn + miniBtn;
+                    }).join('');
+                  })()}
                 </div>
                 <div class="roadmap-unit-actions">
-                  <button type="button" class="btn btn-sm" data-start-unit-quiz="${track.id}|${mod.id}|${escapeHtml(mod.title)}">Unit Test</button>
+                  <button type="button" class="btn btn-sm" data-start-unit-quiz="${track.id}|${mod.id}|${escapeHtml(mod.title)}">Final Unit Test</button>
                   ${!isSerious ? `
-                    <button type="button" class="btn btn-sm ${unitReady && !unitClaimed ? 'btn-accent' : ''}" data-claim-unit="${unitKey}|${escapeHtml(mod.title)}" ${!unitReady || unitClaimed ? 'disabled' : ''}>
+                    <button type="button" class="btn btn-sm ${unitReady && !unitClaimed ? 'btn-accent' : ''}" data-claim-unit="${unitKey}|${escapeHtml(mod.title)}" ${!unitReady || unitClaimed ? 'disabled' : ''} title="Reward: +Tint, +4 Starberries, +3 Gems">
                       ${unitClaimed
                         ? '✓ Claimed'
                         : unitReady
-                          ? '<img class="ui-icon-xs" src="./assets/sprites/icon-chest.png?v=1" alt="" aria-hidden="true" /> Claim Reward'
-                          : '<img class="ui-icon-xs" src="./assets/sprites/icon-lock.png?v=1" alt="" aria-hidden="true" /> Unit Reward'}
+                          ? '<img class="ui-icon-xs" src="./assets/sprites/icon-chest.png?v=1" alt="" aria-hidden="true" /> Claim (+Tint/4🍓)'
+                          : '<img class="ui-icon-xs" src="./assets/sprites/icon-lock.png?v=1" alt="" aria-hidden="true" /> Chest (+Tint/4🍓)'}
                     </button>
                   ` : ''}
                 </div>
@@ -422,6 +453,39 @@ export function renderLearnView(state) {
                   </ol>
                 </div>
               </div>
+
+              ${questions[0] ? `
+                <div class="quick-check-card">
+                  <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px;">
+                    <span class="small" style="font-weight:800;">Interactive Quick Check</span>
+                    <span class="chip" style="font-size:0.7rem;">Warmup · +XP</span>
+                  </div>
+                  <div style="font-size:0.94rem; font-weight:600; margin-bottom:10px;">${renderRichText(questions[0].prompt)}</div>
+                  <div class="quick-check-options">
+                    ${questions[0].options.map((opt, idx) => {
+                      const picked = practiceSession.quickCheckChoice !== null;
+                      const isSel = practiceSession.quickCheckChoice === idx;
+                      const isCorrectOpt = idx === questions[0].correctIndex;
+                      const cls = picked
+                        ? (isCorrectOpt ? 'correct' : isSel ? 'wrong' : '')
+                        : '';
+                      return `
+                        <button type="button" class="btn btn-sm quick-check-opt ${cls}" data-quick-check-opt="${idx}">
+                          <strong>${String.fromCharCode(65 + idx)}.</strong> ${renderRichText(opt)}
+                        </button>
+                      `;
+                    }).join('')}
+                  </div>
+                  ${practiceSession.quickCheckChoice !== null ? `
+                    <div class="small" style="margin-top:8px; color:${practiceSession.quickCheckChoice === questions[0].correctIndex ? 'var(--success)' : 'var(--accent)'};">
+                      ${practiceSession.quickCheckChoice === questions[0].correctIndex
+                        ? '<strong>Spot on!</strong> '
+                        : `<strong>Almost!</strong> Answer is ${String.fromCharCode(65 + questions[0].correctIndex)}. `}
+                      ${renderRichText(questions[0].explanation)}
+                    </div>
+                  ` : ''}
+                </div>
+              ` : ''}
 
               <div style="display:flex; justify-content:flex-end; align-items:center; padding-top:6px; border-top:1px solid var(--border);">
                 <button class="btn btn-primary" data-learn-stage="practice">Start Practice (${questions.length}) →</button>
@@ -561,6 +625,23 @@ export function wireDashboardAndLearnEvents(root, rerender) {
     });
   });
 
+  root.querySelectorAll('[data-start-mini-quiz]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      stopAnimationTimer();
+      const [tId, modId, skillCsv, modTitle] = btn.dataset.startMiniQuiz.split('|');
+      if (!startMiniQuiz(tId, modId, skillCsv, modTitle)) {
+        store.navigate('billing');
+      }
+    });
+  });
+
+  root.querySelectorAll('[data-quick-check-opt]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      practiceSession.quickCheckChoice = Number(btn.dataset.quickCheckOpt);
+      rerender();
+    });
+  });
+
   root.querySelectorAll('[data-claim-unit]').forEach(btn => {
     btn.addEventListener('click', () => {
       const [unitKey, unitTitle] = btn.dataset.claimUnit.split('|');
@@ -581,6 +662,7 @@ export function wireDashboardAndLearnEvents(root, rerender) {
         animStep: 0,
         isPlaying: false,
         exampleStepsRevealed: 1,
+        quickCheckChoice: null,
         qIndex: 0,
         selectedOption: null,
         submitted: false,

@@ -1,11 +1,11 @@
 import { store, computeLevelInfo } from './state/store.js';
-import { renderDashboard, renderLearnView, wireDashboardAndLearnEvents } from './components/DashboardAndLearn.js?v=26';
-import { renderSanctuaryView, wireSanctuaryEvents } from './components/SanctuaryView.js?v=26';
-import { wireDragonRoomAnimations } from './components/DragonArt.js?v=26';
-import { renderExamView, wireExamEvents, ensureExamTimer } from './components/ExamSimulator.js?v=22';
-import { renderStatsView, wireStatsEvents } from './components/StatsView.js?v=24';
+import { renderDashboard, renderLearnView, wireDashboardAndLearnEvents } from './components/DashboardAndLearn.js?v=27';
+import { renderSanctuaryView, wireSanctuaryEvents } from './components/SanctuaryView.js?v=27';
+import { wireDragonRoomAnimations } from './components/DragonArt.js?v=27';
+import { renderExamView, wireExamEvents, ensureExamTimer } from './components/ExamSimulator.js?v=27';
+import { renderStatsView, wireStatsEvents } from './components/StatsView.js?v=27';
 import { renderBillingView, wireBillingEvents, selectCheckoutPlan } from './components/BillingView.js';
-import { renderBuilderView, wireBuilderEvents } from './components/ModuleBuilder.js';
+import { renderBuilderView, wireBuilderEvents } from './components/ModuleBuilder.js?v=27';
 import { renderAssetsDrawer, wireAssetsEvents } from './components/AssetsDrawer.js';
 import { isTesterModeEnabled, renderTesterBar, wireTesterBarEvents, toggleTesterBar } from './components/TesterBar.js';
 
@@ -118,7 +118,7 @@ function render() {
 
   if (state.activeExam) {
     ensureExamTimer(null, () => {
-      import('./components/ExamSimulator.js').then(m => m.gradeAndFinishExam());
+      import('./components/ExamSimulator.js?v=27').then(m => m.gradeAndFinishExam());
     });
   }
 

@@ -53,7 +53,9 @@ export const DRAGON_ELEMENTS = [
   { id: 'pyro', name: 'Pyro (Solar Flame)', primary: '#d66d18', secondary: '#f29f2e', glow: 'rgba(214, 109, 24, 0.35)' },
   { id: 'aero', name: 'Aero (Storm Teal)', primary: '#1b7d6e', secondary: '#38a394', glow: 'rgba(27, 125, 110, 0.35)' },
   { id: 'crystal', name: 'Crystal (Moss Leaf)', primary: '#4e9a36', secondary: '#84c940', glow: 'rgba(78, 154, 54, 0.35)' },
-  { id: 'void', name: 'Astral (Nebula Violet)', primary: '#8b5cf6', secondary: '#c084fc', glow: 'rgba(139, 92, 246, 0.35)' }
+  { id: 'void', name: 'Astral (Nebula Violet)', primary: '#8b5cf6', secondary: '#c084fc', glow: 'rgba(139, 92, 246, 0.35)' },
+  { id: 'gold', name: 'Solar Gold', primary: '#eab308', secondary: '#fde047', glow: 'rgba(234, 179, 8, 0.38)', chapterOnly: true },
+  { id: 'rose', name: 'Rose Quartz', primary: '#f43f5e', secondary: '#fda4af', glow: 'rgba(244, 63, 94, 0.38)', chapterOnly: true }
 ];
 
 export const ROOM_THEMES = [
@@ -172,6 +174,7 @@ function defaultState() {
       everstoneOwned: false,
       everstoneEquipped: false,
       everstoneStageId: null,
+      unlockedTints: ['pyro', 'aero', 'crystal', 'void'],
       lastReaction: null,
       lastActionText: 'Ignis is cozy by the hearth and ready to study with you!',
       daily: {
@@ -227,6 +230,24 @@ export function computeLeagueInfo(xp = 0) {
     ? Math.max(0, Math.min(100, Math.round(((xp - current.minXp) / (next.minXp - current.minXp)) * 100)))
     : 100;
   return { ...current, rankIndex: idx + 1, next, pct };
+}
+
+export function buildLeagueStandings(xp = 0, playerName = 'Ignis') {
+  const league = computeLeagueInfo(xp);
+  const floorXp = league.minXp;
+  const span = league.next ? (league.next.minXp - floorXp) : 600;
+  const rivals = [
+    { name: 'Lyra · POLIMI Prep', xp: floorXp + Math.round(span * 0.85), badge: 'TOLC-I' },
+    { name: 'Matteo · IB AA', xp: floorXp + Math.round(span * 0.62), badge: 'IB Math' },
+    { name: 'Sofia · Med Track', xp: floorXp + Math.round(span * 0.38), badge: 'TOLC-MED' },
+    { name: 'Leo · Physics HL', xp: floorXp + Math.round(span * 0.16), badge: 'Physics' }
+  ];
+  return [
+    ...rivals,
+    { name: `You (${playerName})`, xp, badge: league.name, isSelf: true }
+  ]
+    .sort((a, b) => b.xp - a.xp)
+    .map((row, idx) => ({ ...row, rank: idx + 1 }));
 }
 
 function todayIso() {
@@ -362,6 +383,9 @@ function loadState() {
     };
     if (!isSpeciesUnlocked(mergedDragon.species, mergedDragon.xp)) {
       mergedDragon.species = 'ember';
+    }
+    if (!Array.isArray(mergedDragon.unlockedTints) || mergedDragon.unlockedTints.length === 0) {
+      mergedDragon.unlockedTints = [...base.dragon.unlockedTints];
     }
     return {
       ...base,
@@ -596,10 +620,16 @@ class Store {
   }
 
   updateDragonProfile({ name, element, species }) {
+    const unlockedTints = Array.isArray(this.state.dragon.unlockedTints) && this.state.dragon.unlockedTints.length > 0
+      ? this.state.dragon.unlockedTints
+      : ['pyro', 'aero', 'crystal', 'void'];
+    const safeElement = element && (unlockedTints.includes(element) || !DRAGON_ELEMENTS.find(e => e.id === element)?.chapterOnly)
+      ? element
+      : null;
     const nextDragon = {
       ...this.state.dragon,
       ...(name ? { name: name.trim().slice(0, 18) || 'Ignis' } : {}),
-      ...(element ? { element } : {})
+      ...(safeElement ? { element: safeElement } : {})
     };
     if (species && DRAGON_SPECIES.some(sp => sp.id === species)) {
       if (!isSpeciesUnlocked(species, this.state.dragon.xp)) return;
@@ -804,10 +834,16 @@ class Store {
     const claimed = Array.isArray(this.state.claimedUnitRewards) ? this.state.claimedUnitRewards : [];
     if (claimed.includes(unitKey)) return false;
     const dragon = { ...this.state.dragon };
-    dragon.starberries += 3;
-    dragon.essence += 2;
-    dragon.xp += 50;
-    dragon.lastActionText = `Chapter Complete (${unitTitle})! +3 Starberries, +2 Essence & +50 XP!`;
+    const unlockedTints = Array.isArray(dragon.unlockedTints) ? [...dragon.unlockedTints] : ['pyro', 'aero', 'crystal', 'void'];
+    const nextChapterTint = DRAGON_ELEMENTS.find(e => e.chapterOnly && !unlockedTints.includes(e.id));
+    if (nextChapterTint) unlockedTints.push(nextChapterTint.id);
+    dragon.unlockedTints = unlockedTints;
+    dragon.starberries += 4;
+    dragon.essence += 3;
+    dragon.xp += 60;
+    dragon.lastActionText = nextChapterTint
+      ? `Chapter Clear (${unitTitle})! Unlocked ${nextChapterTint.name} Tint +4 Berries, +3 Gems & +60 XP!`
+      : `Chapter Clear (${unitTitle})! +4 Starberries, +3 Furniture Gems & +60 XP!`;
     this.state = {
       ...this.state,
       dragon,
@@ -820,6 +856,32 @@ class Store {
   completeExam(summary) {
     const dragon = { ...this.state.dragon };
     const badges = new Set(this.state.badges);
+    const mastery = { ...this.state.mastery };
+    const skillTallies = {};
+    for (const item of summary.items || []) {
+      if (!item?.skillId || item.status === 'skipped') continue;
+      if (!skillTallies[item.skillId]) skillTallies[item.skillId] = { correct: 0, wrong: 0 };
+      if (item.status === 'correct') skillTallies[item.skillId].correct += 1;
+      else if (item.status === 'wrong') skillTallies[item.skillId].wrong += 1;
+    }
+    for (const [skillId, tally] of Object.entries(skillTallies)) {
+      const prev = mastery[skillId] || { attempts: 0, correct: 0, level: 'new', completedIds: [] };
+      let nextLevel = prev.level;
+      if (tally.wrong === 0 && tally.correct > 0) {
+        nextLevel = prev.level === 'proficient' || prev.level === 'mastered' ? 'mastered' : 'proficient';
+      } else if (tally.wrong > 0) {
+        if (prev.level === 'mastered') nextLevel = 'proficient';
+        else if (prev.level === 'proficient' || prev.level === 'new') nextLevel = 'familiar';
+      }
+      if (nextLevel === 'mastered') badges.add('mastery-1');
+      mastery[skillId] = {
+        ...prev,
+        attempts: prev.attempts + tally.correct + tally.wrong,
+        correct: prev.correct + tally.correct,
+        level: nextLevel
+      };
+    }
+
     const xpGain = Math.max(20, Math.round(summary.correctCount * 20 + summary.totalQuestions * 3));
     dragon.xp += xpGain;
     dragon.starberries += Math.max(1, Math.floor(summary.correctCount / 2));
@@ -851,6 +913,7 @@ class Store {
     this.state = {
       ...this.state,
       dragon,
+      mastery,
       badges: Array.from(badges),
       activeExam: null,
       activityLog: [...(this.state.activityLog || []), logEntry].slice(-120),
@@ -1097,6 +1160,7 @@ class Store {
           streak: 9,
           bestStreak: 12,
           lastActionText: `Loaded Grandmaster beta profile (Lv 15 Sovereign).`,
+          unlockedTints: DRAGON_ELEMENTS.map(e => e.id),
           daily: { date: new Date().toDateString(), solved: 6, goal: 5 },
           room: { ...base.dragon.room, unlockedItems: allIds, placedItems: allIds }
         },

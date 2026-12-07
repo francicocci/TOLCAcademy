@@ -98,6 +98,7 @@ export function renderBuilderView(state) {
             </div>
             <div style="display:flex; gap:8px; flex-wrap:wrap;">
               <button class="btn btn-primary" type="button" id="src-import-json-btn">Import JSON Questions</button>
+              <button class="btn" type="button" id="src-parse-text-btn">Parse Text MCQs → JSON</button>
               <button class="btn" type="button" id="src-fill-prompt-btn">Send Text to Prompt Draft</button>
             </div>
           </div>
@@ -105,7 +106,10 @@ export function renderBuilderView(state) {
       </div>
 
       <div class="card">
-        <div class="h3" style="margin-bottom:10px;">Your Custom Questions (${state.customQuestions.length})</div>
+        <div class="section-header" style="margin-bottom:10px;">
+          <h3 class="h3">Your Custom Questions (${state.customQuestions.length})</h3>
+          ${state.customQuestions.length > 0 ? '<button class="btn btn-sm" type="button" id="export-cq-btn">Export JSON Pack</button>' : ''}
+        </div>
         ${state.customQuestions.length === 0 ? '<p class="small muted">No custom questions added yet.</p>' : `
           <div style="display:flex; flex-direction:column; gap:8px;">
             ${state.customQuestions.map(q => `
@@ -262,6 +266,39 @@ export function wireBuilderEvents(root, rerender) {
     });
   }
 
+  const parseTextBtn = root.querySelector('#src-parse-text-btn');
+  if (parseTextBtn) {
+    parseTextBtn.addEventListener('click', () => {
+      const trackId = root.querySelector('#cq-track')?.value || builderTrackId;
+      const skillId = root.querySelector('#cq-skill')?.value;
+      const skills = getAllSkills(trackId);
+      const skillObj = skills.find(s => s.id === skillId) || skills[0];
+      const parsedItems = parsePlainMcqs(sourceNotesValue, skillObj);
+      if (parsedItems.length === 0) {
+        builderStatusMsg = 'No MCQs detected. Use numbered questions with A) B) C) D) options and optional Answer: X lines.';
+      } else {
+        sourceNotesValue = JSON.stringify(parsedItems, null, 2);
+        builderStatusMsg = `Parsed ${parsedItems.length} MCQ(s) into JSON. Review and click "Import JSON Questions".`;
+      }
+      rerender();
+    });
+  }
+
+  const exportBtn = root.querySelector('#export-cq-btn');
+  if (exportBtn) {
+    exportBtn.addEventListener('click', () => {
+      const qs = store.getState().customQuestions || [];
+      if (!qs.length) return;
+      const blob = new Blob([JSON.stringify(qs, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `prepdragon-custom-pack-${Date.now()}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+  }
+
   const fillPromptBtn = root.querySelector('#src-fill-prompt-btn');
   if (fillPromptBtn) {
     fillPromptBtn.addEventListener('click', () => {
@@ -272,6 +309,40 @@ export function wireBuilderEvents(root, rerender) {
       }
     });
   }
+}
+
+function parsePlainMcqs(rawText, skillObj) {
+  const blocks = String(rawText || '')
+    .split(/(?=(?:^|\n)\s*(?:Q(?:uestion)?\s*)?\d+[\.\)]\s+)/i)
+    .map(b => b.trim())
+    .filter(Boolean);
+  const out = [];
+  for (const blk of blocks) {
+    const optRegex = /(?:^|\n)\s*([A-D])[\)\.\:]\s+(.+)/gi;
+    const matches = [...blk.matchAll(optRegex)];
+    if (matches.length < 2) continue;
+    const prompt = blk.slice(0, matches[0].index).replace(/^(?:Q(?:uestion)?\s*)?\d+[\.\)]\s*/i, '').trim();
+    const options = matches.slice(0, 4).map(m => m[2].trim());
+    const ansMatch = blk.match(/(?:Answer|Ans|Correct|Solution)\s*[:\-]?\s*([A-D])/i);
+    const expMatch = blk.match(/(?:Explanation|Reason|Markscheme)\s*[:\-]\s*(.+)/i);
+    const correctIndex = ansMatch ? Math.max(0, Math.min(options.length - 1, ansMatch[1].toUpperCase().charCodeAt(0) - 65)) : 0;
+    if (!prompt) continue;
+    out.push({
+      id: `q-parsed-${Date.now()}-${out.length}`,
+      trackId: skillObj?.trackId || 'tolc-i',
+      moduleId: skillObj?.moduleId || 'general',
+      skillId: skillObj?.id || 'general',
+      sectionId: skillObj?.sectionId || 'math',
+      difficulty: 'Medium',
+      estSeconds: 95,
+      prompt,
+      options,
+      correctIndex,
+      hints: [],
+      explanation: expMatch ? expMatch[1].trim() : 'Imported from source exercises.'
+    });
+  }
+  return out;
 }
 
 function escapeHtml(str) {

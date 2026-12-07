@@ -87,6 +87,39 @@ export function startModuleQuiz(trackId, moduleId, moduleTitle = 'Unit Test') {
   return true;
 }
 
+export function startMiniQuiz(trackId, moduleId, skillIdsCsv, quizTitle = 'Mini Quiz') {
+  const state = store.getState();
+  const track = getTrackById(trackId || state.selectedTrackId);
+  if (!isTrackUnlocked(state, track.id)) return false;
+
+  const targetSkills = new Set(String(skillIdsCsv || '').split(',').filter(Boolean));
+  const allQs = getQuestionsForTrack(track.id, state.customQuestions);
+  const subQs = allQs.filter(q => targetSkills.has(q.skillId));
+  const pool = subQs.length > 0 ? subQs : allQs.filter(q => q.moduleId === moduleId);
+  if (!pool.length) return false;
+
+  const picked = shuffleList(pool).slice(0, Math.min(4, pool.length));
+  lastExamReport = null;
+  store.setState({
+    activeView: 'exam',
+    selectedTrackId: track.id,
+    activeExam: {
+      trackId: track.id,
+      sectionId: `${moduleId || 'unit'}-mini`,
+      isFlash: true,
+      title: `Mini Quiz · ${quizTitle}`,
+      questions: picked,
+      answers: {},
+      flags: {},
+      currentIndex: 0,
+      startedAt: Date.now(),
+      durationSeconds: Math.max(150, picked.length * 75),
+      calculatorAllowed: Boolean(track.calculatorAllowed)
+    }
+  });
+  return true;
+}
+
 export function ensureExamTimer(onTick, onExpire) {
   const state = store.getState();
   if (!state.activeExam) {

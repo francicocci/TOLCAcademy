@@ -13,7 +13,7 @@ import {
   isSpeciesUnlocked,
   store
 } from '../state/store.js';
-import { renderDragonRoom } from './DragonArt.js?v=26';
+import { renderDragonRoom } from './DragonArt.js?v=27';
 
 let editGridMode = false;
 let selectedDecorId = null;
@@ -316,12 +316,18 @@ export function renderSanctuaryView(state) {
             <div class="sanctuary-quick-row">
               <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
                 <span class="small muted" style="font-weight:700;">Tint:</span>
-                ${DRAGON_ELEMENTS.map(el => `
-                  <button class="btn btn-sm ${d.element === el.id ? 'btn-primary' : ''}" data-dragon-element="${el.id}">
-                    <span style="width:10px; height:10px; border-radius:50%; background:${el.primary}; border:1px solid #fff8; display:inline-block;"></span>
-                    ${species.id === 'volt' && el.id === 'pyro' ? 'Natural' : el.name.split(' ')[0]}
-                  </button>
-                `).join('')}
+                ${DRAGON_ELEMENTS.map(el => {
+                  const unlockedTints = Array.isArray(d.unlockedTints) ? d.unlockedTints : ['pyro', 'aero', 'crystal', 'void'];
+                  const tintUnlocked = !el.chapterOnly || unlockedTints.includes(el.id);
+                  return `
+                    <button class="btn btn-sm ${d.element === el.id ? 'btn-primary' : ''}" data-dragon-element="${el.id}" ${!tintUnlocked ? 'disabled title="Unlock by completing a Chapter Unit Reward"' : ''}>
+                      ${tintUnlocked
+                        ? `<span style="width:10px; height:10px; border-radius:50%; background:${el.primary}; border:1px solid #fff8; display:inline-block;"></span>`
+                        : '<img class="ui-icon-xs" src="./assets/sprites/icon-lock.png?v=1" alt="" aria-hidden="true" />'}
+                      ${species.id === 'volt' && el.id === 'pyro' ? 'Natural' : el.name.split(' ')[0]}
+                    </button>
+                  `;
+                }).join('')}
               </div>
               <div style="display:flex; gap:6px; align-items:center;">
                 <input id="dragon-name-input" class="input" type="text" value="${escapeHtml(d.name)}" maxlength="18" aria-label="Dragon Name" style="max-width:140px; padding:6px 10px;" />

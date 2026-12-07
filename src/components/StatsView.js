@@ -1,5 +1,5 @@
 import { EXAM_TRACKS, getTrackById } from '../data/curriculum.js';
-import { computeLevelInfo, computeLeagueInfo, store } from '../state/store.js';
+import { computeLevelInfo, computeLeagueInfo, buildLeagueStandings, store } from '../state/store.js';
 import { computeStatsSnapshot } from '../utils/statsAnalytics.js';
 import { getTrackBundle, isTrackUnlocked } from '../utils/billing.js';
 
@@ -112,6 +112,28 @@ export function renderStatsView(state) {
           </div>
         </div>
       </section>
+
+      ${!isSerious ? `
+        <section class="card league-card">
+          <div class="section-header" style="margin-bottom:10px;">
+            <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+              <img class="ui-icon" src="./assets/sprites/icon-trophy.png?v=1" alt="" aria-hidden="true" />
+              <h2 class="h3" style="margin:0;">${league.name} Standings</h2>
+            </div>
+            <span class="small muted">${league.next ? `${league.next.minXp - state.dragon.xp} XP to ${league.next.name}` : 'Top League Reached'}</span>
+          </div>
+          <div class="league-ladder">
+            ${buildLeagueStandings(state.dragon.xp, state.dragon.name).map(row => `
+              <div class="league-row ${row.isSelf ? 'is-self' : ''}">
+                <span class="league-rank">#${row.rank}</span>
+                <span class="league-name">${esc(row.name)}</span>
+                <span class="chip" style="font-size:0.68rem;">${row.badge}</span>
+                <strong class="mono">${row.xp} XP</strong>
+              </div>
+            `).join('')}
+          </div>
+        </section>
+      ` : ''}
 
       <!-- Core Score Insights: 7-Segment Knowledge & Skills + How to Improve -->
       <div class="grid-2" style="align-items:start;">
