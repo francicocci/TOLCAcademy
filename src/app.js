@@ -59,6 +59,8 @@ function render() {
               <summary class="nav-btn ${state.activeView === 'billing' || state.activeView === 'builder' ? 'active' : ''}">More ▾</summary>
               <div class="nav-more-dropdown">
                 <a class="nav-more-item" href="./index.html">Landing Page</a>
+                <a class="nav-more-item" href="./about.html">About Us</a>
+                <a class="nav-more-item" href="./index.html#tutoring">Webinars &amp; 1-to-1 Tutors</a>
                 <button class="nav-more-item ${state.activeView === 'billing' ? 'active' : ''}" data-nav="billing">Plans &amp; Tracks</button>
                 <button class="nav-more-item ${state.activeView === 'builder' ? 'active' : ''}" data-nav="builder">Add Questions</button>
               </div>

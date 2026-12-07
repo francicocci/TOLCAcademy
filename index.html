@@ -262,29 +262,68 @@
         flex-wrap: wrap;
       }
 
-      .seg-toggle {
+      .lp-exam-switch {
         display: inline-flex;
-        background: var(--bg-subtle);
+        align-items: center;
+        gap: 9px;
+        padding: 5px 12px;
+        border-radius: 999px;
         border: 1px solid var(--border);
-        border-radius: 999px;
-        padding: 3px;
-        gap: 3px;
-      }
-
-      .seg-btn {
-        border: 0;
-        background: transparent;
-        color: var(--text-muted);
-        padding: 5px 11px;
-        border-radius: 999px;
+        background: var(--bg-elevated);
+        color: var(--text);
         font-size: 0.78rem;
-        font-weight: 600;
-        transition: background-color 0.15s ease, color 0.15s ease;
+        font-weight: 700;
+        transition: transform 0.16s ease, border-color 0.2s ease, background-color 0.2s ease;
       }
 
-      .seg-btn[aria-pressed="true"] {
-        background: var(--primary);
-        color: var(--primary-text);
+      .lp-exam-switch:hover {
+        transform: translateY(-1px);
+        border-color: var(--accent);
+      }
+
+      .lp-switch-track {
+        position: relative;
+        width: 38px;
+        height: 20px;
+        border-radius: 999px;
+        background: rgba(242, 159, 46, 0.26);
+        border: 1px solid rgba(242, 159, 46, 0.6);
+        transition: background-color 0.25s ease, border-color 0.25s ease;
+        flex-shrink: 0;
+      }
+
+      .lp-switch-thumb {
+        position: absolute;
+        top: 2px;
+        left: 2px;
+        width: 14px;
+        height: 14px;
+        border-radius: 50%;
+        background: #f29f2e;
+        box-shadow: 0 1px 4px rgba(0, 0, 0, 0.38);
+        transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.22s ease;
+      }
+
+      .lp-exam-switch[aria-checked="true"] .lp-switch-track {
+        background: #0f172a;
+        border-color: #334155;
+      }
+
+      .lp-exam-switch[aria-checked="true"] .lp-switch-thumb {
+        transform: translateX(18px);
+        background: #38bdf8;
+      }
+
+      .lp-switch-state {
+        min-width: 24px;
+        font-size: 0.72rem;
+        font-weight: 800;
+        letter-spacing: 0.04em;
+        color: var(--accent);
+      }
+
+      .lp-exam-switch[aria-checked="true"] .lp-switch-state {
+        color: #0369a1;
       }
 
       .btn {
@@ -469,6 +508,270 @@
         height: auto;
         image-rendering: pixelated;
         filter: drop-shadow(0 6px 8px rgba(0, 0, 0, 0.55));
+        animation: heroDragonFloat 3s ease-in-out infinite;
+        transition: transform 0.2s ease;
+      }
+
+      @keyframes heroDragonFloat {
+        0%, 100% { transform: translateX(-50%) translateY(0); }
+        50% { transform: translateX(-50%) translateY(-4px); }
+      }
+
+      .stage-pet-btn {
+        position: absolute;
+        bottom: 10px;
+        right: 10px;
+        z-index: 5;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 5px 10px;
+        border-radius: 999px;
+        border: 1.5px solid #b57b42;
+        background: rgba(34, 23, 27, 0.9);
+        color: #f6e4c1;
+        font-size: 0.76rem;
+        font-weight: 800;
+        transition: transform 0.14s ease, border-color 0.15s ease;
+      }
+
+      .stage-pet-btn:hover {
+        transform: translateY(-2px);
+        border-color: #f29f2e;
+      }
+
+      .stage-pet-btn img {
+        width: 16px;
+        height: 16px;
+        object-fit: contain;
+      }
+
+      .hero-hearts {
+        position: absolute;
+        left: 50%;
+        bottom: 42%;
+        transform: translateX(-50%);
+        width: 90px;
+        height: 44px;
+        pointer-events: none;
+        display: none;
+        z-index: 6;
+      }
+
+      .hero-hearts.active {
+        display: block;
+      }
+
+      .hero-hearts img {
+        position: absolute;
+        bottom: 0;
+        width: 20px;
+        height: 20px;
+        object-fit: contain;
+        opacity: 0;
+        animation: petHeartRise 1.3s ease-out forwards;
+      }
+
+      .hero-hearts img:nth-child(1) { left: 12%; animation-delay: 0s; }
+      .hero-hearts img:nth-child(2) { left: 42%; animation-delay: 0.18s; width: 24px; height: 24px; }
+      .hero-hearts img:nth-child(3) { left: 70%; animation-delay: 0.34s; }
+
+      @keyframes petHeartRise {
+        0% { opacity: 0; transform: translateY(6px) scale(0.7); }
+        25% { opacity: 1; }
+        100% { opacity: 0; transform: translateY(-34px) scale(1.15); }
+      }
+
+      .preview-body > div:not([hidden]) {
+        animation: fadePanelIn 0.28s ease;
+      }
+
+      @keyframes fadePanelIn {
+        from { opacity: 0; transform: translateY(5px); }
+        to { opacity: 1; transform: translateY(0); }
+      }
+
+      /* Prominent Animated Dragon Carousel */
+      .lp-carousel {
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr) auto;
+        align-items: center;
+        gap: 14px;
+        background: var(--bg-card);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-lg);
+        padding: 22px;
+        box-shadow: var(--card-shadow);
+      }
+
+      .lp-carousel-nav {
+        width: 44px;
+        height: 44px;
+        border-radius: 50%;
+        border: 1.5px solid var(--border);
+        background: var(--bg-elevated);
+        color: var(--text);
+        font-size: 1.4rem;
+        font-weight: 800;
+        display: grid;
+        place-items: center;
+        transition: transform 0.14s ease, border-color 0.15s ease;
+      }
+
+      .lp-carousel-nav:hover {
+        transform: scale(1.06);
+        border-color: var(--accent);
+      }
+
+      .lp-carousel-stage {
+        display: grid;
+        grid-template-columns: 200px minmax(0, 1fr);
+        align-items: center;
+        gap: 24px;
+      }
+
+      .lp-carousel-pedestal {
+        position: relative;
+        width: 200px;
+        height: 200px;
+        border-radius: 22px;
+        border: 1.5px solid rgba(242, 159, 46, 0.35);
+        background: radial-gradient(circle at 50% 60%, rgba(242, 159, 46, 0.24), rgba(20, 13, 16, 0.72) 72%);
+        display: grid;
+        place-items: center;
+        overflow: visible;
+      }
+
+      .lp-carousel-img {
+        width: 170px;
+        height: 170px;
+        object-fit: contain;
+        image-rendering: pixelated;
+        filter: drop-shadow(0 8px 12px rgba(0, 0, 0, 0.55));
+        animation: carouselFloatY 2.8s ease-in-out infinite;
+        transition: opacity 0.18s ease, transform 0.22s ease;
+      }
+
+      @keyframes carouselFloatY {
+        0%, 100% { transform: translateY(0) scale(1); }
+        50% { transform: translateY(-7px) scale(1.03); }
+      }
+
+      .lp-carousel-dots {
+        display: flex;
+        justify-content: center;
+        gap: 8px;
+        margin-top: 14px;
+      }
+
+      .lp-carousel-dot {
+        width: 10px;
+        height: 10px;
+        border-radius: 999px;
+        border: 0;
+        background: var(--border);
+        transition: width 0.2s ease, background-color 0.2s ease;
+      }
+
+      .lp-carousel-dot.active {
+        width: 28px;
+        background: var(--accent);
+      }
+
+      .serious-companions-note {
+        display: none;
+        padding: 18px 20px;
+        border-radius: var(--radius-md);
+        border: 1px solid var(--border);
+        background: var(--bg-card);
+        color: var(--text-muted);
+      }
+
+      body[data-theme="serious"] #companions-interactive {
+        display: none;
+      }
+
+      body[data-theme="serious"] .serious-companions-note {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 14px;
+        flex-wrap: wrap;
+      }
+
+      /* Tutor & Webinar Inquiry Drawer */
+      .tutor-inquiry-panel {
+        margin-top: 18px;
+        background: var(--bg-card);
+        border: 1.5px solid var(--accent);
+        border-radius: var(--radius-md);
+        padding: 20px;
+        box-shadow: var(--card-shadow);
+      }
+
+      .form-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+        margin-top: 12px;
+      }
+
+      .lp-field {
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+      }
+
+      .lp-field label {
+        font-size: 0.8rem;
+        font-weight: 700;
+        color: var(--text-muted);
+      }
+
+      .lp-input,
+      .lp-select,
+      .lp-textarea {
+        width: 100%;
+        padding: 9px 12px;
+        border-radius: var(--radius-sm);
+        border: 1px solid var(--border);
+        background: var(--bg-elevated);
+        color: var(--text);
+        font: inherit;
+        font-size: 0.9rem;
+      }
+
+      .inquiry-confirm {
+        margin-top: 12px;
+        padding: 12px 14px;
+        border-radius: var(--radius-sm);
+        border: 1px solid var(--success);
+        background: rgba(92, 184, 72, 0.14);
+        font-size: 0.88rem;
+      }
+
+      /* Scroll Reveal */
+      .reveal {
+        opacity: 0;
+        transform: translateY(14px);
+        transition: opacity 0.45s ease, transform 0.45s ease;
+      }
+
+      .reveal.is-visible {
+        opacity: 1;
+        transform: translateY(0);
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .dragon-stage img.dragon-pet,
+        .lp-carousel-img,
+        .hero-hearts img,
+        .reveal {
+          animation: none !important;
+          transition: none !important;
+          opacity: 1 !important;
+          transform: none !important;
+        }
       }
 
       .pixel-pill {
@@ -1002,11 +1305,18 @@
         .hero-grid,
         .grid-2,
         .tracks-grid,
-        .pricing-grid {
+        .pricing-grid,
+        .lp-carousel-stage,
+        .form-grid {
           grid-template-columns: repeat(2, 1fr);
         }
-        .hero-grid {
+        .hero-grid,
+        .lp-carousel-stage {
           grid-template-columns: 1fr;
+          text-align: center;
+        }
+        .lp-carousel-pedestal {
+          margin: 0 auto;
         }
       }
 
@@ -1028,8 +1338,21 @@
         .cost-strip,
         .tracks-grid,
         .pricing-grid,
-        .options-grid {
+        .options-grid,
+        .form-grid {
           grid-template-columns: 1fr;
+        }
+        .lp-carousel {
+          padding: 14px 10px;
+          gap: 8px;
+        }
+        .lp-carousel-pedestal {
+          width: 156px;
+          height: 156px;
+        }
+        .lp-carousel-img {
+          width: 132px;
+          height: 132px;
         }
       }
     </style>
@@ -1047,18 +1370,26 @@
 
         <nav class="nav-links" aria-label="Page navigation">
           <a href="#modes">Two Modes</a>
-          <a href="#for-parents">For Parents</a>
+          <a href="#companions">Companions</a>
+          <a href="#tutoring">Tutoring</a>
           <a href="#exams">Exams</a>
-          <a href="#compare">Compare</a>
           <a href="#pricing">Pricing</a>
-          <a href="#faq">FAQ</a>
+          <a href="./about.html">About Us</a>
         </nav>
 
         <div class="header-controls">
-          <div class="seg-toggle" role="group" aria-label="Preview audience theme">
-            <button type="button" class="seg-btn" data-set-theme="gamified" aria-pressed="true">Student · Dragon</button>
-            <button type="button" class="seg-btn" data-set-theme="serious" aria-pressed="false">Parent · Exam</button>
-          </div>
+          <button
+            type="button"
+            class="lp-exam-switch"
+            data-toggle-exam-mode
+            role="switch"
+            aria-checked="false"
+            title="Switch between Dragon Mode and Serious Exam Mode (Alt+M)"
+          >
+            <span>Exam Mode</span>
+            <span class="lp-switch-track" aria-hidden="true"><span class="lp-switch-thumb"></span></span>
+            <span class="lp-switch-state" data-switch-state>OFF</span>
+          </button>
           <a class="btn btn-sm btn-primary" href="./app.html">Open App</a>
         </div>
       </div>
@@ -1076,15 +1407,17 @@
                 <div class="hero-stem-tag">STEM EXAM PREP · ∑ · Δ · π</div>
               </div>
             </div>
-            <span class="eyebrow">CISIA TOLC-I · TOLC-S · TOLC-MED · IB Math &amp; Physics</span>
-            <h1>The habit students keep. <span class="accent-text">The exam rigor parents trust.</span></h1>
+            <span class="eyebrow">Safe · Tutor-Built · CISIA TOLC &amp; IB Math / Physics</span>
+            <h1>A calm, safe place to learn. <span class="accent-text">Real exam rigor when it counts.</span></h1>
             <p class="hero-sub">
-              PrepDragon pairs a daily dragon-evolution loop with strict, zero-distraction CISIA TOLC &amp; IB
-              simulations—real timers, −0.25 negative marking, crisp LaTeX math, and clear topic diagnostics.
+              Built by an active STEM tutor and learner: PrepDragon pairs a pressure-free daily dragon habit—where
+              mistakes earn Effort XP and never bring shame—with authentic CISIA TOLC &amp; IB exam simulations and
+              optional human tutoring.
             </p>
             <div class="hero-ctas">
-              <a class="btn btn-primary" href="./app.html">Start Free Mock Drill →</a>
-              <a class="btn" href="#for-parents">See the Parent Overview</a>
+              <a class="btn btn-primary" href="./app.html">Start Practicing Free →</a>
+              <a class="btn" href="#tutoring">Webinars &amp; 1-to-1 Tutors</a>
+              <a class="btn" href="./about.html">Our Story</a>
             </div>
             <div class="hero-metrics" aria-label="Platform highlights">
               <div class="metric-box">
@@ -1092,17 +1425,17 @@
                 <span>TOLC-I/S/MED + IB AA/AI/Phys</span>
               </div>
               <div class="metric-box">
-                <strong>+1 / −0.25 / 0</strong>
-                <span>Authentic CISIA penalty rules</span>
+                <strong>Safe &amp; Ad-Free</strong>
+                <span>Zero trackers · Effort XP on tries</span>
               </div>
               <div class="metric-box">
-                <strong>1-Click Switch</strong>
+                <strong>Animated Switch</strong>
                 <span>Dragon Habit ↔ Serious Exam</span>
               </div>
             </div>
             <div class="trust-strip">
               <span>Free in browser</span>
-              <span>· Zero ads</span>
+              <span>· Built by real tutors</span>
               <span>· Built-in LaTeX, Periodic Table &amp; IB GDC</span>
             </div>
           </div>
@@ -1110,18 +1443,42 @@
           <aside class="preview-card" aria-label="Live Dual-Mode App Preview">
             <div class="preview-topbar">
               <span class="preview-label">Interactive Preview</span>
-              <div class="seg-toggle" role="group" aria-label="Switch preview mode">
-                <button type="button" class="seg-btn" data-set-theme="gamified" aria-pressed="true">Dragon Mode</button>
-                <button type="button" class="seg-btn" data-set-theme="serious" aria-pressed="false">Serious Exam Mode</button>
-              </div>
+              <button
+                type="button"
+                class="lp-exam-switch"
+                data-toggle-exam-mode
+                role="switch"
+                aria-checked="false"
+                title="Toggle Serious Exam Mode (Alt+M)"
+              >
+                <span>Exam Mode</span>
+                <span class="lp-switch-track" aria-hidden="true"><span class="lp-switch-thumb"></span></span>
+                <span class="lp-switch-state" data-switch-state>OFF</span>
+              </button>
             </div>
 
             <div class="preview-body">
               <div id="preview-dragon">
                 <div class="dragon-stage">
-                  <img class="scene-bg" src="./assets/scenes/room-habbo-25d.png?v=13" alt="Cozy pixel-art study sanctuary" />
-                  <img class="dragon-pet" src="./assets/sprites/hatchling-idle.png" alt="Hatchling dragon companion" />
+                  <img class="scene-bg" src="./assets/scenes/room-habbo-25d.png?v=14" alt="Cozy pixel-art study sanctuary" />
+                  <img
+                    class="dragon-pet"
+                    id="hero-dragon-img"
+                    src="./assets/sprites/hatchling-idle.png"
+                    data-idle="./assets/sprites/hatchling-idle.png"
+                    data-blink="./assets/sprites/hatchling-blink.png"
+                    alt="Hatchling dragon companion"
+                  />
+                  <div class="hero-hearts" id="hero-hearts" aria-hidden="true">
+                    <img src="./assets/sprites/icon-heart.png?v=1" alt="" />
+                    <img src="./assets/sprites/icon-heart.png?v=1" alt="" />
+                    <img src="./assets/sprites/icon-heart.png?v=1" alt="" />
+                  </div>
                   <span class="pixel-pill">LV 4 IGNIS · 7-DAY STREAK</span>
+                  <button type="button" class="stage-pet-btn" id="hero-pet-btn" title="Pet Ignis">
+                    <img src="./assets/sprites/icon-pet.png?v=1" alt="" aria-hidden="true" />
+                    <span>Pet</span>
+                  </button>
                 </div>
                 <div class="xp-row">
                   <span>Daily Study Quest</span>
@@ -1159,20 +1516,20 @@
         </div>
       </section>
 
-      <section id="modes" class="band">
+      <section id="modes" class="band reveal">
         <div class="container">
           <div class="section-head">
             <h2>Two modes. Zero compromise.</h2>
             <p>
-              Gamification makes daily practice automatic; Serious Exam Mode strips away every game element when it is
-              time to perform under real test conditions.
+              Gamification makes daily practice inviting and calm; Serious Exam Mode strips away every game element when
+              it is time to test under official conditions.
             </p>
           </div>
 
           <div class="grid-2">
             <article class="card">
               <span class="card-tag">For Students</span>
-              <h3>Make daily practice automatic</h3>
+              <h3>Make daily practice safe &amp; rewarding</h3>
               <div class="evo-strip">
                 <div class="evo-stage">
                   <img src="./assets/sprites/egg-idle.png" alt="Dragon Egg stage" />
@@ -1188,36 +1545,88 @@
                 </div>
               </div>
               <ul class="clean-list">
-                <li>15-minute daily streaks, XP, and Starberries reward consistency—never rushed guessing.</li>
-                <li>Evolve your sanctuary companion from Egg to Wyvern as weak topics turn mastered.</li>
-                <li>Crisp LaTeX equations and step-by-step explanations after every mistake.</li>
+                <li>Khan-style Mastery Boxes turn missed problems into safe Effort XP and guided retries—never shame.</li>
+                <li>Unlock units, earn Starberries, and raise your sanctuary dragon—or equip an Everstone anytime.</li>
+                <li>Crisp LaTeX equations and step-by-step explanations after every check.</li>
               </ul>
             </article>
 
             <article class="card">
-              <span class="card-tag">For Parents</span>
-              <h3>Zero fluff when the timer starts</h3>
+              <span class="card-tag">For Parents &amp; Tutors</span>
+              <h3>Academic rigor when the timer starts</h3>
               <p class="muted-sm">
-                One click (or <kbd>Alt+M</kbd>) removes all dragon visuals and enforces strict exam-room discipline.
+                One animated click (or <kbd>Alt+M</kbd>) removes all dragon visuals and enforces strict exam-room discipline.
               </p>
               <ul class="clean-list">
                 <li>Exact section timers and CISIA negative marking (<strong>+1</strong> right, <strong>−0.25</strong> wrong, <strong>0</strong> skipped).</li>
                 <li>IB Paper 1 (calculator locked) vs. Paper 2 (Graphing Calculator enabled) enforcement.</li>
                 <li>Built-in Formula Booklet, Periodic Table, and digital Scratchpad.</li>
-                <li>100% ad-free study space built for both phone and laptop screens.</li>
+                <li>100% ad-free, GDPR-conscious browser environment built for phone and laptop.</li>
               </ul>
             </article>
           </div>
         </div>
       </section>
 
-      <section id="for-parents" class="band">
+      <section id="companions" class="band reveal">
         <div class="container">
           <div class="section-head">
-            <h2>Designed for parents who want proof, not screen time</h2>
+            <h2>Meet your study companions</h2>
             <p>
-              The dragon is purely the consistency engine. Underneath is disciplined, exam-faithful preparation at a
-              fraction of private tutoring costs.
+              Cycle through Fire &amp; Electro evolutions unlocked through steady mastery—pet them right here to preview
+              their Sanctuary animations, or switch Exam Mode ON to hide them cleanly.
+            </p>
+          </div>
+
+          <div class="serious-companions-note">
+            <span><strong>Exam Mode is ON:</strong> Dragon companion previews are hidden so the interface stays distraction-free.</span>
+            <button type="button" class="btn btn-sm" data-toggle-exam-mode>Turn Exam Mode OFF</button>
+          </div>
+
+          <div id="companions-interactive">
+            <div class="lp-carousel" id="lp-dragon-carousel" tabindex="0" aria-label="Dragon companion showcase">
+              <button type="button" class="lp-carousel-nav" id="lp-car-prev" aria-label="Previous dragon">‹</button>
+              <div class="lp-carousel-stage">
+                <div class="lp-carousel-pedestal">
+                  <img class="lp-carousel-img" id="lp-car-img" src="./assets/sprites/hatchling-idle.png" alt="Flame Hatchling" />
+                  <div class="hero-hearts" id="lp-car-hearts" aria-hidden="true">
+                    <img src="./assets/sprites/icon-heart.png?v=1" alt="" />
+                    <img src="./assets/sprites/icon-heart.png?v=1" alt="" />
+                    <img src="./assets/sprites/icon-heart.png?v=1" alt="" />
+                  </div>
+                </div>
+                <div>
+                  <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:8px;">
+                    <span class="card-tag" id="lp-car-lineage" style="margin:0;">Fire Lineage</span>
+                    <span class="tool-pill" id="lp-car-unlock" style="padding:3px 10px; font-size:0.76rem;">Starter · Lv 1</span>
+                  </div>
+                  <h3 id="lp-car-name" style="margin:0 0 6px; font-size:1.35rem;">Flame Hatchling</h3>
+                  <p class="muted-sm" id="lp-car-desc" style="margin:0 0 14px; font-size:0.94rem;">
+                    Your first curious study partner—gains XP even when you review tough mistakes and celebrates daily streaks.
+                  </p>
+                  <div style="display:flex; gap:10px; flex-wrap:wrap;">
+                    <button type="button" class="btn btn-sm" id="lp-car-pet">
+                      <img src="./assets/sprites/icon-pet.png?v=1" alt="" width="18" height="18" />
+                      <span>Pet Companion</span>
+                    </button>
+                    <a class="btn btn-sm btn-primary" href="./app.html">Raise in Sanctuary →</a>
+                  </div>
+                </div>
+              </div>
+              <button type="button" class="lp-carousel-nav" id="lp-car-next" aria-label="Next dragon">›</button>
+            </div>
+            <div class="lp-carousel-dots" id="lp-car-dots" aria-label="Choose companion slide"></div>
+          </div>
+        </div>
+      </section>
+
+      <section id="for-parents" class="band reveal">
+        <div class="container">
+          <div class="section-head">
+            <h2>A safe environment parents and educators trust</h2>
+            <p>
+              The dragon is purely the encouragement loop. Underneath is disciplined, exam-faithful preparation crafted by
+              educators so students build real readiness without anxiety.
             </p>
           </div>
 
@@ -1238,16 +1647,17 @@
                 </p>
               </div>
               <div class="objection-item">
-                <strong>"How do we spot weak topics early?"</strong>
+                <strong>"How do students &amp; tutors spot weak topics early?"</strong>
                 <p>
-                  Topic diagnostics track accuracy by section and syllabus skill so study time goes directly to missing
-                  concepts before exam day.
+                  Per-skill Mastery Boxes track accuracy across concepts, mini-quizzes, and unit tests so study sessions
+                  and human tutoring focus straight on the gaps.
                 </p>
               </div>
               <div class="objection-item">
-                <strong>"Is it safe and ad-free?"</strong>
+                <strong>"Is it safe and ad-free for younger students?"</strong>
                 <p>
-                  Zero ads, zero third-party ad trackers, and local browser persistence out of the box.
+                  Zero ads, zero manipulative pay-to-win lootboxes, and no third-party ad trackers—just calm practice and
+                  honest academic feedback.
                 </p>
               </div>
             </div>
@@ -1274,32 +1684,32 @@
                 <span>Priority review: <strong>Logarithms &amp; Stoichiometry</strong></span>
               </div>
               <p class="muted-sm" style="margin:12px 0 0;">
-                Illustrative preview · Weekly parent email reports are coming soon.
+                Illustrative preview · Share diagnostics directly with a PrepDragon tutor in 1-to-1 lessons.
               </p>
             </div>
           </div>
 
-          <div class="cost-strip" aria-label="Cost comparison">
+          <div class="cost-strip" aria-label="PrepDragon Academic Pillars">
             <div class="cost-box">
-              <div class="muted-sm">Live Prep Courses</div>
-              <div class="cost-price">€390 – €590+</div>
-              <div class="muted-sm">Fixed schedules, high upfront cost</div>
+              <div class="muted-sm">Pillar 1</div>
+              <div class="cost-price">Safe &amp; Ad-Free Space</div>
+              <div class="muted-sm">Effort XP rewards trying—no harsh streak shaming</div>
             </div>
             <div class="cost-box">
-              <div class="muted-sm">Private / Group Tutoring</div>
-              <div class="cost-price">€33 – €39 / hr</div>
-              <div class="muted-sm">Adds up quickly over 2–3 months</div>
+              <div class="muted-sm">Pillar 2</div>
+              <div class="cost-price">Built by Active Tutors</div>
+              <div class="muted-sm">Authentic CISIA −0.25 &amp; IB Paper 1/2 markschemes</div>
             </div>
             <div class="cost-box highlight">
-              <div class="muted-sm">PrepDragon</div>
-              <div class="cost-price">€0 to start · from €19/mo</div>
-              <div class="muted-sm">Daily habit + timed mocks + tools</div>
+              <div class="muted-sm">Pillar 3</div>
+              <div class="cost-price">Habit + Human Mentors</div>
+              <div class="muted-sm">Daily drills paired with webinars &amp; 1-to-1 guidance</div>
             </div>
           </div>
         </div>
       </section>
 
-      <section id="exams" class="band">
+      <section id="exams" class="band reveal">
         <div class="container">
           <div class="section-head">
             <h2>Exam tracks &amp; built-in study tools</h2>
@@ -1338,101 +1748,195 @@
         </div>
       </section>
 
-      <section id="compare" class="band">
+      <section id="compare" class="band reveal">
         <div class="container">
           <div class="section-head">
-            <h2>How PrepDragon stacks up</h2>
+            <h2>Why structured habit beats static cramming</h2>
             <p>
-              Most options force you to pick between €400+ live courses, expensive hourly tutors, or static quiz banks.
-              PrepDragon combines daily habit motivation with real exam rigor in one place.
+              Great human tutoring shines when students already practice consistently between lessons. PrepDragon bridges
+              that daily gap—replacing passive quiz banks with structured mastery and exam-room tools.
             </p>
           </div>
 
           <div class="compare-wrap">
-            <table class="compare-table" aria-label="Comparison of TOLC and IB preparation options">
+            <table class="compare-table" aria-label="Comparison of TOLC and IB preparation tools">
               <thead>
                 <tr>
                   <th>Feature</th>
                   <th class="ours-col">
-                    <span class="ours-badge">★ Built for Both</span><br />
+                    <span class="ours-badge">★ Built by Tutors</span><br />
                     <span class="brand-wordmark" style="font-size:1.05rem;">Prep<span>Dragon</span></span>
                   </th>
-                  <th>Live Prep Courses<br /><span class="muted-sm" style="font-weight:500;">e.g. Alpha Test classes</span></th>
-                  <th>Private / Group Tutors<br /><span class="muted-sm" style="font-weight:500;">e.g. Up to Ten, 1-on-1</span></th>
-                  <th>Quiz Books &amp; Static Apps<br /><span class="muted-sm" style="font-weight:500;">Print kits &amp; basic banks</span></th>
+                  <th>Live Prep Courses<br /><span class="muted-sm" style="font-weight:500;">Cohort lectures</span></th>
+                  <th>Static Quiz Apps<br /><span class="muted-sm" style="font-weight:500;">Generic banks &amp; AI chats</span></th>
+                  <th>Print Prep Books<br /><span class="muted-sm" style="font-weight:500;">Paper kits</span></th>
                 </tr>
               </thead>
               <tbody>
                 <tr>
-                  <td>Typical Cost</td>
-                  <td class="ours-col"><span class="cmp-yes">✓ €0 preview</span> · from €19/mo</td>
-                  <td>€390 – €590+</td>
-                  <td>€33 – €39 / hour</td>
-                  <td>€20 – €199</td>
-                </tr>
-                <tr>
                   <td>Daily Habit Engine</td>
-                  <td class="ours-col"><span class="cmp-yes">✓ Dragon Mode</span> · streaks, XP &amp; 5-min Flash</td>
-                  <td><span class="cmp-no">✕ Fixed class schedule</span></td>
-                  <td><span class="cmp-no">✕ Only during sessions</span></td>
+                  <td class="ours-col"><span class="cmp-yes">✓ Dragon Mode</span> · Mastery boxes &amp; 5-min Flash</td>
+                  <td><span class="cmp-mid">~ Fixed class schedule</span></td>
+                  <td><span class="cmp-no">✕ No structured roadmap</span></td>
                   <td><span class="cmp-no">✕ Easy to procrastinate</span></td>
                 </tr>
                 <tr>
                   <td>Zero-Distraction Exam Mode</td>
-                  <td class="ours-col"><span class="cmp-yes">✓ 1-Click Alt+M Switch</span></td>
+                  <td class="ours-col"><span class="cmp-yes">✓ Animated ON/OFF Switch</span></td>
                   <td><span class="cmp-mid">~ Timed classroom mocks</span></td>
-                  <td><span class="cmp-no">✕ No exam simulator</span></td>
-                  <td><span class="cmp-mid">~ Paper / basic timer</span></td>
+                  <td><span class="cmp-no">✕ No authentic mode lock</span></td>
+                  <td><span class="cmp-mid">~ Manual stopwatch</span></td>
                 </tr>
                 <tr>
                   <td>CISIA −0.25 Penalty &amp; Timing</td>
                   <td class="ours-col"><span class="cmp-yes">✓ Enforced per section</span></td>
                   <td><span class="cmp-yes">✓ Included</span></td>
-                  <td><span class="cmp-mid">~ Manual grading</span></td>
+                  <td><span class="cmp-no">✕ Unweighted scoring</span></td>
                   <td><span class="cmp-mid">~ Self-scored in books</span></td>
                 </tr>
                 <tr>
                   <td>TOLC + IB STEM in One App</td>
                   <td class="ours-col"><span class="cmp-yes">✓ TOLC-I/S/MED + IB AA/AI/Phys</span></td>
-                  <td><span class="cmp-no">✕ TOLC only (Italian)</span></td>
-                  <td><span class="cmp-mid">~ Separate tutors</span></td>
-                  <td><span class="cmp-no">✕ Separate books/apps</span></td>
+                  <td><span class="cmp-no">✕ Usually single exam</span></td>
+                  <td><span class="cmp-no">✕ Separate tools</span></td>
+                  <td><span class="cmp-no">✕ Separate books</span></td>
                 </tr>
                 <tr>
                   <td>Built-in STEM Tools</td>
                   <td class="ours-col"><span class="cmp-yes">✓ LaTeX, Periodic Table &amp; IB GDC</span></td>
                   <td><span class="cmp-mid">~ Static PDFs</span></td>
-                  <td><span class="cmp-no">✕ External tools</span></td>
+                  <td><span class="cmp-no">✕ Plain text answers</span></td>
                   <td><span class="cmp-no">✕ Print reference only</span></td>
                 </tr>
                 <tr>
                   <td>Weak-Topic Diagnostics</td>
-                  <td class="ours-col"><span class="cmp-yes">✓ Per-skill mastery &amp; stats</span></td>
+                  <td class="ours-col"><span class="cmp-yes">✓ Mastery Boxes &amp; stats</span></td>
                   <td><span class="cmp-mid">~ Cohort pacing</span></td>
-                  <td><span class="cmp-mid">~ Verbal feedback</span></td>
+                  <td><span class="cmp-no">✕ No syllabus mapping</span></td>
                   <td><span class="cmp-no">✕ None in print kits</span></td>
                 </tr>
                 <tr>
-                  <td>Phone + Desktop, Ad-Free</td>
+                  <td>Optional Webinars &amp; 1-to-1 Tutors</td>
+                  <td class="ours-col"><span class="cmp-yes">✓ Built to pair with human mentoring</span></td>
+                  <td><span class="cmp-mid">~ Large classes only</span></td>
+                  <td><span class="cmp-no">✕ No human guidance</span></td>
+                  <td><span class="cmp-no">✕ Self-study only</span></td>
+                </tr>
+                <tr>
+                  <td>Safe, Ad-Free Access</td>
                   <td class="ours-col"><span class="cmp-yes">✓ Instant in any browser</span></td>
-                  <td><span class="cmp-mid">~ Desktop / live Zoom</span></td>
-                  <td><span class="cmp-mid">~ Scheduled hours</span></td>
-                  <td><span class="cmp-mid">~ iOS-only apps or paper</span></td>
+                  <td><span class="cmp-mid">~ Fixed dates</span></td>
+                  <td><span class="cmp-no">✕ Ads / generic prompts</span></td>
+                  <td><span class="cmp-mid">~ Heavy to carry</span></td>
                 </tr>
               </tbody>
             </table>
           </div>
-          <p class="muted-sm" style="margin-top:10px;">
-            Competitor price anchors reflect publicly listed Italian TOLC prep courses, tutoring rates, books, and test passes; specific features vary by provider.
-          </p>
         </div>
       </section>
 
-      <section id="pricing" class="band">
+      <section id="tutoring" class="band reveal">
         <div class="container">
           <div class="section-head">
-            <h2>Less than one hour of private tutoring.</h2>
-            <p>Start free in your browser right now—no credit card required.</p>
+            <span class="card-tag">Human Mentorship + Daily Practice</span>
+            <h2>Live webinars &amp; 1-to-1 lessons with specialized tutors</h2>
+            <p>
+              Apps build the daily study habit; experienced human tutors unlock deep intuition and exam confidence.
+              Founded by an active tutor, PrepDragon connects your daily diagnostics directly to real mentoring.
+            </p>
+          </div>
+
+          <div class="grid-2">
+            <article class="card">
+              <span class="card-tag">Small-Group Interactive</span>
+              <h3>Live Exam-Strategy Webinars</h3>
+              <p class="muted-sm">
+                Focused 60-minute workshops tackling high-yield TOLC &amp; IB traps live—interactive problem solving,
+                pacing tactics, and open Q&amp;A in a calm, supportive room.
+              </p>
+              <ul class="clean-list">
+                <li>TOLC-I / S / MED negative-marking risk strategy &amp; mental-math shortcuts</li>
+                <li>IB Math AA Paper 1 exact-value techniques &amp; IB Physics markscheme phrasing</li>
+                <li>Parent-friendly Q&amp;A on study timelines without burnout</li>
+              </ul>
+              <div style="margin-top:16px;">
+                <button type="button" class="btn btn-sm" data-open-inquiry="Live Strategy Webinar">Reserve Next Webinar →</button>
+              </div>
+            </article>
+
+            <article class="card">
+              <span class="card-tag">Personalized Guidance</span>
+              <h3>1-to-1 Private Lessons with Specialized Tutors</h3>
+              <p class="muted-sm">
+                Work one-on-one with vetted STEM tutors who speak both TOLC and IB fluently. Your Mastery Boxes show
+                what to reinforce between sessions so lesson time goes straight to breakthroughs.
+              </p>
+              <ul class="clean-list">
+                <li>Pre-session diagnostic alignment using your PrepDragon Weak-Topic stats</li>
+                <li>Custom practice packs loaded directly into your PrepDragon Learn path</li>
+                <li>Available in English and Italian, matched to your exam schedule</li>
+              </ul>
+              <div style="margin-top:16px;">
+                <button type="button" class="btn btn-sm btn-primary" data-open-inquiry="1-to-1 Private Lesson">Request 1-to-1 Lesson →</button>
+              </div>
+            </article>
+          </div>
+
+          <div class="tutor-inquiry-panel" id="tutor-inquiry-box" hidden>
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap;">
+              <div>
+                <span class="card-tag" style="margin:0;">Direct Tutoring &amp; Webinar Request</span>
+                <h3 style="margin:4px 0 0;">Tell us what you are preparing for</h3>
+              </div>
+              <button type="button" class="btn btn-sm" id="close-inquiry-btn">Close</button>
+            </div>
+            <form id="tutor-inquiry-form">
+              <div class="form-grid">
+                <div class="lp-field">
+                  <label for="inq-service">Session Type</label>
+                  <select id="inq-service" class="lp-select">
+                    <option value="1-to-1 Private Lesson">1-to-1 Private Lesson</option>
+                    <option value="Live Strategy Webinar">Live Exam-Strategy Webinar</option>
+                    <option value="Diagnostic Consultation">Free 15-min Study Plan Call</option>
+                  </select>
+                </div>
+                <div class="lp-field">
+                  <label for="inq-track">Exam Track</label>
+                  <select id="inq-track" class="lp-select">
+                    <option value="TOLC-I (Engineering)">TOLC-I (Engineering)</option>
+                    <option value="TOLC-S (Sciences)">TOLC-S (Sciences)</option>
+                    <option value="TOLC-MED (Medicine)">TOLC-MED (Medicine)</option>
+                    <option value="IB Math AA / AI">IB Math AA / AI (SL or HL)</option>
+                    <option value="IB Physics">IB Physics (SL or HL)</option>
+                  </select>
+                </div>
+                <div class="lp-field">
+                  <label for="inq-name">Student or Parent Name</label>
+                  <input id="inq-name" class="lp-input" type="text" required placeholder="e.g. Marco R." />
+                </div>
+                <div class="lp-field">
+                  <label for="inq-email">Contact Email</label>
+                  <input id="inq-email" class="lp-input" type="email" required placeholder="you@example.com" />
+                </div>
+              </div>
+              <div class="lp-field" style="margin-top:12px;">
+                <label for="inq-goal">Target Exam Date &amp; Topics to Focus On</label>
+                <textarea id="inq-goal" class="lp-textarea" rows="2" placeholder="e.g. Politecnico di Milano TOLC-I in April — logarithms &amp; geometry"></textarea>
+              </div>
+              <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:14px;">
+                <button type="submit" class="btn btn-primary btn-sm">Save &amp; Prepare Request</button>
+              </div>
+            </form>
+            <div class="inquiry-confirm" id="inq-confirm" hidden></div>
+          </div>
+        </div>
+      </section>
+
+      <section id="pricing" class="band reveal">
+        <div class="container">
+          <div class="section-head">
+            <h2>Simple, student-friendly plans — start free in your browser.</h2>
+            <p>Full daily practice and dual-mode preview available right now with zero credit card required.</p>
           </div>
 
           <div class="pricing-grid">
@@ -1478,13 +1982,13 @@
           </div>
 
           <p class="muted-sm" style="margin-top:14px;">
-            Open browser preview — no credit card required to start. Cloud account sync and weekly parent email reports
-            are on the roadmap.
+            Open browser preview — no credit card required to start. Optional live webinars and 1-to-1 specialized tutor
+            packages can be requested directly in the Tutoring section above.
           </p>
         </div>
       </section>
 
-      <section id="faq" class="band">
+      <section id="faq" class="band reveal">
         <div class="container">
           <div class="section-head">
             <h2>Frequently asked questions</h2>
@@ -1494,8 +1998,9 @@
             <details class="faq-item">
               <summary>Isn't Dragon Mode a distraction from serious studying?</summary>
               <p>
-                No. Dragon Mode is a lightweight daily habit loop (streaks, XP, and evolution) designed to prevent
-                procrastination. Every timed simulation can be run in Serious Exam Mode, which hides all companion visuals.
+                No. Dragon Mode is a calm daily habit loop (streaks, Effort XP, and Mastery Boxes) designed to remove
+                study anxiety. Every timed simulation can be switched with one click to Serious Exam Mode, which hides
+                all companion visuals.
               </p>
             </details>
             <details class="faq-item">
@@ -1503,6 +2008,14 @@
               <p>
                 Yes. TOLC tracks model section question counts, timers, and +1 / −0.25 / 0 negative marking. IB tracks
                 separate no-calculator Paper 1 and GDC-enabled Paper 2 rules.
+              </p>
+            </details>
+            <details class="faq-item">
+              <summary>Can PrepDragon work alongside my private tutor?</summary>
+              <p>
+                Yes — PrepDragon was created by a tutor specifically to support tutoring! Students use daily drills to
+                lock in formulas between sessions, and you can also request live strategy webinars or 1-to-1 lessons with
+                our specialized STEM tutors.
               </p>
             </details>
             <details class="faq-item">
@@ -1530,14 +2043,17 @@
         </div>
       </section>
 
-      <section class="band">
+      <section class="band reveal">
         <div class="container">
           <div class="cta-banner">
             <div>
-              <h2 style="margin:0 0 6px;">Ready to turn daily practice into exam confidence?</h2>
-              <p class="muted-sm" style="margin:0;">Open the app in your browser—try both Dragon Mode and Serious Exam Mode in seconds.</p>
+              <h2 style="margin:0 0 6px;">Ready for calm daily study and exam confidence?</h2>
+              <p class="muted-sm" style="margin:0;">Open the app in your browser, meet the founder on About Us, or book a 1-to-1 tutoring session.</p>
             </div>
-            <a class="btn btn-primary" href="./app.html">Launch PrepDragon Free</a>
+            <div style="display:flex; gap:10px; flex-wrap:wrap;">
+              <a class="btn" href="./about.html">Read Our Story</a>
+              <a class="btn btn-primary" href="./app.html">Launch PrepDragon Free</a>
+            </div>
           </div>
         </div>
       </section>
@@ -1545,13 +2061,21 @@
 
     <footer>
       <div class="container">
-        <p style="margin:0 0 12px;display:flex;align-items:center;gap:12px;">
-          <img class="brand-logo" src="./assets/brand/prepdragon-logo.png" alt="PrepDragon emblem" width="40" height="40" style="width:40px;height:40px;border-radius:10px;" />
-          <span style="display:flex;flex-direction:column;gap:2px;">
-            <strong class="brand-wordmark" style="font-size:1.25rem;">Prep<span>Dragon</span></strong>
-            <span class="muted-sm">Independent TOLC &amp; IB STEM Exam Preparation</span>
-          </span>
-        </p>
+        <div style="margin:0 0 12px;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;">
+          <p style="margin:0;display:flex;align-items:center;gap:12px;">
+            <img class="brand-logo" src="./assets/brand/prepdragon-logo.png" alt="PrepDragon emblem" width="40" height="40" style="width:40px;height:40px;border-radius:10px;" />
+            <span style="display:flex;flex-direction:column;gap:2px;">
+              <strong class="brand-wordmark" style="font-size:1.25rem;">Prep<span>Dragon</span></strong>
+              <span class="muted-sm">Independent TOLC &amp; IB STEM Exam Preparation</span>
+            </span>
+          </p>
+          <nav style="display:flex;gap:16px;flex-wrap:wrap;font-weight:600;" aria-label="Footer links">
+            <a href="./about.html">About Us</a>
+            <a href="#tutoring">Webinars &amp; 1-to-1 Tutoring</a>
+            <a href="#exams">Exams</a>
+            <a href="./app.html">Open Web App</a>
+          </nav>
+        </div>
         <p style="margin:0;">
           Disclaimer: PrepDragon is not affiliated with, approved by, or connected to CISIA or the International
           Baccalaureate Organization (IBO). TOLC, CISIA, and International Baccalaureate (IB) are trademarks of their
@@ -1563,25 +2087,251 @@
 
     <script>
       (function () {
-        const themeButtons = document.querySelectorAll('[data-set-theme]');
+        const examSwitches = document.querySelectorAll('[data-toggle-exam-mode]');
         const dragonPanel = document.getElementById('preview-dragon');
         const seriousPanel = document.getElementById('preview-serious');
+        let isSerious = false;
 
-        function setTheme(mode) {
-          const isSerious = mode === 'serious';
+        function setTheme(serious) {
+          isSerious = Boolean(serious);
           document.body.setAttribute('data-theme', isSerious ? 'serious' : 'gamified');
           if (dragonPanel) dragonPanel.hidden = isSerious;
           if (seriousPanel) seriousPanel.hidden = !isSerious;
-          themeButtons.forEach(function (btn) {
-            btn.setAttribute('aria-pressed', String(btn.getAttribute('data-set-theme') === (isSerious ? 'serious' : 'gamified')));
+          examSwitches.forEach(function (sw) {
+            sw.setAttribute('aria-checked', String(isSerious));
+            var st = sw.querySelector('[data-switch-state]');
+            if (st) st.textContent = isSerious ? 'ON' : 'OFF';
           });
         }
 
-        themeButtons.forEach(function (btn) {
-          btn.addEventListener('click', function () {
-            setTheme(btn.getAttribute('data-set-theme'));
+        examSwitches.forEach(function (sw) {
+          sw.addEventListener('click', function () {
+            setTheme(!isSerious);
           });
         });
+
+        window.addEventListener('keydown', function (e) {
+          if (e.altKey && (e.key === 'm' || e.key === 'M')) {
+            e.preventDefault();
+            setTheme(!isSerious);
+          }
+        });
+
+        // Hero Preview Pet interaction
+        const heroPetBtn = document.getElementById('hero-pet-btn');
+        const heroDragonImg = document.getElementById('hero-dragon-img');
+        const heroHearts = document.getElementById('hero-hearts');
+        let heroPetTimer = null;
+        if (heroPetBtn && heroDragonImg) {
+          heroPetBtn.addEventListener('click', function () {
+            clearTimeout(heroPetTimer);
+            heroDragonImg.src = heroDragonImg.dataset.blink;
+            if (heroHearts) {
+              heroHearts.classList.remove('active');
+              void heroHearts.offsetWidth;
+              heroHearts.classList.add('active');
+            }
+            heroPetTimer = setTimeout(function () {
+              heroDragonImg.src = heroDragonImg.dataset.idle;
+              if (heroHearts) heroHearts.classList.remove('active');
+            }, 1450);
+          });
+        }
+
+        // Prominent Animated Dragon Carousel
+        const slides = [
+          {
+            name: 'Flame Hatchling',
+            lineage: 'Fire Lineage',
+            unlock: 'Starter · Lv 1',
+            desc: 'Your first curious study partner—gains Effort XP on every try and celebrates daily study streaks.',
+            idle: './assets/sprites/hatchling-idle.png',
+            blink: './assets/sprites/hatchling-blink.png'
+          },
+          {
+            name: 'Solar Wyvern',
+            lineage: 'Fire Lineage',
+            unlock: 'Evolves at Lv 6',
+            desc: 'Spreads its wings as algebra, logarithms, and geometry skills progress to Proficient and Mastered.',
+            idle: './assets/sprites/wyvern-idle.png',
+            blink: './assets/sprites/wyvern-blink.png'
+          },
+          {
+            name: 'Inferno Drake',
+            lineage: 'Fire Lineage',
+            unlock: 'Evolves at Lv 10',
+            desc: 'Exam Vanguard form unlocked through persistent unit tests and disciplined CISIA mock performance.',
+            idle: './assets/sprites/drake-idle.png',
+            blink: './assets/sprites/drake-blink.png'
+          },
+          {
+            name: 'Sparkling Boltling',
+            lineage: 'Electro Lineage',
+            unlock: 'Unlocks at Lv 5',
+            desc: 'High-voltage companion unlocked at Level 5—equip an Everstone anytime if you want to keep a favorite stage.',
+            idle: './assets/sprites/volt-hatchling-idle.png',
+            blink: './assets/sprites/volt-hatchling-blink.png'
+          },
+          {
+            name: 'Thunder Wyvern',
+            lineage: 'Electro Lineage',
+            unlock: 'Evolves at Lv 6',
+            desc: 'Tactician evolution built for timed IB Paper 1 drills and crisp TOLC logic reasoning.',
+            idle: './assets/sprites/volt-wyvern-idle.png',
+            blink: './assets/sprites/volt-wyvern-blink.png'
+          },
+          {
+            name: 'Tempest Drake',
+            lineage: 'Electro Lineage',
+            unlock: 'Evolves at Lv 10',
+            desc: 'Storm-teal Sovereign vanguard earned by mastering syllabus units and helping your league climb.',
+            idle: './assets/sprites/volt-drake-idle.png',
+            blink: './assets/sprites/volt-drake-blink.png'
+          }
+        ];
+
+        var carIdx = 0;
+        var carPetUntil = 0;
+        const carImg = document.getElementById('lp-car-img');
+        const carName = document.getElementById('lp-car-name');
+        const carLineage = document.getElementById('lp-car-lineage');
+        const carUnlock = document.getElementById('lp-car-unlock');
+        const carDesc = document.getElementById('lp-car-desc');
+        const carDots = document.getElementById('lp-car-dots');
+        const carHearts = document.getElementById('lp-car-hearts');
+        const carWrap = document.getElementById('lp-dragon-carousel');
+
+        function renderSlide(nextIdx) {
+          carIdx = ((nextIdx % slides.length) + slides.length) % slides.length;
+          var s = slides[carIdx];
+          if (carImg) {
+            carImg.src = s.idle;
+            carImg.alt = s.name;
+          }
+          if (carName) carName.textContent = s.name;
+          if (carLineage) carLineage.textContent = s.lineage;
+          if (carUnlock) carUnlock.textContent = s.unlock;
+          if (carDesc) carDesc.textContent = s.desc;
+          if (carDots) {
+            Array.from(carDots.children).forEach(function (dot, i) {
+              dot.classList.toggle('active', i === carIdx);
+              dot.setAttribute('aria-current', i === carIdx ? 'true' : 'false');
+            });
+          }
+        }
+
+        if (carDots) {
+          slides.forEach(function (s, i) {
+            var b = document.createElement('button');
+            b.type = 'button';
+            b.className = 'lp-carousel-dot' + (i === 0 ? ' active' : '');
+            b.setAttribute('aria-label', 'Show ' + s.name);
+            b.addEventListener('click', function () { renderSlide(i); });
+            carDots.appendChild(b);
+          });
+        }
+
+        var prevBtn = document.getElementById('lp-car-prev');
+        var nextBtn = document.getElementById('lp-car-next');
+        var petBtn = document.getElementById('lp-car-pet');
+        if (prevBtn) prevBtn.addEventListener('click', function () { renderSlide(carIdx - 1); });
+        if (nextBtn) nextBtn.addEventListener('click', function () { renderSlide(carIdx + 1); });
+        if (carWrap) {
+          carWrap.addEventListener('keydown', function (e) {
+            if (e.key === 'ArrowLeft') renderSlide(carIdx - 1);
+            if (e.key === 'ArrowRight') renderSlide(carIdx + 1);
+          });
+        }
+        if (petBtn) {
+          petBtn.addEventListener('click', function () {
+            var s = slides[carIdx];
+            carPetUntil = Date.now() + 1450;
+            if (carImg) carImg.src = s.blink;
+            if (carHearts) {
+              carHearts.classList.remove('active');
+              void carHearts.offsetWidth;
+              carHearts.classList.add('active');
+            }
+            setTimeout(function () {
+              if (Date.now() >= carPetUntil - 20 && carImg) {
+                carImg.src = slides[carIdx].idle;
+                if (carHearts) carHearts.classList.remove('active');
+              }
+            }, 1450);
+          });
+        }
+
+        // Subtle periodic blink on active carousel sprite
+        setInterval(function () {
+          if (isSerious || !carImg || Date.now() < carPetUntil) return;
+          var s = slides[carIdx];
+          carImg.src = s.blink;
+          setTimeout(function () {
+            if (Date.now() >= carPetUntil && carImg) carImg.src = slides[carIdx].idle;
+          }, 240);
+        }, 3200);
+
+        // Tutoring & Webinar Inquiry Form
+        var inqBox = document.getElementById('tutor-inquiry-box');
+        var inqService = document.getElementById('inq-service');
+        var inqForm = document.getElementById('tutor-inquiry-form');
+        var inqConfirm = document.getElementById('inq-confirm');
+        var closeInqBtn = document.getElementById('close-inquiry-btn');
+
+        document.querySelectorAll('[data-open-inquiry]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            if (!inqBox) return;
+            inqBox.hidden = false;
+            if (inqService) inqService.value = btn.getAttribute('data-open-inquiry');
+            inqBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+          });
+        });
+
+        if (closeInqBtn && inqBox) {
+          closeInqBtn.addEventListener('click', function () { inqBox.hidden = true; });
+        }
+
+        if (inqForm && inqConfirm) {
+          inqForm.addEventListener('submit', function (e) {
+            e.preventDefault();
+            var payload = {
+              service: inqService ? inqService.value : '1-to-1 Private Lesson',
+              track: (document.getElementById('inq-track') || {}).value || 'TOLC-I',
+              name: (document.getElementById('inq-name') || {}).value || '',
+              email: (document.getElementById('inq-email') || {}).value || '',
+              goal: (document.getElementById('inq-goal') || {}).value || '',
+              ts: Date.now()
+            };
+            try { localStorage.setItem('prepdragon_tutor_inquiry_v1', JSON.stringify(payload)); } catch (_) {}
+            var mailBody = encodeURIComponent(
+              'Session: ' + payload.service + '\nTrack: ' + payload.track + '\nName: ' + payload.name +
+              '\nEmail: ' + payload.email + '\nGoal: ' + (payload.goal || 'Not specified')
+            );
+            inqConfirm.innerHTML =
+              '<strong>Request prepared for ' + payload.service + ' (' + payload.track + ').</strong> ' +
+              'Saved locally—email summary to our tutoring team or start practicing right away: ' +
+              '<a style="text-decoration:underline;font-weight:700;" href="mailto:tutoring@prepdragon.app?subject=' +
+              encodeURIComponent('PrepDragon ' + payload.service + ' - ' + payload.track) +
+              '&body=' + mailBody + '">Open Email Draft →</a>';
+            inqConfirm.hidden = false;
+          });
+        }
+
+        // Scroll Reveal Animations
+        var reveals = document.querySelectorAll('.reveal');
+        if ('IntersectionObserver' in window) {
+          var obs = new IntersectionObserver(function (entries) {
+            entries.forEach(function (entry) {
+              if (entry.isIntersecting) {
+                entry.target.classList.add('is-visible');
+                obs.unobserve(entry.target);
+              }
+            });
+          }, { threshold: 0.12 });
+          reveals.forEach(function (el) { obs.observe(el); });
+        } else {
+          reveals.forEach(function (el) { el.classList.add('is-visible'); });
+        }
       })();
     </script>
   </body>

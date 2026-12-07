@@ -36,19 +36,19 @@
 - Overhaul the Sanctuary UI to be **far less text-oriented and more buttonable** — replace paragraphs and form-heavy controls with crisp icon buttons, visual selectors, and quick-tap care/decor actions.
 - Make the Sanctuary feel **game-like and immersive** (tactile HUD, animated dragon reactions, gem/furniture shop feel, visual carpet & prop controls).
 
-## 5. Website & App Animations *(App Implemented; Landing Page Pending)*
+## 5. Website & App Animations *(Implemented)*
 - **Owners:** Role 2 (App Shell), Role 7 (Dragon Animator), Role 10 (UX Designer)
 - Add livelier, purposeful animations across both the landing page and app:
   - Make the **Dragon Carousel** more prominent and smoothly animated.
   - Add a crisp, tactile animated **Exam Mode ON/OFF toggle** so switching between Dragon Mode and Serious Exam Mode feels unmistakable and rewarding.
 
-## 6. Landing Page Positioning, Tutoring Services & About Us Page
+## 6. Landing Page Positioning, Tutoring Services & About Us Page *(Implemented)*
 - **Owners:** Role 2 (App Shell), Role 10 (UX Designer), Founder
 - **Landing Page (`index.html`) Reframe:**
   - Center the messaging on **learning in a safe, supportive environment** and **academic professionalism**.
   - **Never disparage or bring down human tutors** (the founder is a tutor). Position PrepDragon as an ally to good tutoring, not a replacement that belittles teachers.
-  - Plan integration of human-led services: **live webinars** and **1-to-1 private lessons with specialized PrepDragon tutors**.
-- **About Us Page (`about.html` or dedicated route):**
+  - Integrate **live webinars** and **1-to-1 private lessons with specialized PrepDragon tutors**.
+- **About Us Page (`about.html`):**
   - Tell the founder's real story as both a **tutor and a learner**, and explain the mission behind building a fun, safe, encouraging study environment.
 
 ## 7. Italian Translation (Bilingual EN / IT)
