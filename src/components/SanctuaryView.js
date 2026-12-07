@@ -20,8 +20,8 @@ let selectedDecorId = null;
 let carouselIndex = 0;
 let sanctuaryTab = 'dragons'; // 'dragons' | 'room' | 'tints' | 'badges'
 
-const STARBERRY_ICON = '<img class="starberry-icon" src="./assets/sprites/icon-starberry.png?v=1" alt="" aria-hidden="true" />';
-const SCALES_ICON = '<img class="ui-icon" src="./assets/sprites/icon-scales.png?v=1" alt="" aria-hidden="true" />';
+const STARBERRY_ICON = '<img class="starberry-icon" src="./assets/sprites/icon-starberry.png?v=2" alt="" aria-hidden="true" />';
+const SCALES_ICON = '<img class="ui-icon" src="./assets/sprites/icon-scales.png?v=2" alt="" aria-hidden="true" />';
 
 export function renderSanctuaryView(state) {
   const d = state.dragon;
@@ -61,7 +61,7 @@ export function renderSanctuaryView(state) {
           <div class="sanctuary-currency-bar">
             <span class="sanctuary-pill">${STARBERRY_ICON} <strong>${d.starberries}</strong></span>
             <span class="sanctuary-pill">${SCALES_ICON} <strong>${d.essence}</strong></span>
-            <button class="btn btn-sm btn-primary" data-nav="learn"><img class="ui-icon" src="./assets/sprites/icon-books-pi.png?v=1" alt="" aria-hidden="true" /> Earn</button>
+            <button class="btn btn-sm btn-primary" data-nav="learn"><img class="ui-icon" src="./assets/sprites/icon-books-pi.png?v=2" alt="" aria-hidden="true" /> Earn</button>
           </div>
         </div>
 
@@ -82,7 +82,7 @@ export function renderSanctuaryView(state) {
               </button>
               <button class="btn btn-sm" type="button" data-dragon-anim="walk">Hop</button>
               <button class="btn btn-sm" type="button" data-dragon-anim="blink">
-                <img class="ui-icon" src="./assets/sprites/icon-sanctuary.png?v=1" alt="" aria-hidden="true" /> Nap
+                <img class="ui-icon" src="./assets/sprites/icon-sanctuary.png?v=2" alt="" aria-hidden="true" /> Nap
               </button>
               <button class="btn btn-sm btn-accent" type="button" data-dragon-anim="breath">${species.breathLabel}</button>
               <button class="btn btn-sm ${editGridMode ? 'btn-primary' : ''}" type="button" id="toggle-room-grid-btn">
@@ -139,16 +139,16 @@ export function renderSanctuaryView(state) {
       <div class="card sanctuary-drawer-card">
         <div class="sanctuary-tab-bar" role="tablist">
           <button type="button" class="sanctuary-tab-btn ${sanctuaryTab === 'dragons' ? 'active' : ''}" data-sanctuary-tab="dragons">
-            <img class="ui-icon" src="./assets/sprites/icon-egg.png?v=1" alt="" aria-hidden="true" /> Dragons
+            <img class="ui-icon" src="./assets/sprites/icon-egg.png?v=2" alt="" aria-hidden="true" /> Dragons
           </button>
           <button type="button" class="sanctuary-tab-btn ${sanctuaryTab === 'room' ? 'active' : ''}" data-sanctuary-tab="room">
-            <img class="ui-icon" src="./assets/sprites/icon-sanctuary.png?v=1" alt="" aria-hidden="true" /> Room &amp; Shop
+            <img class="ui-icon" src="./assets/sprites/icon-sanctuary.png?v=2" alt="" aria-hidden="true" /> Room &amp; Shop
           </button>
           <button type="button" class="sanctuary-tab-btn ${sanctuaryTab === 'tints' ? 'active' : ''}" data-sanctuary-tab="tints">
             ${SCALES_ICON} Tints
           </button>
           <button type="button" class="sanctuary-tab-btn ${sanctuaryTab === 'badges' ? 'active' : ''}" data-sanctuary-tab="badges">
-            <img class="ui-icon" src="./assets/sprites/icon-abacus.png?v=1" alt="" aria-hidden="true" /> Badges (${state.badges.length}/${BADGE_DEFS.length})
+            <img class="ui-icon" src="./assets/sprites/icon-abacus.png?v=2" alt="" aria-hidden="true" /> Badges (${state.badges.length}/${BADGE_DEFS.length})
           </button>
         </div>
 

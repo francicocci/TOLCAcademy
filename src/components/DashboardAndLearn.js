@@ -5,7 +5,7 @@ import { renderDragonRoom } from './DragonArt.js?v=21';
 import { renderConceptPlayer, getAnimationSteps } from './LessonDiagrams.js';
 import { renderRichText } from '../utils/mathRender.js';
 import { getCrossUnlockPlanId, getTrackBundle, isTrackUnlocked } from '../utils/billing.js';
-import { startFlashPractice, startModuleQuiz } from './ExamSimulator.js?v=21';
+import { startFlashPractice, startModuleQuiz } from './ExamSimulator.js?v=22';
 
 let practiceSession = {
   skillId: null,
@@ -115,7 +115,7 @@ export function renderDashboard(state) {
 
           <div class="flash-cta-box">
             <button class="btn btn-flash-practice" data-start-flash="${track.id}">
-              <img class="ui-icon ui-icon-lg" src="./assets/sprites/icon-flash5.png?v=1" alt="" aria-hidden="true" /> 5-Min Flash Practice
+              <img class="ui-icon ui-icon-lg" src="./assets/sprites/icon-flash5.png?v=2" alt="" aria-hidden="true" /> 5-Min Flash Practice
             </button>
             <div class="small muted" style="text-align:center;">
               5 rapid ${track.shortName} Qs · 05:00 timer · +XP &amp; Streak
@@ -138,10 +138,10 @@ export function renderDashboard(state) {
               </div>
               <div class="progress-track" style="margin-top:6px;"><div class="progress-fill" style="width:${lvlInfo.pct}%"></div></div>
               <div style="display:flex; gap:12px; margin-top:8px; font-size:0.84rem; flex-wrap:wrap; align-items:center;">
-                <span style="display:inline-flex; align-items:center; gap:5px;"><img class="starberry-icon" src="./assets/sprites/icon-starberry.png?v=1" alt="" aria-hidden="true" /> Starberries <strong>${state.dragon.starberries}</strong></span>
-                <span style="display:inline-flex; align-items:center; gap:5px;"><img class="ui-icon" src="./assets/sprites/icon-scales.png?v=1" alt="" aria-hidden="true" /> Essence <strong>${state.dragon.essence}</strong></span>
+                <span style="display:inline-flex; align-items:center; gap:5px;"><img class="starberry-icon" src="./assets/sprites/icon-starberry.png?v=2" alt="" aria-hidden="true" /> Starberries <strong>${state.dragon.starberries}</strong></span>
+                <span style="display:inline-flex; align-items:center; gap:5px;"><img class="ui-icon" src="./assets/sprites/icon-scales.png?v=2" alt="" aria-hidden="true" /> Essence <strong>${state.dragon.essence}</strong></span>
                 <span class="streak-inline-pill">🔥 Run <strong>${state.dragon.streak}</strong></span>
-                <button class="btn btn-sm" data-dragon-care="feed" ${state.dragon.starberries <= 0 ? 'disabled' : ''}><img class="starberry-icon" src="./assets/sprites/icon-starberry.png?v=1" alt="" aria-hidden="true" /> Feed Berry</button>
+                <button class="btn btn-sm" data-dragon-care="feed" ${state.dragon.starberries <= 0 ? 'disabled' : ''}><img class="starberry-icon" src="./assets/sprites/icon-starberry.png?v=2" alt="" aria-hidden="true" /> Feed Berry</button>
               </div>
             </div>
 

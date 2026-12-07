@@ -981,7 +981,7 @@ body[data-mode="gamified"] .track-card:hover {
   width: 24px;
   height: 24px;
   object-fit: contain;
-  image-rendering: pixelated;
+  image-rendering: auto;
   vertical-align: -5px;
   flex-shrink: 0;
 }
@@ -2948,7 +2948,8 @@ body[data-mode="gamified"] .asset-trigger-btn:first-of-type::after {
   height: 24px;
   top: -10px;
   right: -10px;
-  background-image: url('../../assets/sprites/ui-math-pi.png?v=12');
+  image-rendering: auto;
+  background-image: url('../../assets/sprites/ui-math-pi.png?v=13');
 }
 
 body[data-mode="gamified"] .streak-spotlight::after {
@@ -2957,7 +2958,8 @@ body[data-mode="gamified"] .streak-spotlight::after {
   bottom: 8px;
   right: 12px;
   opacity: 0.85;
-  background-image: url('../../assets/sprites/ui-math-inf.png?v=12');
+  image-rendering: auto;
+  background-image: url('../../assets/sprites/ui-math-inf.png?v=13');
 }
 
 body[data-mode="gamified"] .stats-overview-card::after {
@@ -2986,7 +2988,8 @@ body[data-mode="gamified"] .main-wrap > div > .card:first-child::after {
   bottom: 8px;
   right: 10px;
   opacity: 0.88;
-  background-image: url('../../assets/sprites/ui-math-pi.png?v=12');
+  image-rendering: auto;
+  background-image: url('../../assets/sprites/ui-math-pi.png?v=13');
 }
 
 body[data-mode="gamified"] .dragon-stage {
@@ -3009,7 +3012,8 @@ body[data-mode="gamified"] .grid-2 > .card:nth-child(2)::after {
   top: 10px;
   right: 12px;
   opacity: 0.86;
-  background-image: url('../../assets/sprites/ui-math-sigma.png?v=12');
+  image-rendering: auto;
+  background-image: url('../../assets/sprites/ui-math-sigma.png?v=13');
 }
 
 body[data-mode="gamified"] .main-wrap > div > .card:nth-of-type(3)::before {
@@ -3018,7 +3022,8 @@ body[data-mode="gamified"] .main-wrap > div > .card:nth-of-type(3)::before {
   top: -12px;
   left: -10px;
   opacity: 0.92;
-  background-image: url('../../assets/sprites/ui-math-sqrt.png?v=12');
+  image-rendering: auto;
+  background-image: url('../../assets/sprites/ui-math-sqrt.png?v=13');
 }
 
 body[data-mode="gamified"] .main-wrap > div > .card:nth-of-type(3)::after {
