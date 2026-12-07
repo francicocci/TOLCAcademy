@@ -34,9 +34,9 @@ const SPECIES_SPRITES = {
   volt: {
     egg: { idle: './assets/sprites/volt-egg-idle.png?v=11', blink: './assets/sprites/volt-egg-idle.png?v=11', breath: './assets/sprites/volt-egg-idle.png?v=11', sizeClass: 'size-egg', mouthX: 50, mouthY: 38 },
     hatchling: { idle: './assets/sprites/volt-hatchling-idle.png?v=11', blink: './assets/sprites/volt-hatchling-blink.png?v=11', breath: './assets/sprites/volt-hatchling-breath.png?v=11', sizeClass: 'size-hatchling', mouthX: 83, mouthY: 50 },
-    wyvern: { idle: './assets/sprites/volt-wyvern-idle.png?v=11', blink: './assets/sprites/volt-wyvern-idle.png?v=11', breath: './assets/sprites/volt-wyvern-breath.png?v=11', sizeClass: 'size-wyvern', mouthX: 76, mouthY: 45 },
-    drake: { idle: './assets/sprites/volt-drake-idle.png?v=11', blink: './assets/sprites/volt-drake-idle.png?v=11', breath: './assets/sprites/volt-drake-breath.png?v=11', sizeClass: 'size-drake', mouthX: 72, mouthY: 44 },
-    sovereign: { idle: './assets/sprites/volt-drake-idle.png?v=11', blink: './assets/sprites/volt-drake-idle.png?v=11', breath: './assets/sprites/volt-drake-breath.png?v=11', sizeClass: 'size-drake', mouthX: 72, mouthY: 44 }
+    wyvern: { idle: './assets/sprites/volt-wyvern-idle.png?v=11', blink: './assets/sprites/volt-wyvern-blink.png?v=1', breath: './assets/sprites/volt-wyvern-breath.png?v=11', sizeClass: 'size-wyvern', mouthX: 76, mouthY: 45 },
+    drake: { idle: './assets/sprites/volt-drake-idle.png?v=11', blink: './assets/sprites/volt-drake-blink.png?v=1', breath: './assets/sprites/volt-drake-breath.png?v=11', sizeClass: 'size-drake', mouthX: 72, mouthY: 44 },
+    sovereign: { idle: './assets/sprites/volt-drake-idle.png?v=11', blink: './assets/sprites/volt-drake-blink.png?v=1', breath: './assets/sprites/volt-drake-breath.png?v=11', sizeClass: 'size-drake', mouthX: 72, mouthY: 44 }
   }
 };
 
