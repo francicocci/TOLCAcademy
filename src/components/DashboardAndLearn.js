@@ -1,7 +1,7 @@
 import { EXAM_TRACKS, getTrackById, getAllSkills } from '../data/curriculum.js';
 import { getQuestionsForSkill } from '../data/questions.js';
 import { computeLevelInfo, computeLeagueInfo, computeDayStreak, store } from '../state/store.js';
-import { renderDragonRoom } from './DragonArt.js?v=25';
+import { renderDragonRoom } from './DragonArt.js?v=26';
 import { renderConceptPlayer, getAnimationSteps } from './LessonDiagrams.js';
 import { renderRichText } from '../utils/mathRender.js';
 import { getCrossUnlockPlanId, getTrackBundle, isTrackUnlocked } from '../utils/billing.js';
