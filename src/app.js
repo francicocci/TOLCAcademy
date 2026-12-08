@@ -1,4 +1,4 @@
-﻿import { store, computeLevelInfo } from './state/store.js';
+import { store, computeLevelInfo } from './state/store.js';
 import { renderDashboard, renderLearnView, wireDashboardAndLearnEvents } from './components/DashboardAndLearn.js?v=27';
 import { renderSanctuaryView, wireSanctuaryEvents } from './components/SanctuaryView.js?v=27';
 import { wireDragonRoomAnimations } from './components/DragonArt.js?v=27';
@@ -89,7 +89,7 @@ function render() {
               <div class="brand-sub">
                 ${isSerious
                   ? 'Exam Mode'
-                  : `Lv ${lvlInfo.level} ${state.dragon.name} Â· ${state.dragon.xp} XP`}
+                  : `Lv ${lvlInfo.level} ${state.dragon.name} · ${state.dragon.xp} XP`}
               </div>
             </div>
           </div>
@@ -103,7 +103,7 @@ function render() {
             <button class="nav-btn ${state.activeView === 'exam' ? 'active' : ''}" data-nav="exam"><img class="ui-icon ui-icon-gamified" src="./assets/sprites/icon-exam.png?v=2" alt="" aria-hidden="true" />Exam</button>
             <button class="nav-btn ${state.activeView === 'stats' ? 'active' : ''}" data-nav="stats"><img class="ui-icon ui-icon-gamified" src="./assets/sprites/icon-abacus.png?v=2" alt="" aria-hidden="true" />Stats</button>
             <details class="nav-more-menu">
-              <summary class="nav-btn ${state.activeView === 'billing' || state.activeView === 'builder' ? 'active' : ''}">More â–¾</summary>
+              <summary class="nav-btn ${state.activeView === 'billing' || state.activeView === 'builder' ? 'active' : ''}">More ▾</summary>
               <div class="nav-more-dropdown">
                 <a class="nav-more-item" href="./index.html">Landing Page</a>
                 <a class="nav-more-item" href="./about.html">About Us</a>
