@@ -1,6 +1,7 @@
 :root {
-  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  --font-sans: 'Instrument Sans', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-display: 'Wix Madefor Display', 'Instrument Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: 'Red Hat Mono', 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
   --radius-sm: 8px;
   --radius-md: 12px;
   --radius-lg: 18px;
@@ -317,6 +318,7 @@ body[data-mode="serious"] .card {
 }
 
 .h1 {
+  font-family: var(--font-display);
   font-size: 1.55rem;
   font-weight: 800;
   margin: 0;
@@ -324,12 +326,14 @@ body[data-mode="serious"] .card {
 }
 
 .h2 {
+  font-family: var(--font-display);
   font-size: 1.18rem;
   font-weight: 700;
   margin: 0;
 }
 
 .h3 {
+  font-family: var(--font-display);
   font-size: 1rem;
   font-weight: 700;
   margin: 0;
@@ -4325,7 +4329,113 @@ body[data-device="mobile"] .nav-pills {
 
 /* Keep the Beta Tools pill clear of the fixed tab bar */
 body[data-device="mobile"] .tester-fab-wrap {
-  bottom: calc(88px + env(safe-area-inset-bottom, 0px));
+  bottom: calc(96px + env(safe-area-inset-bottom, 0px));
+}
+
+/* ============================================================
+   Mobile readability pass (Stitch "cozy" scale)
+   Everything is enlarged for phone screens: base text, headings,
+   tap targets (44px+), cards and the bottom tab bar.
+   ============================================================ */
+body[data-device="mobile"] {
+  font-size: 17px;
+}
+
+body[data-device="mobile"] .main-wrap {
+  padding: 16px 14px 0;
+  gap: 16px;
+}
+
+body[data-device="mobile"] .header-inner {
+  padding: 10px 14px;
+}
+
+body[data-device="mobile"] .brand-title {
+  font-size: 1.25rem;
+}
+
+body[data-device="mobile"] .brand-sub {
+  font-size: 0.95rem;
+}
+
+body[data-device="mobile"] .brand-mark {
+  width: 44px;
+  height: 44px;
+}
+
+body[data-device="mobile"] .h1 {
+  font-size: 1.75rem;
+  line-height: 1.25;
+}
+
+body[data-device="mobile"] .h2 {
+  font-size: 1.35rem;
+}
+
+body[data-device="mobile"] .h3 {
+  font-size: 1.12rem;
+}
+
+body[data-device="mobile"] .small {
+  font-size: 0.95rem;
+}
+
+body[data-device="mobile"] .muted {
+  font-size: 1em;
+}
+
+body[data-device="mobile"] .card {
+  padding: 18px 16px;
+  border-radius: 16px;
+}
+
+body[data-mode="serious"] body[data-device="mobile"] .card {
+  border-radius: 12px;
+}
+
+/* Bigger, comfortably tappable buttons */
+body[data-device="mobile"] .btn {
+  min-height: 46px;
+  padding: 11px 18px;
+  font-size: 1rem;
+}
+
+body[data-device="mobile"] .btn-sm {
+  min-height: 40px;
+  padding: 8px 14px;
+  font-size: 0.92rem;
+}
+
+body[data-device="mobile"] .chip {
+  font-size: 0.85rem;
+  padding: 5px 12px;
+}
+
+/* Inputs & selects: avoid iOS zoom-on-focus (needs >=16px) and stay tappable */
+body[data-device="mobile"] input,
+body[data-device="mobile"] select,
+body[data-device="mobile"] textarea {
+  font-size: 1rem;
+  min-height: 44px;
+}
+
+/* Bigger tab bar for large phones */
+body[data-device="mobile"] .tab-item {
+  min-height: clamp(64px, 9svh, 104px);
+  font-size: 0.78rem;
+}
+
+body[data-device="mobile"] .tab-item-icon {
+  width: clamp(28px, 3.8svh, 40px);
+  height: clamp(28px, 3.8svh, 40px);
+}
+
+body[data-device="mobile"] .tab-item-label {
+  font-size: clamp(0.72rem, 1.15svh, 0.92rem);
+}
+
+body[data-device="mobile"] .main-wrap {
+  padding-bottom: calc(clamp(64px, 9svh, 104px) + 24px + env(safe-area-inset-bottom, 0px));
 }
 
 /* Draggable Beta Tools panel: the header acts as a grab handle */
