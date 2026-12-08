@@ -98,7 +98,7 @@ export function renderSanctuaryView(state) {
 
           <div class="pet-float-right">
             <button type="button" class="pet-float-btn" data-nav="learn" title="Study to Earn Berries">
-              <img class="ui-icon" src="./assets/sprites/icon-books-pi.png?v=2" alt="" aria-hidden="true" />
+              <img class="ui-icon" src="./assets/sprites/icon-books-pi.png?v=3" alt="" aria-hidden="true" />
               <small>EARN</small>
             </button>
           </div>

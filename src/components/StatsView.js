@@ -64,7 +64,7 @@ export function renderStatsView(state) {
         <div class="stats-overview-top">
           <div>
             <div class="small muted" style="font-weight:700; text-transform:uppercase; letter-spacing:0.04em; display:flex; align-items:center; gap:8px;">
-              <img class="ui-icon ui-icon-lg ui-icon-gamified" src="./assets/sprites/icon-abacus.png?v=2" alt="" aria-hidden="true" />
+              <img class="ui-icon ui-icon-lg ui-icon-gamified" src="./assets/sprites/icon-abacus.png?v=3" alt="" aria-hidden="true" />
               ${activeTrack ? `${activeTrack.shortName} Score Overview` : 'Score Overview & Readiness'}
             </div>
             <div class="stats-headline">${headlineValue}</div>

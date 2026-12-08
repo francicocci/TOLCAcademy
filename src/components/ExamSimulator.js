@@ -179,7 +179,7 @@ function renderExamSetup(state) {
     <div style="display:flex; flex-direction:column; gap:18px;">
       <div class="card">
         <div class="section-header">
-          <h1 class="h1" style="display:flex; align-items:center; gap:10px;"><img class="ui-icon ui-icon-title ui-icon-gamified" src="./assets/sprites/icon-exam.png?v=2" alt="" aria-hidden="true" /> Practice Exam</h1>
+          <h1 class="h1" style="display:flex; align-items:center; gap:10px;"><img class="ui-icon ui-icon-title ui-icon-gamified" src="./assets/sprites/icon-exam.png?v=3" alt="" aria-hidden="true" /> Practice Exam</h1>
         </div>
 
         <div class="grid-2">
