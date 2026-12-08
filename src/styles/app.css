@@ -4290,7 +4290,9 @@ body[data-device="mobile"] .mobile-tabbar {
   grid-template-columns: repeat(5, 1fr);
   background: var(--bg-card);
   border-top: 2px solid var(--border, #e2d8cf);
-  box-shadow: 0 -6px 20px rgba(0, 0, 0, 0.12);
+  border-radius: 24px 24px 0 0;
+  box-shadow: 0 -6px 24px rgba(0, 0, 0, 0.16);
+  padding: 4px 6px 0;
   padding-bottom: env(safe-area-inset-bottom, 0px);
 }
 
@@ -4307,10 +4309,11 @@ body[data-mode="serious"] .mobile-tabbar {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 3px;
-  padding: 8px 4px 10px;
+  gap: 4px;
+  padding: 10px 6px 12px;
   border: 0;
   background: transparent;
+  border-radius: 18px;
   color: var(--text-muted);
   font-size: 0.66rem;
   font-weight: 700;
@@ -4324,6 +4327,11 @@ body[data-mode="serious"] .mobile-tabbar {
 
 .tab-item.active {
   color: var(--primary);
+  background: color-mix(in srgb, var(--primary) 10%, transparent);
+}
+
+.tab-item:active {
+  background: color-mix(in srgb, var(--primary) 7%, transparent);
 }
 
 body[data-mode="serious"] .tab-item.active {
@@ -4337,6 +4345,36 @@ body[data-mode="serious"] .tab-item.active {
   image-rendering: pixelated;
   filter: grayscale(1) opacity(0.55);
   transition: filter 0.15s ease, transform 0.15s ease;
+}
+
+/* Clean Material Symbols for exam mode tab bar */
+.tab-item-symbol {
+  font-size: clamp(24px, 3.2svh, 36px);
+  line-height: 1;
+  opacity: 0.55;
+  transition: opacity 0.15s ease, transform 0.15s ease;
+}
+
+.tab-item.active .tab-item-symbol {
+  opacity: 1;
+  transform: translateY(-1px) scale(1.08);
+}
+
+/* Clean symbols in desktop nav pills: shown only in exam mode */
+.ui-icon-symbol {
+  display: none;
+}
+
+body[data-mode="serious"] .ui-icon-symbol {
+  display: inline-block;
+  font-size: 20px;
+  vertical-align: -5px;
+  margin-right: 2px;
+  opacity: 0.6;
+}
+
+body[data-mode="serious"] .nav-btn.active .ui-icon-symbol {
+  opacity: 1;
 }
 
 .tab-item.active .tab-item-icon {

@@ -20,6 +20,14 @@ const TAB_ICONS = {
   stats: './assets/sprites/icon-abacus.png?v=3'
 };
 
+const TAB_SYMBOLS = {
+  dashboard: 'home',
+  learn: 'menu_book',
+  sanctuary: 'favorite',
+  exam: 'hourglass',
+  stats: 'bar_chart'
+};
+
 const TAB_LABELS = {
   dashboard: 'Home',
   learn: 'Learn',
@@ -46,10 +54,12 @@ function renderMobileTabBar(state) {
   const isSerious = state.mode === 'serious';
   const tabs = ['dashboard', 'learn', isSerious ? null : 'sanctuary', 'exam', 'stats'].filter(Boolean);
   return `
-    <nav class="mobile-tabbar" aria-label="Quick navigation">
+    <nav class="mobile-tabbar" style="grid-template-columns: repeat(${tabs.length}, 1fr)" aria-label="Quick navigation">
       ${tabs.map(view => `
         <button type="button" class="tab-item ${state.activeView === view ? 'active' : ''}" data-nav="${view}">
-          <img class="tab-item-icon" src="${TAB_ICONS[view]}" alt="" aria-hidden="true" />
+          ${isSerious
+            ? `<span class="material-symbols-outlined tab-item-symbol" aria-hidden="true">${TAB_SYMBOLS[view]}</span>`
+            : `<img class="tab-item-icon" src="${TAB_ICONS[view]}" alt="" aria-hidden="true" />`}
           <span class="tab-item-label">${TAB_LABELS[view]}</span>
         </button>
       `).join('')}
@@ -96,12 +106,12 @@ function render() {
 
           <nav class="nav-pills" aria-label="Main Navigation">
             <button class="nav-btn ${state.activeView === 'dashboard' ? 'active' : ''}" data-nav="dashboard">Overview</button>
-            <button class="nav-btn ${state.activeView === 'learn' ? 'active' : ''}" data-nav="learn"><img class="ui-icon ui-icon-gamified" src="./assets/sprites/icon-books-pi.png?v=3" alt="" aria-hidden="true" />Learn</button>
+            <button class="nav-btn ${state.activeView === 'learn' ? 'active' : ''}" data-nav="learn"><img class="ui-icon ui-icon-gamified" src="./assets/sprites/icon-books-pi.png?v=3" alt="" aria-hidden="true" /><span class="material-symbols-outlined ui-icon-symbol" aria-hidden="true">menu_book</span>Learn</button>
             ${!isSerious ? `
               <button class="nav-btn ${state.activeView === 'sanctuary' ? 'active' : ''}" data-nav="sanctuary"><img class="ui-icon ui-icon-gamified" src="./assets/sprites/icon-sanctuary.png?v=3" alt="" aria-hidden="true" />Sanctuary</button>
             ` : ''}
-            <button class="nav-btn ${state.activeView === 'exam' ? 'active' : ''}" data-nav="exam"><img class="ui-icon ui-icon-gamified" src="./assets/sprites/icon-exam.png?v=3" alt="" aria-hidden="true" />Exam</button>
-            <button class="nav-btn ${state.activeView === 'stats' ? 'active' : ''}" data-nav="stats"><img class="ui-icon ui-icon-gamified" src="./assets/sprites/icon-abacus.png?v=3" alt="" aria-hidden="true" />Stats</button>
+            <button class="nav-btn ${state.activeView === 'exam' ? 'active' : ''}" data-nav="exam"><img class="ui-icon ui-icon-gamified" src="./assets/sprites/icon-exam.png?v=3" alt="" aria-hidden="true" /><span class="material-symbols-outlined ui-icon-symbol" aria-hidden="true">hourglass</span>Exam</button>
+            <button class="nav-btn ${state.activeView === 'stats' ? 'active' : ''}" data-nav="stats"><img class="ui-icon ui-icon-gamified" src="./assets/sprites/icon-abacus.png?v=3" alt="" aria-hidden="true" /><span class="material-symbols-outlined ui-icon-symbol" aria-hidden="true">bar_chart</span>Stats</button>
             <details class="nav-more-menu">
               <summary class="nav-btn ${state.activeView === 'billing' || state.activeView === 'builder' ? 'active' : ''}">More ▾</summary>
               <div class="nav-more-dropdown">
