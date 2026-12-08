@@ -59,3 +59,8 @@
 - **Owner:** Marketing & Founder (`docs/marketing/`)
 - Build a university-focused outreach strategy (student associations, university orientation / open days, TOLC prep workshops, peer tutoring communities).
 - Create **genuine, founder-led online content** connected directly to the founder's real tutoring experience and journey building PrepDragon — **not generic AI ads**.
+
+## 9. League Podium & Mobile Bottom Navigation *(Implemented — `bionic/alternative`)*
+- **Owners:** Role 2 (App Shell), Role 10 (UX Designer)
+- **League podium view** (`src/components/LeagueView.js`): Duolingo-inspired dedicated league screen with a top-3 podium (2-left/1-center/3-right layout), tier ladder chips, and full standings table; reachable from the league pill chips on Dashboard and Stats.
+- **Mobile bottom tab bar** (≤720px): fixed bottom navigation for Home / Learn / Sanctuary / Exam / Stats; top nav pills hidden at mobile width; Sanctuary tab auto-hidden in serious Exam Mode.
