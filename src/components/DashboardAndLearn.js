@@ -1,11 +1,11 @@
 import { EXAM_TRACKS, getTrackById, getAllSkills } from '../data/curriculum.js';
 import { getQuestionsForSkill } from '../data/questions.js';
 import { computeLevelInfo, computeLeagueInfo, buildLeagueStandings, computeDayStreak, store } from '../state/store.js';
-import { renderDragonRoom } from './DragonArt.js?v=31';
+import { renderDragonRoom } from './DragonArt.js?v=32';
 import { renderConceptPlayer, getAnimationSteps } from './LessonDiagrams.js';
 import { renderRichText } from '../utils/mathRender.js';
 import { getCrossUnlockPlanId, getTrackBundle, isTrackUnlocked } from '../utils/billing.js';
-import { startFlashPractice, startModuleQuiz, startMiniQuiz } from './ExamSimulator.js?v=31';
+import { startFlashPractice, startModuleQuiz, startMiniQuiz } from './ExamSimulator.js?v=32';
 
 let practiceSession = {
   skillId: null,

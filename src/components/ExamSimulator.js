@@ -141,7 +141,7 @@ export function ensureExamTimer(onTick, onExpire) {
     const remaining = Math.max(0, s.activeExam.durationSeconds - elapsed);
     const pill = document.querySelector('#exam-timer-pill');
     if (pill) {
-      pill.textContent = formatMMSS(remaining);
+      pill.innerHTML = `<span class="ms">timer</span> ${formatMMSS(remaining)}`;
       if (remaining <= 120) pill.classList.add('warning');
     }
     if (remaining <= 0) {
@@ -238,7 +238,7 @@ function renderExamSetup(state) {
                 </div>
               </div>
               <button class="btn btn-primary" id="start-exam-btn" style="width:100%;" ${filteredQs.length === 0 ? 'disabled' : ''}>
-                Start Exam (${filteredQs.length} Qs · ${estMins} min)
+                <span class="ms">timer</span> Start Exam (${filteredQs.length} Qs · ${estMins} min)
               </button>
             </div>
           `}
@@ -270,9 +270,9 @@ function renderLiveExam(state) {
             <div class="small muted">${answeredCount}/${exam.questions.length} answered</div>
           </div>
           <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
-            <span id="exam-timer-pill" class="timer-pill ${remaining <= 120 ? 'warning' : ''}">${formatMMSS(remaining)}</span>
-            <button class="btn btn-sm" data-open-asset="calculator">${track.id.startsWith('ib-') ? 'GDC' : 'Calculator'}</button>
-            <button class="btn btn-danger btn-sm" id="finish-exam-btn">Submit Exam</button>
+            <span id="exam-timer-pill" class="timer-pill ${remaining <= 120 ? 'warning' : ''}"><span class="ms">timer</span> ${formatMMSS(remaining)}</span>
+            <button class="btn btn-sm" data-open-asset="calculator"><span class="ms">calculate</span> ${track.id.startsWith('ib-') ? 'GDC' : 'Calculator'}</button>
+            <button class="btn btn-danger btn-sm" id="finish-exam-btn"><span class="ms">task_alt</span> Submit Exam</button>
           </div>
         </div>
       </div>
@@ -285,7 +285,7 @@ function renderLiveExam(state) {
               <span class="chip">${q.difficulty}</span>
             </div>
             <button class="btn btn-sm ${isFlagged ? 'btn-accent' : ''}" id="flag-q-btn">
-              ${isFlagged ? 'Flagged for Review' : 'Flag Question'}
+              <span class="ms">${isFlagged ? 'bookmark' : 'bookmark_add'}</span> ${isFlagged ? 'Flagged for Review' : 'Flag Question'}
             </button>
           </div>
 
