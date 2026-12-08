@@ -1,4 +1,4 @@
-import { store, computeLevelInfo } from './state/store.js';
+﻿import { store, computeLevelInfo } from './state/store.js';
 import { renderDashboard, renderLearnView, wireDashboardAndLearnEvents } from './components/DashboardAndLearn.js?v=27';
 import { renderSanctuaryView, wireSanctuaryEvents } from './components/SanctuaryView.js?v=27';
 import { wireDragonRoomAnimations } from './components/DragonArt.js?v=27';
@@ -8,7 +8,7 @@ import { renderLeagueView } from './components/LeagueView.js?v=27';
 import { renderBillingView, wireBillingEvents, selectCheckoutPlan } from './components/BillingView.js';
 import { renderBuilderView, wireBuilderEvents } from './components/ModuleBuilder.js?v=27';
 import { renderAssetsDrawer, wireAssetsEvents } from './components/AssetsDrawer.js';
-import { isTesterModeEnabled, renderTesterBar, wireTesterBarEvents, toggleTesterBar } from './components/TesterBar.js';
+import { isTesterModeEnabled, renderTesterBar, wireTesterBarEvents, toggleTesterBar } from './components/TesterBar.js?v=30';
 
 const root = document.getElementById('app');
 
@@ -27,6 +27,20 @@ const TAB_LABELS = {
   exam: 'Exam',
   stats: 'Stats'
 };
+
+// Device detection: real mobile devices (phone/tablet UA or touch+coarse pointer
+// on a narrow screen) get the bottom tab bar, even on larger tablet widths.
+function isMobileDevice() {
+  const uaMobile = /Android|iPhone|iPod|Windows Phone|IEMobile|Opera Mini|Mobile Safari/i.test(navigator.userAgent);
+  const touch = (navigator.maxTouchPoints || 0) > 1;
+  const coarse = window.matchMedia('(pointer: coarse)').matches;
+  const narrow = window.innerWidth <= 1024;
+  return uaMobile || ((touch || coarse) && narrow);
+}
+
+function applyDeviceMode() {
+  document.body.dataset.device = isMobileDevice() ? 'mobile' : 'desktop';
+}
 
 function renderMobileTabBar(state) {
   const isSerious = state.mode === 'serious';
@@ -75,7 +89,7 @@ function render() {
               <div class="brand-sub">
                 ${isSerious
                   ? 'Exam Mode'
-                  : `Lv ${lvlInfo.level} ${state.dragon.name} · ${state.dragon.xp} XP`}
+                  : `Lv ${lvlInfo.level} ${state.dragon.name} Â· ${state.dragon.xp} XP`}
               </div>
             </div>
           </div>
@@ -89,7 +103,7 @@ function render() {
             <button class="nav-btn ${state.activeView === 'exam' ? 'active' : ''}" data-nav="exam"><img class="ui-icon ui-icon-gamified" src="./assets/sprites/icon-exam.png?v=2" alt="" aria-hidden="true" />Exam</button>
             <button class="nav-btn ${state.activeView === 'stats' ? 'active' : ''}" data-nav="stats"><img class="ui-icon ui-icon-gamified" src="./assets/sprites/icon-abacus.png?v=2" alt="" aria-hidden="true" />Stats</button>
             <details class="nav-more-menu">
-              <summary class="nav-btn ${state.activeView === 'billing' || state.activeView === 'builder' ? 'active' : ''}">More ▾</summary>
+              <summary class="nav-btn ${state.activeView === 'billing' || state.activeView === 'builder' ? 'active' : ''}">More â–¾</summary>
               <div class="nav-more-dropdown">
                 <a class="nav-more-item" href="./index.html">Landing Page</a>
                 <a class="nav-more-item" href="./about.html">About Us</a>
@@ -245,5 +259,10 @@ window.addEventListener('keydown', e => {
   }
 });
 
+// Keep body[data-device] in sync with orientation/resize; CSS reacts automatically.
+window.addEventListener('resize', applyDeviceMode);
+window.addEventListener('orientationchange', applyDeviceMode);
+
+applyDeviceMode();
 store.subscribe(() => render());
 render();

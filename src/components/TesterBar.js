@@ -15,6 +15,95 @@ const STAGE_BUTTONS = [
   { id: 'sovereign', label: 'Sovereign' }
 ];
 
+// --- Draggable panel position (offset from the bottom-right dock) ---
+const PANEL_POS_KEY = 'prepdragon-tester-panel-pos';
+let panelPos = loadPanelPos();
+
+function loadPanelPos() {
+  try {
+    const raw = localStorage.getItem(PANEL_POS_KEY);
+    if (!raw) return null;
+    const p = JSON.parse(raw);
+    if (typeof p?.x === 'number' && typeof p?.y === 'number') return p;
+  } catch { /* ignore corrupt storage */ }
+  return null;
+}
+
+function savePanelPos() {
+  try {
+    if (panelPos) localStorage.setItem(PANEL_POS_KEY, JSON.stringify(panelPos));
+  } catch { /* storage unavailable */ }
+}
+
+function panelTransform() {
+  return panelPos ? `transform: translate(${panelPos.x}px, ${panelPos.y}px);` : '';
+}
+
+// Clamp a position so the panel (whose current rect already reflects `pos`)
+// stays fully on-screen with an 8px margin.
+function clampPanelPos(pos, rect, dx, dy) {
+  const baseLeft = rect.left - pos.x;
+  const baseTop = rect.top - pos.y;
+  const minX = 8 - baseLeft;
+  const maxX = window.innerWidth - 8 - rect.width - baseLeft;
+  const minY = 8 - baseTop;
+  const maxY = window.innerHeight - 8 - rect.height - baseTop;
+  return {
+    x: Math.min(Math.max(pos.x + dx, minX), Math.max(minX, maxX)),
+    y: Math.min(Math.max(pos.y + dy, minY), Math.max(minY, maxY))
+  };
+}
+
+function wirePanelDrag(head) {
+  head.addEventListener('pointerdown', e => {
+    if (e.target.closest('button')) return;
+    const wrap = head.closest('[data-tester-bar]');
+    const panel = wrap?.querySelector('.tester-panel');
+    if (!panel) return;
+    e.preventDefault();
+
+    const startRect = panel.getBoundingClientRect();
+    const startPos = { x: panelPos?.x || 0, y: panelPos?.y || 0 };
+    const startX = e.clientX;
+    const startY = e.clientY;
+    head.classList.add('is-dragging');
+
+    const onMove = ev => {
+      const rect = panel.getBoundingClientRect();
+      panelPos = clampPanelPos(startPos, rect, ev.clientX - startX, ev.clientY - startY);
+      wrap.style.transform = `translate(${panelPos.x}px, ${panelPos.y}px)`;
+    };
+    const onUp = () => {
+      head.classList.remove('is-dragging');
+      window.removeEventListener('pointermove', onMove);
+      window.removeEventListener('pointerup', onUp);
+      window.removeEventListener('pointercancel', onUp);
+      savePanelPos();
+    };
+    window.addEventListener('pointermove', onMove);
+    window.addEventListener('pointerup', onUp);
+    window.addEventListener('pointercancel', onUp);
+  });
+}
+
+// Re-clamp the saved position when the viewport changes (e.g. phone rotation).
+let resizeClampWired = false;
+function wireResizeClamp() {
+  if (resizeClampWired) return;
+  resizeClampWired = true;
+  window.addEventListener('resize', () => {
+    const wrap = document.querySelector('[data-tester-bar]');
+    const panel = wrap?.querySelector('.tester-panel');
+    if (!panel || !panelPos) return;
+    const clamped = clampPanelPos(panelPos, panel.getBoundingClientRect(), 0, 0);
+    if (clamped.x !== panelPos.x || clamped.y !== panelPos.y) {
+      panelPos = clamped;
+      wrap.style.transform = `translate(${clamped.x}px, ${clamped.y}px)`;
+      savePanelPos();
+    }
+  });
+}
+
 function esc(str) {
   return String(str ?? '')
     .replace(/&/g, '&amp;')
@@ -76,9 +165,9 @@ export function renderTesterBar(state) {
   const allUnlocked = bundles.includes('tolc') && bundles.includes('ib');
 
   return `
-    <div class="tester-fab-wrap" data-tester-bar>
+    <div class="tester-fab-wrap" data-tester-bar style="${panelTransform()}">
       <aside class="tester-panel" aria-label="Beta Tester Tools">
-        <div class="tester-panel-head">
+        <div class="tester-panel-head" title="Drag to move this panel">
           <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
             <strong>Beta Tester Tools</strong>
             <span class="chip ${allUnlocked ? 'chip-mastered' : ''}" style="font-size:0.72rem;">
@@ -167,6 +256,12 @@ async function copyText(text) {
 export function wireTesterBarEvents(root, rerender) {
   const bar = root.querySelector('[data-tester-bar]');
   if (!bar) return;
+
+  const panelHead = bar.querySelector('.tester-panel-head');
+  if (panelHead) {
+    wirePanelDrag(panelHead);
+    wireResizeClamp();
+  }
 
   bar.querySelectorAll('[data-tester-action="toggle"]').forEach(btn => {
     btn.addEventListener('click', () => {

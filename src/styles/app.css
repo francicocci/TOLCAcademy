@@ -4235,90 +4235,109 @@ body[data-mode="gamified"] .progress-fill {
   }
 }
 /* ============================================================
-   Mobile Bottom Tab Bar (simplified navigation ≤720px)
+   Mobile Bottom Tab Bar (simplified navigation)
+   Shown whenever body[data-device="mobile"] is set by device
+   detection in app.js — works on phones AND tablets of any width.
    ============================================================ */
 .mobile-tabbar {
   display: none;
 }
 
-@media (max-width: 720px) {
-  .mobile-tabbar {
-    position: fixed;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    z-index: 60;
-    display: grid;
-    grid-template-columns: repeat(5, 1fr);
-    background: var(--bg-card);
-    border-top: 2px solid var(--border, #e2d8cf);
-    box-shadow: 0 -6px 20px rgba(0, 0, 0, 0.12);
-    padding-bottom: env(safe-area-inset-bottom, 0px);
-  }
+body[data-device="mobile"] .mobile-tabbar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 60;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  background: var(--bg-card);
+  border-top: 2px solid var(--border, #e2d8cf);
+  box-shadow: 0 -6px 20px rgba(0, 0, 0, 0.12);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
 
-  body[data-mode="gamified"] .mobile-tabbar {
-    border-top-color: #e2d8cf;
-  }
+body[data-mode="gamified"] .mobile-tabbar {
+  border-top-color: #e2d8cf;
+}
 
-  body[data-mode="serious"] .mobile-tabbar {
-    border-top-color: #e2e8f0;
-  }
+body[data-mode="serious"] .mobile-tabbar {
+  border-top-color: #e2e8f0;
+}
 
-  .tab-item {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 3px;
-    padding: 8px 4px 10px;
-    border: 0;
-    background: transparent;
-    color: var(--text-muted);
-    font-size: 0.66rem;
-    font-weight: 700;
-    letter-spacing: 0.02em;
-    cursor: pointer;
-    min-height: 56px;
-    transition: color 0.15s ease;
-    -webkit-tap-highlight-color: transparent;
-  }
+.tab-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  padding: 8px 4px 10px;
+  border: 0;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  /* Scale bar height with screen size: 56px on small phones, up to ~92px on large ones */
+  min-height: clamp(56px, 8svh, 92px);
+  transition: color 0.15s ease;
+  -webkit-tap-highlight-color: transparent;
+}
 
-  .tab-item.active {
-    color: var(--primary);
-  }
+.tab-item.active {
+  color: var(--primary);
+}
 
-  body[data-mode="serious"] .tab-item.active {
-    color: #0f172a;
-  }
+body[data-mode="serious"] .tab-item.active {
+  color: #0f172a;
+}
 
-  .tab-item-icon {
-    width: 26px;
-    height: 26px;
-    object-fit: contain;
-    image-rendering: pixelated;
-    filter: grayscale(1) opacity(0.55);
-    transition: filter 0.15s ease, transform 0.15s ease;
-  }
+.tab-item-icon {
+  width: clamp(26px, 3.4svh, 38px);
+  height: clamp(26px, 3.4svh, 38px);
+  object-fit: contain;
+  image-rendering: pixelated;
+  filter: grayscale(1) opacity(0.55);
+  transition: filter 0.15s ease, transform 0.15s ease;
+}
 
-  .tab-item.active .tab-item-icon {
-    filter: none;
-    transform: translateY(-1px) scale(1.08);
-  }
+.tab-item.active .tab-item-icon {
+  filter: none;
+  transform: translateY(-1px) scale(1.08);
+}
 
-  .tab-item-label {
-    line-height: 1;
-    text-transform: uppercase;
-  }
+.tab-item-label {
+  line-height: 1;
+  text-transform: uppercase;
+  font-size: clamp(0.66rem, 1.1svh, 0.85rem);
+}
 
-  /* Keep content clear of the fixed bar */
-  .main-wrap {
-    padding-bottom: calc(76px + env(safe-area-inset-bottom, 0px));
-  }
+/* Keep content clear of the fixed bar on mobile */
+body[data-device="mobile"] .main-wrap {
+  padding-bottom: calc(clamp(56px, 8svh, 92px) + 20px + env(safe-area-inset-bottom, 0px));
+}
 
-  /* Rely on the bottom bar for navigation on mobile */
-  .nav-pills {
-    display: none;
-  }
+/* Rely on the bottom bar for navigation on mobile */
+body[data-device="mobile"] .nav-pills {
+  display: none;
+}
+
+/* Keep the Beta Tools pill clear of the fixed tab bar */
+body[data-device="mobile"] .tester-fab-wrap {
+  bottom: calc(88px + env(safe-area-inset-bottom, 0px));
+}
+
+/* Draggable Beta Tools panel: the header acts as a grab handle */
+.tester-panel-head {
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.tester-panel-head.is-dragging {
+  cursor: grabbing;
 }
 
 /* ============================================================

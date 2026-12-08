@@ -63,4 +63,5 @@
 ## 9. League Podium & Mobile Bottom Navigation *(Implemented — `bionic/alternative`)*
 - **Owners:** Role 2 (App Shell), Role 10 (UX Designer)
 - **League podium view** (`src/components/LeagueView.js`): Duolingo-inspired dedicated league screen with a top-3 podium (2-left/1-center/3-right layout), tier ladder chips, and full standings table; reachable from the league pill chips on Dashboard and Stats.
-- **Mobile bottom tab bar** (≤720px): fixed bottom navigation for Home / Learn / Sanctuary / Exam / Stats; top nav pills hidden at mobile width; Sanctuary tab auto-hidden in serious Exam Mode.
+- **Mobile bottom tab bar** (device-detected, not width-based): fixed bottom navigation for Home / Learn / Sanctuary / Exam / Stats. `isMobileDevice()` in `src/app.js` sets `body[data-device="mobile"]` for phone/tablet UAs or touch+coarse-pointer on narrow screens, so the 5-tab grid renders identically on all mobile widths; top nav pills are hidden in that mode and Sanctuary tab auto-hides in serious Exam Mode. Tab height, icons, and labels scale with viewport (`clamp` on `svh`, 56px→92px) so the bar stays comfortably tappable on large phones; safe-area inset respected.
+- **Draggable Beta Tools panel**: the tester panel can be dragged anywhere on screen by touch/pointer via its header (pointer events, position persisted in localStorage, clamped to viewport).
