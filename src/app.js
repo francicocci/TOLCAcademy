@@ -4,12 +4,44 @@ import { renderSanctuaryView, wireSanctuaryEvents } from './components/Sanctuary
 import { wireDragonRoomAnimations } from './components/DragonArt.js?v=27';
 import { renderExamView, wireExamEvents, ensureExamTimer } from './components/ExamSimulator.js?v=27';
 import { renderStatsView, wireStatsEvents } from './components/StatsView.js?v=27';
+import { renderLeagueView } from './components/LeagueView.js?v=27';
 import { renderBillingView, wireBillingEvents, selectCheckoutPlan } from './components/BillingView.js';
 import { renderBuilderView, wireBuilderEvents } from './components/ModuleBuilder.js?v=27';
 import { renderAssetsDrawer, wireAssetsEvents } from './components/AssetsDrawer.js';
 import { isTesterModeEnabled, renderTesterBar, wireTesterBarEvents, toggleTesterBar } from './components/TesterBar.js';
 
 const root = document.getElementById('app');
+
+const TAB_ICONS = {
+  dashboard: './assets/brand/prepdragon-logo.png',
+  learn: './assets/sprites/icon-books-pi.png?v=2',
+  sanctuary: './assets/sprites/icon-sanctuary.png?v=2',
+  exam: './assets/sprites/icon-exam.png?v=2',
+  stats: './assets/sprites/icon-abacus.png?v=2'
+};
+
+const TAB_LABELS = {
+  dashboard: 'Home',
+  learn: 'Learn',
+  sanctuary: 'Sanctuary',
+  exam: 'Exam',
+  stats: 'Stats'
+};
+
+function renderMobileTabBar(state) {
+  const isSerious = state.mode === 'serious';
+  const tabs = ['dashboard', 'learn', isSerious ? null : 'sanctuary', 'exam', 'stats'].filter(Boolean);
+  return `
+    <nav class="mobile-tabbar" aria-label="Quick navigation">
+      ${tabs.map(view => `
+        <button type="button" class="tab-item ${state.activeView === view ? 'active' : ''}" data-nav="${view}">
+          <img class="tab-item-icon" src="${TAB_ICONS[view]}" alt="" aria-hidden="true" />
+          <span class="tab-item-label">${TAB_LABELS[view]}</span>
+        </button>
+      `).join('')}
+    </nav>
+  `;
+}
 
 function render() {
   const state = store.getState();
@@ -27,6 +59,7 @@ function render() {
   else if (state.activeView === 'sanctuary' && !isSerious) mainContent = renderSanctuaryView(state);
   else if (state.activeView === 'exam') mainContent = renderExamView(state);
   else if (state.activeView === 'stats') mainContent = renderStatsView(state);
+  else if (state.activeView === 'league') mainContent = renderLeagueView(state);
   else if (state.activeView === 'billing') mainContent = renderBillingView(state);
   else if (state.activeView === 'builder') mainContent = renderBuilderView(state);
   else mainContent = renderDashboard(state);
@@ -92,6 +125,7 @@ function render() {
         ${state.assetsDrawerOpen ? renderAssetsDrawer(state) : ''}
       </main>
       ${isTesterModeEnabled() ? renderTesterBar(state) : ''}
+      ${renderMobileTabBar(state)}
     </div>
   `;
 

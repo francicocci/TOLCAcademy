@@ -134,7 +134,7 @@ export function renderDashboard(state) {
               <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
                 <span class="h2">${escapeHtml(state.dragon.name)}</span>
                 <span class="chip">Lv ${lvlInfo.level} · ${lvlInfo.stage.name}</span>
-                <span class="chip league-pill" style="border-color:${league.color}; display:inline-flex; align-items:center; gap:5px;"><img class="ui-icon-xs" src="./assets/sprites/icon-trophy.png?v=1" alt="" aria-hidden="true" /> ${league.name}</span>
+                <button type="button" class="chip league-pill league-pill-btn" data-nav="league" title="View league podium" style="border-color:${league.color}; display:inline-flex; align-items:center; gap:5px;"><img class="ui-icon-xs" src="./assets/sprites/icon-trophy.png?v=1" alt="" aria-hidden="true" /> ${league.name}</button>
                 <span class="small muted">XP ${lvlInfo.currentInLevel}/${lvlInfo.nextStep}</span>
               </div>
               <div class="progress-track" style="margin-top:6px;"><div class="progress-fill" style="width:${lvlInfo.pct}%"></div></div>

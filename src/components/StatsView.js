@@ -52,7 +52,7 @@ export function renderStatsView(state) {
           </div>
           ${!isSerious ? `
             <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
-              <span class="chip league-pill" style="border-color:${league.color}; display:inline-flex; align-items:center; gap:5px;"><img class="ui-icon-xs" src="./assets/sprites/icon-trophy.png?v=1" alt="" aria-hidden="true" /> ${league.name}</span>
+              <button type="button" class="chip league-pill league-pill-btn" data-nav="league" title="View league podium" style="border-color:${league.color}; display:inline-flex; align-items:center; gap:5px;"><img class="ui-icon-xs" src="./assets/sprites/icon-trophy.png?v=1" alt="" aria-hidden="true" /> ${league.name}</button>
               <span class="chip">Lv ${lvlInfo.level} · ${state.dragon.xp} XP · ${state.dragon.bestStreak} Best Streak</span>
             </div>
           ` : ''}
