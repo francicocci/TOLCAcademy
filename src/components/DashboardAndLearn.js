@@ -1,5 +1,6 @@
 import { EXAM_TRACKS, getTrackById, getAllSkills } from '../data/curriculum.js';
 import { getQuestionsForSkill } from '../data/questions.js';
+import { getQuestionOfTheDay, qotdCompletedToday } from '../data/qotd.js';
 import { computeLevelInfo, computeLeagueInfo, buildLeagueStandings, computeDayStreak, store } from '../state/store.js';
 import { renderDragonRoom } from './DragonArt.js?v=32';
 import { renderConceptPlayer, getAnimationSteps } from './LessonDiagrams.js';
@@ -41,6 +42,10 @@ export function renderDashboard(state) {
   const dailyGoal = state.dragon.daily?.goal || 5;
   const dailySolved = state.dragon.daily?.date === new Date().toDateString() ? (state.dragon.daily.solved || 0) : 0;
   const crossUnlockId = getCrossUnlockPlanId(state);
+  const qotd = getQuestionOfTheDay();
+  const qotdDoneToday = qotdCompletedToday(state.qotd);
+  const qotdPicked = qotdDoneToday ? (state.qotd?.answeredIdx ?? null) : null;
+  const qotdWasCorrect = !!state.qotd?.correct;
 
   return `
     <div style="display:flex; flex-direction:column; gap:24px;">
@@ -124,6 +129,37 @@ export function renderDashboard(state) {
           </div>
         </section>
 
+        <section class="card qotd-card ${qotdDoneToday ? (qotdWasCorrect ? 'qotd-solved-correct' : 'qotd-solved-wrong') : ''}">
+          <div class="qotd-head">
+            <span class="chip qotd-topic-chip">✨ Question of the Day · ${qotd.topic}</span>
+            <span class="small muted xp-mono">${qotdDoneToday ? `+${state.qotd?.xpAwarded || 0} XP earned` : '+25 XP if correct'}</span>
+          </div>
+          <div class="qotd-question">${renderRichText(qotd.question)}</div>
+          <div class="qotd-options">
+            ${qotd.options.map((opt, idx) => {
+              const isCorrectOpt = idx === qotd.answerIdx;
+              const isPicked = qotdPicked === idx;
+              let cls = 'btn qotd-opt';
+              if (qotdDoneToday) {
+                if (isCorrectOpt) cls += ' qotd-opt-correct';
+                else if (isPicked) cls += ' qotd-opt-wrong';
+                else cls += ' qotd-opt-dim';
+              }
+              return `<button type="button" class="${cls}" data-qotd-opt="${idx}" ${qotdDoneToday ? 'disabled' : ''}>
+                <span class="option-letter">${String.fromCharCode(65 + idx)}</span>
+                <span class="qotd-opt-text">${renderRichText(opt)}</span>
+              </button>`;
+            }).join('')}
+          </div>
+          ${qotdDoneToday ? `
+            <div class="qotd-feedback ${qotdWasCorrect ? 'good' : 'bad'}">
+              <strong>${qotdWasCorrect ? 'Correct! +25 XP 🎉' : 'Not quite — good attempt! +5 XP'}</strong>
+              <span>${renderRichText(qotd.explanation)}</span>
+              <span class="small muted">Come back tomorrow for a new question. Check your league rank above! 🏆</span>
+            </div>
+          ` : ''}
+        </section>
+
         <section class="card dragon-hero-card">
           <div class="dragon-stage dragon-stage-hero">
             ${renderDragonRoom(state.dragon, { featured: true, previewStage: state.dragon.previewStage })}
@@ -148,7 +184,10 @@ export function renderDashboard(state) {
 
             <div class="dragon-dock-actions">
               <div class="small muted" style="margin-bottom:6px;">Active Track: <strong>${track.shortName}</strong></div>
-              <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button class="btn btn-hero-learn" data-nav="learn">
+                <span class="material-symbols-outlined" aria-hidden="true">school</span> Learn ${track.shortName}
+              </button>
+              <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:8px;">
                 <button class="btn btn-primary" data-nav="learn">Study ${track.shortName} →</button>
                 <button class="btn" data-nav="exam">Practice Exam</button>
                 <button class="btn btn-accent" data-nav="sanctuary">Decorate Room</button>
@@ -651,6 +690,19 @@ export function wireDashboardAndLearnEvents(root, rerender) {
 
   root.querySelectorAll('[data-dragon-care]').forEach(btn => {
     btn.addEventListener('click', () => store.careForDragon(btn.dataset.dragonCare));
+  });
+
+  root.querySelectorAll('[data-qotd-opt]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const st = store.getState();
+      if (qotdCompletedToday(st.qotd)) return;
+      const q = getQuestionOfTheDay();
+      const idx = Number(btn.dataset.qotdOpt);
+      const correct = idx === q.answerIdx;
+      store.markQotdChoice(idx);
+      store.completeQuestionOfTheDay({ correct, xpAwarded: correct ? 25 : 5 });
+      rerender();
+    });
   });
 
   root.querySelectorAll('[data-select-skill]').forEach(btn => {

@@ -23,7 +23,7 @@ const TAB_ICONS = {
 const TAB_SYMBOLS = {
   dashboard: 'home',
   learn: 'menu_book',
-  sanctuary: 'favorite',
+  sanctuary: 'pets',
   exam: 'hourglass',
   stats: 'bar_chart'
 };
@@ -55,14 +55,17 @@ function renderMobileTabBar(state) {
   const tabs = ['dashboard', 'learn', isSerious ? null : 'sanctuary', 'exam', 'stats'].filter(Boolean);
   return `
     <nav class="mobile-tabbar" style="grid-template-columns: repeat(${tabs.length}, 1fr)" aria-label="Quick navigation">
-      ${tabs.map(view => `
-        <button type="button" class="tab-item ${state.activeView === view ? 'active' : ''}" data-nav="${view}">
+      ${tabs.map(view => {
+        const isLearnPill = view === 'learn';
+        return `
+        <button type="button" class="tab-item ${state.activeView === view ? 'active' : ''} ${isLearnPill ? 'tab-item-learn-pill' : ''}" data-nav="${view}">
           ${isSerious
             ? `<span class="material-symbols-outlined tab-item-symbol" aria-hidden="true">${TAB_SYMBOLS[view]}</span>`
             : `<img class="tab-item-icon" src="${TAB_ICONS[view]}" alt="" aria-hidden="true" />`}
           <span class="tab-item-label">${TAB_LABELS[view]}</span>
         </button>
-      `).join('')}
+      `;
+      }).join('')}
     </nav>
   `;
 }

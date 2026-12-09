@@ -1,0 +1,63 @@
+PREPDRAGON / TOLCAcademy — HANDOFF FOR THE NEXT AI (read this first)
+=====================================================================
+
+WHO YOU ARE WORKING FOR
+- Owner: francesco (GitHub: francicocci). Repo: https://github.com/francicocci/TOLCAcademy
+- He works on mobile most of the time. He is busy; he says short commands like "push", "continue", "show results".
+- His standing preference: "stop always checking, just write code." Do NOT spend turns re-reading files he already approved. Write, then verify once with a quick syntax check, then push when he says push.
+
+BRANCH RULES (VERY IMPORTANT)
+- Work ONLY on branch: bionic/alternative
+- NEVER delete, reset, or force-push over: main, gh-pages, or any antigravity-era branch. He may want to merge/compare later. Never run git reset --hard on his branches without him explicitly asking.
+- Push with: git push origin bionic/alternative
+- The remote URL already contains a token in this clone; do not print it in logs or files.
+
+HOW THE APP IS BUILT
+- Vanilla JS SPA, no framework, no build step. Entry: TOLCAcademy/app.html -> src/app.js (ES modules).
+- Components: src/components/*.js each export a render function returning an HTML string; src/app.js imports them with cache-busting query strings (?v=N).
+- State: src/state/store.js (getState, actions). Data: src/data/*.js (questions.js, qotd.js, etc.).
+- Styles: single file src/styles/app.css (~4900 lines). app.html links it as ./src/styles/app.css?v=N.
+- CACHE BUSTING RULE: every time you edit a JS or CSS file you MUST bump the ?v= on every import/reference of it (app.html lines ~15/20, src/app.js lines ~2-11 and ~184, and component files that import each other, e.g. SanctuaryView.js line 16, DashboardAndLearn.js lines 5 and 9). If you forget, he sees stale code on his phone and thinks you did nothing. This is the #1 support complaint source.
+- He serves the app as static files; hard-refresh or the phone cache will show old code. Remind him to refresh after every push.
+
+WHAT IS ALREADY DONE (committed or about to be committed on bionic/alternative)
+1. SanctuaryView.js — Immersive Tamagotchi room stage COMPLETE:
+   - Full-bleed room stage id="sanctuary-stage", classes: pet-sim-stage + focus-mode/sleep-dim/edit-active states.
+   - Overlay elements: .stage-vignette-top/bottom, .stage-night-veil, .stage-overlay-top (MY DRAGONS pill + EXAM toggle), .stage-overlay-title (dragon name + .stage-trait-row/.stage-trait-pill), .stage-tap-zone (tap to pet, id="stage-pet-zone"), .stage-focus-dock with 3 .stage-focus-btn (pet/sleep/food), .stage-overlay-vitals with .stage-vital-pill (energy/bond/essence).
+   - Scroll-up "focus mode": wireRoomFocusScroll() fades overlays and reveals the focus dock; spawnStageReaction() creates a .stage-reaction-pill at the pointer, removed after 1200ms.
+2. DashboardAndLearn.js — Question of the Day card COMPLETE:
+   - .qotd-card / .qotd-head / .qotd-topic-chip / .qotd-question / .qotd-options / .qotd-opt (+ qotd-opt-correct/wrong/dim) / .qotd-feedback(.good/.bad), section classes qotd-solved-correct/qotd-solved-wrong.
+   - Wiring: [data-qotd-opt] click -> store.markQotdChoice(idx) + store.completeQuestionOfTheDay({correct, xpAwarded: 25|5}).
+3. src/data/qotd.js — NEW FILE (daily question rotation). Untracked at handoff time; make sure it is committed.
+4. src/state/store.js — QOTD actions added (markQotdChoice, completeQuestionOfTheDay).
+5. StatsView.js — pixel-art expandable header banner COMPLETE (renderPixelBanner, wireBannerScrollUp capture-phase scroll + rAF, 4 unlockable themes).
+6. Mobile bottom tab bar, device detection (body[data-device="mobile"]), draggable Beta Tools panel — done earlier.
+7. Stitch "Cozy Mode" design tokens already live in app.css :root/body[data-mode] blocks (fonts: Wix Madefor Display, Instrument Sans, Red Hat Mono; Material Symbols Outlined; radii 10/18/24/32/9999; soft shadows via --card-glow).
+
+WHAT IS STILL PENDING (your first jobs, in order)
+1. APPEND the missing feature CSS to the END of src/styles/app.css (after the final prefers-reduced-motion block, ~line 4925). Needed classes:
+   - Stage overlays: .stage-overlay, .stage-overlay-top, .stage-overlay-title, .stage-overlay-vitals, .stage-vital-pill, .stage-pill (+ .stage-pill-icon pixelated img, .stage-pill-exam elevated primary pill), .stage-dragon-name (uppercase, letter-spaced, text-shadow for legibility over dark room), .stage-trait-row/.stage-trait-pill/.stage-trait-mood, .stage-tap-zone (absolute inset 0, cursor pointer, transparent, z-index BELOW .pet-hud-card which is z-index 25 and BELOW the overlay pills), .stage-focus-dock + .stage-focus-btn (hidden by default: opacity 0 + pointer-events none; visible under .pet-sim-stage.focus-mode), .stage-reaction-pill (position fixed at JS-provided left/top, translate(-50%,-140%), float-up fade animation, pointer-events none, z-index 9999), .stage-vignette-top/bottom (gradient scrims), .stage-night-veil (opacity 0 -> 1 under .pet-sim-stage.sleep-dim).
+   - Focus mode transitions: .pet-sim-stage.focus-mode fades .stage-overlay-* to opacity 0 / pointer-events none with ~300ms transition.
+   - QOTD: .qotd-card (extends .card), .qotd-head (flex space-between), .qotd-question (headline-md), .qotd-options (grid: 1 col mobile, 2 col >=560px), .qotd-opt (pill button states: .qotd-opt-correct green glow, .qotd-opt-wrong danger, .qotd-opt-dim opacity .55, disabled), .qotd-feedback.good/.bad.
+   - Mobile readability: under @media (max-width:720px) + body[data-device="mobile"], enlarge stage name/pills/focus dock/QOTD text (he demanded bigger, more readable mobile text that works WITHOUT enabling desktop mode).
+   - Use existing tokens: var(--bg), var(--bg-card), var(--text), var(--text-muted), var(--primary), var(--primary-on), var(--primary-container), var(--tertiary), var(--radius-*), var(--shadow-*), var(--motion-*), var(--card-glow), var(--font-display), var(--font-mono). Mode flips automatically via body[data-mode="gamified"|"serious"]; dark translucent pills over the room art are fine in BOTH modes since the room artwork is always dark.
+2. CACHE BUMPS: in src/app.js change all ?v=32 -> ?v=33 (component imports, ~9 spots incl. line 184); in SanctuaryView.js line 16 and DashboardAndLearn.js lines 5/9 bump DragonArt.js/ExamSimulator.js ?v=32 -> ?v=33; in app.html bump app.css and app.js ?v=35 -> ?v=36. After any FURTHER edits, keep bumping monotonically.
+3. Quick sanity check once: node --check on edited .js files (if node exists on the new machine), open app.html locally, test mobile viewport. Then WAIT for the user to say "push" — do not push unprompted, he likes to see results first. Actually he has said "just upload": if he asks to push, commit + push origin bionic/alternative immediately.
+
+DESIGN TOKENS (from his Stitch zip, keep consistent)
+- Cozy (dark): bg #1C1518, lowest #161012, low #261C1E, container #2F2325, primary/honey #F29F2E, on-primary #24110A, primary-container/saffron #D66D18, text parchment #F6E4C1, muted #D5BE9E, tertiary #FFB964, tertiary-container #4A3122.
+- Exam (light): bg #F8FAFC, lowest #FFF, low #F1F5F9, primary cobalt #1D4ED8, on-primary #FFF, primary-container #DBEAFE, text #0F172A, muted #475569.
+- Shape: pills (radius-full) for buttons/badges/tab bar; cards 16-32px radii; SOFT SHADOWS not hard borders; no contouring.
+- Typography: Wix Madefor Display 600/700 headlines; Instrument Sans body; Red Hat Mono tabular-nums for XP/levels/percentages (class .xp-mono already exists); Material Symbols Outlined icons.
+
+FEATURE BACKLOG (agreed but not finished)
+- League/Daily XP leaderboard view polish (Duolingo-style) tied to QOTD completion — LeagueView.js exists, wire rank movement after QOTD XP.
+- 4 unlockable pixel banner themes (Ember Hearth, Solar Citadel, Scholar Observatory, Celestial Summit) — banner rendering exists in StatsView.js; ensure unlock logic is hooked to exam completions/competitions.
+- Exam mode uses clean non-pixel Material Symbols icons; dragon mode uses the pixel set — keep that split.
+- Bottom tab bar: Learn / Exams / Sanctuary / Stats / League; paw icon (pets) for Sanctuary stays standard, not pixel.
+
+HIS HABITS / GOTCHAS
+- He tests on a phone; "I don't see any changes" almost always = cache. Bump ?v= and tell him to refresh.
+- He once had mojibake corruption (double-encoded UTF-8): always save files as UTF-8 without BOM.
+- He wants an alternative branch he can merge later or discard — never overwrite his antigravity work.
+- When he says "push": commit all changes (including untracked src/data/qotd.js) and push to bionic/alternative, then remind him to hard-refresh.

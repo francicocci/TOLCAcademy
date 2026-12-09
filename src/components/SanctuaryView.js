@@ -23,6 +23,61 @@ let sanctuaryTab = 'food'; // 'food' | 'care' | 'sleep' | 'room' | 'dragons'
 const STARBERRY_ICON = '<img class="starberry-icon" src="./assets/sprites/icon-starberry.png?v=2" alt="" aria-hidden="true" />';
 const SCALES_ICON = '<img class="ui-icon" src="./assets/sprites/icon-scales.png?v=2" alt="" aria-hidden="true" />';
 
+// --- Immersive room focus mode (scroll-up) ---
+let roomFocusMode = false;
+let roomFocusWired = false;
+let lastRoomScrollY = null;
+
+function setRoomFocus(on) {
+  if (roomFocusMode === on) return;
+  roomFocusMode = on;
+  const stage = document.getElementById('sanctuary-stage');
+  if (stage) stage.classList.toggle('focus-mode', on);
+}
+
+function handleRoomScrollY(y) {
+  const stage = document.getElementById('sanctuary-stage');
+  if (!stage) { lastRoomScrollY = null; return; }
+  if (lastRoomScrollY === null) { lastRoomScrollY = y; return; }
+  if (y < lastRoomScrollY - 6) setRoomFocus(true);
+  else if (y > lastRoomScrollY + 30) setRoomFocus(false);
+  lastRoomScrollY = y;
+}
+
+function wireRoomFocusScroll() {
+  if (roomFocusWired) return;
+  roomFocusWired = true;
+  let ticking = false;
+  window.addEventListener('scroll', (e) => {
+    if (ticking) return;
+    ticking = true;
+    requestAnimationFrame(() => {
+      ticking = false;
+      const t = e && e.target;
+      const y = (t && t !== window && t.nodeType === 1 && typeof t.scrollTop === 'number') ? t.scrollTop : (window.scrollY || 0);
+      handleRoomScrollY(y);
+    });
+  }, { passive: true, capture: true });
+  window.addEventListener('wheel', (e) => {
+    const stage = document.getElementById('sanctuary-stage');
+    if (!stage || !stage.contains(e.target)) return;
+    if (e.deltaY < -4) setRoomFocus(true);
+    else if (e.deltaY > 24) setRoomFocus(false);
+  }, { passive: true, capture: true });
+}
+
+function spawnStageReaction(e, text) {
+  const el = document.createElement('div');
+  el.className = 'stage-reaction-pill';
+  el.textContent = text;
+  const x = (e && e.clientX) || (window.innerWidth / 2);
+  const y = (e && e.clientY) || (window.innerHeight / 2);
+  el.style.left = `${x}px`;
+  el.style.top = `${y}px`;
+  document.body.appendChild(el);
+  setTimeout(() => el.remove(), 1200);
+}
+
 export function renderSanctuaryView(state) {
   const d = state.dragon;
   const species = getDragonSpecies(d.species);
@@ -58,23 +113,70 @@ export function renderSanctuaryView(state) {
   return `
     <div class="pet-sim-shell">
       <div class="card pet-sim-frame">
-        <!-- Cozy Room Stage with Floating Pet-Sim HUD -->
-        <div class="pet-sim-stage">
+        <!-- Immersive Cozy Room Stage -->
+        <div class="pet-sim-stage ${roomFocusMode ? 'focus-mode' : ''} ${d.isSleeping ? 'sleep-dim' : ''} ${editGridMode ? 'edit-active' : ''}" id="sanctuary-stage">
           ${renderDragonRoom(d, { sanctuary: true, editGrid: editGridMode, selectedItemId: selectedDecorId })}
 
-          <!-- Floating Top-Left Level, XP & 5 Energy Bolts Card -->
-          <div class="pet-hud-card" aria-label="Dragon status">
-            <div class="pet-hud-lv-row">
-              <span class="pet-hud-lv">LV.${lvlInfo.level}</span>
-              <div class="pet-hud-xp-bar"><div class="pet-hud-xp-fill" style="width:${lvlInfo.pct}%"></div></div>
+          <!-- Atmospheric vignettes + night veil -->
+          <div class="stage-vignette stage-vignette-top" aria-hidden="true"></div>
+          <div class="stage-vignette stage-vignette-bottom" aria-hidden="true"></div>
+          <div class="stage-night-veil" aria-hidden="true"></div>
+
+          <!-- Overlay top row: MY DRAGONS pill + Exam toggle -->
+          <div class="stage-overlay stage-overlay-top">
+            <button type="button" class="stage-pill" data-sanctuary-tab="dragons" title="View your dragons">
+              <img class="stage-pill-icon" src="./assets/sprites/icon-egg.png?v=2" alt="" aria-hidden="true" />
+              <span>MY DRAGONS</span>
+            </button>
+            <button type="button" class="stage-pill stage-pill-exam" id="stage-exam-toggle" title="Switch to Exam Mode">
+              <img class="stage-pill-icon" src="./assets/sprites/icon-books-pi.png?v=3" alt="" aria-hidden="true" />
+              <span class="xp-mono">EXAM ${state.mode === 'serious' ? 'ON' : 'OFF'}</span>
+            </button>
+          </div>
+
+          <!-- Overlay: centered dragon name + trait pills -->
+          <div class="stage-overlay stage-overlay-title" aria-label="Dragon identity">
+            <h2 class="stage-dragon-name">${escapeHtml(d.name)}</h2>
+            <div class="stage-trait-row">
+              <span class="stage-trait-pill">${escapeHtml(lvlInfo.stage.name)}</span>
+              <span class="stage-trait-pill xp-mono">LV.${lvlInfo.level} · ${lvlInfo.currentInLevel}/${lvlInfo.nextStep} XP</span>
+              <span class="stage-trait-pill stage-trait-mood">${d.isSleeping ? 'Sleeping' : d.energy >= 70 ? 'Cozy' : d.energy >= 35 ? 'Content' : 'Sleepy'}</span>
             </div>
-            <div class="pet-hud-xp-text">
-              <span>${escapeHtml(d.name)} · ${lvlInfo.stage.name}</span>
-              <strong>${lvlInfo.currentInLevel}/${lvlInfo.nextStep}</strong>
-            </div>
-            <div class="pet-energy-bolts" title="Energy ${d.energy}%">
-              ${Array.from({ length: 5 }, (_, i) => `<img class="pet-bolt-img ${i < litBolts ? 'lit' : ''}" src="./assets/sprites/icon-bolt.png?v=1" alt="" aria-hidden="true" />`).join('')}
-            </div>
+          </div>
+
+          <!-- Center tap zone: pet the dragon -->
+          <button type="button" class="stage-tap-zone" id="stage-pet-zone" title="Pet ${escapeHtml(d.name)}" aria-label="Pet ${escapeHtml(d.name)}"></button>
+
+          <!-- Scroll-up focus dock -->
+          <div class="stage-focus-dock" role="group" aria-label="Quick care actions">
+            <button type="button" class="stage-focus-btn" data-stage-focus-action="pet" title="Pet">
+              <img class="stage-focus-icon" src="./assets/sprites/icon-pet.png?v=1" alt="" aria-hidden="true" />
+              <span>Pet</span>
+            </button>
+            <button type="button" class="stage-focus-btn" data-stage-focus-action="sleep" title="Sleep">
+              <img class="stage-focus-icon" src="./assets/sprites/icon-sleep.png?v=1" alt="" aria-hidden="true" />
+              <span>Sleep</span>
+            </button>
+            <button type="button" class="stage-focus-btn" data-stage-focus-action="food" title="Food">
+              <img class="stage-focus-icon" src="./assets/sprites/icon-starberry.png?v=2" alt="" aria-hidden="true" />
+              <span>Food</span>
+            </button>
+          </div>
+
+          <!-- Overlay: vitals pills along bottom edge -->
+          <div class="stage-overlay stage-overlay-vitals">
+            <span class="stage-vital-pill" title="Energy ${d.energy}%">
+              <img class="stage-pill-icon" src="./assets/sprites/icon-bolt.png?v=1" alt="" aria-hidden="true" />
+              <span class="xp-mono">${d.energy}%</span>
+            </span>
+            <span class="stage-vital-pill" title="Bond ${d.bond}%">
+              <img class="stage-pill-icon" src="./assets/sprites/icon-heart.png?v=1" alt="" aria-hidden="true" />
+              <span class="xp-mono">${d.bond}%</span>
+            </span>
+            <span class="stage-vital-pill" title="Focus Essence">
+              <img class="stage-pill-icon" src="./assets/sprites/icon-scales.png?v=2" alt="" aria-hidden="true" />
+              <span class="xp-mono">${d.essence}</span>
+            </span>
           </div>
 
           <!-- Floating Speech Bubble -->
@@ -452,6 +554,33 @@ export function wireSanctuaryEvents(root, rerender) {
     btn.addEventListener('click', () => {
       if (!selectedDecorId) return;
       store.setRoomItemPalette(selectedDecorId, btn.dataset.itemPalette);
+    });
+  });
+
+  // Immersive room: focus-mode scroll wiring + overlay actions
+  wireRoomFocusScroll();
+  const examToggle = root.querySelector('#stage-exam-toggle');
+  if (examToggle) examToggle.addEventListener('click', () => store.toggleMode());
+  const petZone = root.querySelector('#stage-pet-zone');
+  if (petZone) {
+    petZone.addEventListener('click', (e) => {
+      store.careForDragon('pet');
+      spawnStageReaction(e, '\u2665 +6 Bond');
+    });
+  }
+  root.querySelectorAll('[data-stage-focus-action]').forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      const action = btn.dataset.stageFocusAction;
+      if (action === 'pet') {
+        store.careForDragon('pet');
+        spawnStageReaction(e, '\u2665 +6 Bond');
+      } else if (action === 'sleep') {
+        store.careForDragon('sleep');
+        spawnStageReaction(e, 'Zzz...');
+      } else if (action === 'food') {
+        sanctuaryTab = 'food';
+        if (rerender) rerender();
+      }
     });
   });
 }

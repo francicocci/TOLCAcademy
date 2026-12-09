@@ -2,9 +2,99 @@ import { EXAM_TRACKS, getTrackById } from '../data/curriculum.js';
 import { computeLevelInfo, computeLeagueInfo, buildLeagueStandings, store } from '../state/store.js';
 import { computeStatsSnapshot } from '../utils/statsAnalytics.js';
 import { getTrackBundle, isTrackUnlocked } from '../utils/billing.js';
+import { BANNER_THEMES, isBannerThemeUnlocked } from '../data/qotd.js';
 
 let selectedStatsTrack = 'all';
 let expandedExamIdx = 0;
+let bannerThemesOpen = false;
+let bannerExpanded = false;
+let bannerScrollWired = false;
+let bannerLastScrollY = 0;
+
+/* Pixel-art skyline silhouette shared by all banner themes.
+   viewBox 0 0 240 72 — chunky 6px "pixels" for the Cozy Mode look. */
+const PIXEL_SKYLINE = 'M0,72 L0,54 L6,54 L6,42 L12,42 L12,36 L18,36 L18,42 L24,42 L24,54 L30,54 L30,48 L36,48 L36,30 L42,30 L42,24 L48,24 L48,30 L54,30 L54,48 L60,48 L60,54 L66,54 L66,42 L72,42 L72,36 L78,36 L78,18 L84,18 L84,12 L90,12 L90,18 L96,18 L96,36 L102,36 L102,48 L108,48 L108,54 L114,54 L114,42 L120,42 L120,30 L126,30 L126,24 L132,24 L132,30 L138,30 L138,42 L144,42 L144,54 L150,54 L150,48 L156,48 L156,36 L162,36 L162,30 L168,30 L168,36 L174,36 L174,48 L180,48 L180,54 L186,54 L186,42 L192,42 L192,36 L198,36 L198,42 L204,42 L204,54 L210,54 L210,48 L216,48 L216,42 L222,42 L222,48 L228,48 L228,54 L234,54 L234,60 L240,60 L240,72 Z';
+const PIXEL_STARS = [
+  { x: 8, y: 10, s: 2 }, { x: 26, y: 6, s: 3 }, { x: 44, y: 14, s: 2 },
+  { x: 62, y: 8, s: 2 }, { x: 80, y: 4, s: 3 }, { x: 98, y: 12, s: 2 },
+  { x: 116, y: 6, s: 2 }, { x: 134, y: 10, s: 3 }, { x: 152, y: 5, s: 2 },
+  { x: 170, y: 13, s: 2 }, { x: 188, y: 7, s: 3 }, { x: 206, y: 11, s: 2 },
+  { x: 224, y: 6, s: 2 }, { x: 236, y: 15, s: 2 },
+];
+
+function renderPixelBanner(state) {
+  const activeTheme = BANNER_THEMES.find(t => t.id === state.bannerTheme) || BANNER_THEMES[0];
+  const league = computeLeagueInfo(state.dragon.xp);
+  const [skyA, skyB, skyC] = activeTheme.sky;
+  const stars = activeTheme.stars ? PIXEL_STARS.map((st, i) => `
+        <span class="pixel-banner-star" style="left:${(st.x / 240 * 100).toFixed(2)}%; top:${st.y}%; width:${st.s}px; height:${st.s}px; animation-delay:${(i * 0.35).toFixed(2)}s;"></span>`).join('') : '';
+
+  return `
+    <section class="pixel-banner${bannerExpanded ? ' is-expanded' : ''}${bannerThemesOpen ? ' themes-open' : ''}" id="pixel-banner" style="--sky-a:${skyA}; --sky-b:${skyB}; --sky-c:${skyC}; --banner-sil:${activeTheme.silhouette}; --banner-accent:${activeTheme.accent};">
+      <div class="pixel-banner-sky" aria-hidden="true">${stars}</div>
+      <svg class="pixel-banner-silhouette" viewBox="0 0 240 72" preserveAspectRatio="none" aria-hidden="true">
+        <path d="${PIXEL_SKYLINE}" fill="var(--banner-sil)" />
+      </svg>
+      <div class="pixel-banner-row">
+        <div class="pixel-banner-identity px-secondary">
+          <span class="pixel-banner-kicker">${esc(activeTheme.tagline)}</span>
+          <span class="pixel-banner-title">${esc(activeTheme.name)} · ${esc(league.name)}</span>
+        </div>
+        <div class="pixel-banner-controls">
+          <button type="button" class="pet-immune-pill pet-exam-pill${state.mode === 'serious' ? ' is-on' : ''}" id="banner-exam-toggle" title="Toggle Exam Mode">
+            ${state.mode === 'serious' ? 'EXAM ON' : 'EXAM OFF'}
+          </button>
+          <button type="button" class="banner-icon-btn px-secondary" id="banner-customize-btn" title="Customize banner theme" aria-label="Customize banner theme">
+            <span class="material-symbols-outlined">palette</span>
+          </button>
+        </div>
+      </div>
+      <div class="pixel-banner-themes px-secondary">
+        ${BANNER_THEMES.map(theme => {
+          const unlocked = isBannerThemeUnlocked(theme, state);
+          const isActive = theme.id === activeTheme.id;
+          return `
+            <button type="button" class="banner-theme-chip${isActive ? ' is-active' : ''}${unlocked ? '' : ' is-locked'}" data-banner-theme="${theme.id}" ${unlocked ? '' : 'disabled'} title="${unlocked ? esc(theme.name) : esc(theme.unlockHint)}">
+              <span class="banner-theme-swatch" style="background:linear-gradient(180deg, ${theme.sky[0]}, ${theme.sky[2]});"></span>
+              <span class="banner-theme-name">${esc(theme.name)}</span>
+              ${unlocked ? '' : '<span class="material-symbols-outlined banner-theme-lock">lock</span>'}
+            </button>`;
+        }).join('')}
+      </div>
+    </section>`;
+}
+
+function bannerScrollDelta(y) {
+  const delta = y - bannerLastScrollY;
+  bannerLastScrollY = y;
+  if (delta < -6) bannerExpanded = true;
+  else if (delta > 30) bannerExpanded = false;
+  const banner = document.getElementById('pixel-banner');
+  if (banner) banner.classList.toggle('is-expanded', bannerExpanded);
+}
+
+function wireBannerScrollUp() {
+  if (bannerScrollWired) return;
+  bannerScrollWired = true;
+  let ticking = false;
+  window.addEventListener('scroll', (e) => {
+    if (ticking) return;
+    ticking = true;
+    requestAnimationFrame(() => {
+      ticking = false;
+      const t = e && e.target;
+      const y = (t && t !== window && t.nodeType === 1 && typeof t.scrollTop === 'number') ? t.scrollTop : (window.scrollY || 0);
+      bannerScrollDelta(y);
+    });
+  }, { passive: true, capture: true });
+  window.addEventListener('wheel', (e) => {
+    const banner = document.getElementById('pixel-banner');
+    if (!banner || !banner.contains(e.target)) return;
+    if (e.deltaY < -4) bannerExpanded = true;
+    else if (e.deltaY > 24) bannerExpanded = false;
+    banner.classList.toggle('is-expanded', bannerExpanded);
+  }, { passive: true, capture: true });
+}
 
 function esc(str) {
   return String(str ?? '')
@@ -41,6 +131,7 @@ export function renderStatsView(state) {
 
   return `
     <div class="stats-page">
+      ${renderPixelBanner(state)}
       <!-- Track Filter Bar -->
       <div class="card" style="padding:12px 16px;">
         <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">
@@ -480,6 +571,24 @@ function renderDailyGrowthSvg(days) {
 }
 
 export function wireStatsEvents(root, rerender) {
+  // Pixel banner: theme chips, customize, exam toggle, scroll-up expansion
+  wireBannerScrollUp();
+  root.querySelectorAll('[data-banner-theme]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      store.setBannerTheme(btn.dataset.bannerTheme);
+      bannerThemesOpen = false;
+      rerender();
+    });
+  });
+  const customizeBtn = root.querySelector('#banner-customize-btn');
+  if (customizeBtn) {
+    customizeBtn.addEventListener('click', () => { bannerThemesOpen = !bannerThemesOpen; rerender(); });
+  }
+  const bannerExamToggle = root.querySelector('#banner-exam-toggle');
+  if (bannerExamToggle) {
+    bannerExamToggle.addEventListener('click', () => { store.toggleMode(); rerender(); });
+  }
+
   root.querySelectorAll('[data-stats-track]').forEach(btn => {
     btn.addEventListener('click', () => {
       selectedStatsTrack = btn.dataset.statsTrack;

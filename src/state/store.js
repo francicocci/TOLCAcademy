@@ -1,4 +1,5 @@
 import { CEILING_HOOKS, isFloorTileBlocked } from '../utils/roomGrid.js';
+import { getUnlockedBannerThemes } from '../data/qotd.js';
 
 const STORAGE_KEY = 'scholaris_prep_state_v1';
 
@@ -194,6 +195,8 @@ function defaultState() {
         palettes: {}
       }
     },
+    qotd: { date: null, answeredIdx: null, correct: null, xpAwarded: 0 },
+    bannerTheme: 'ember-hearth',
     mastery: {},
     examHistory: [],
     activityLog: [],
@@ -615,6 +618,52 @@ class Store {
     const lvlInfo = computeLevelInfo(dragon.xp);
     if (lvlInfo.level >= 3 && dragon.bond >= 90) badges.add('dragon-bond');
     this.state = { ...this.state, dragon, badges: Array.from(badges) };
+    this._commit();
+    return true;
+  }
+
+  /**
+   * Question of the Day — award XP exactly once per day.
+   * Returns false if already answered today.
+   */
+  completeQuestionOfTheDay({ correct, xpAwarded }) {
+    const today = new Date().toDateString();
+    if (this.state.qotd?.date === today) return false;
+
+    const dragon = { ...this.state.dragon };
+    dragon.xp += xpAwarded;
+    dragon.bond = Math.min(100, dragon.bond + 3);
+    if (correct) dragon.energy = Math.min(100, dragon.energy + 5);
+    dragon.lastReaction = { type: 'qotd', ts: Date.now() };
+    dragon.lastActionText = correct
+      ? `Question of the Day solved! (+${xpAwarded} XP)`
+      : `Question of the Day done — I'll remember that one! (+${xpAwarded} XP)`;
+
+    const prevDaily = dragon.daily?.date === today ? dragon.daily : { date: today, solved: 0, goal: 5 };
+    dragon.daily = { ...prevDaily, solved: prevDaily.solved + 1 };
+
+    this.state = {
+      ...this.state,
+      qotd: { date: today, answeredIdx: this.state.qotd?.answeredIdx ?? null, correct: !!correct, xpAwarded },
+      dragon
+    };
+    this._commit();
+    return true;
+  }
+
+  /** Mark which option the user picked (local, pre-commit feedback only). */
+  markQotdChoice(idx) {
+    this.state = {
+      ...this.state,
+      qotd: { ...(this.state.qotd || {}), answeredIdx: idx }
+    };
+    this._commit();
+  }
+
+  setBannerTheme(themeId) {
+    const unlocked = getUnlockedBannerThemes(this.state);
+    if (!unlocked.includes(themeId)) return false;
+    this.state = { ...this.state, bannerTheme: themeId };
     this._commit();
     return true;
   }
