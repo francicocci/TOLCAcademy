@@ -13,7 +13,7 @@ import { isTesterModeEnabled, renderTesterBar, wireTesterBarEvents, toggleTester
 const root = document.getElementById('app');
 
 const TAB_ICONS = {
-  dashboard: './assets/sprites/icon-dragon-head.png?v=1',
+  dashboard: './assets/sprites/icon-dragon-head-cut.png?v=1',
   learn: './assets/sprites/icon-books-pi.png?v=3',
   sanctuary: './assets/sprites/icon-sanctuary.png?v=3',
   exam: './assets/sprites/icon-exam.png?v=3',
