@@ -3,7 +3,7 @@ import { renderDashboard, renderLearnView, wireDashboardAndLearnEvents } from '.
 import { renderSanctuaryView, wireSanctuaryEvents } from './components/SanctuaryView.js?v=33';
 import { wireDragonRoomAnimations } from './components/DragonArt.js?v=33';
 import { renderExamView, wireExamEvents, ensureExamTimer } from './components/ExamSimulator.js?v=33';
-import { renderStatsView, wireStatsEvents } from './components/StatsView.js?v=33';
+import { renderStatsView, wireStatsEvents } from './components/StatsView.js?v=34';
 import { renderLeagueView } from './components/LeagueView.js?v=33';
 import { renderBillingView, wireBillingEvents, selectCheckoutPlan } from './components/BillingView.js';
 import { renderBuilderView, wireBuilderEvents } from './components/ModuleBuilder.js?v=33';

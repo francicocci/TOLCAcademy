@@ -7,9 +7,14 @@ import { BANNER_THEMES, isBannerThemeUnlocked } from '../data/qotd.js';
 let selectedStatsTrack = 'all';
 let expandedExamIdx = 0;
 let bannerThemesOpen = false;
-let bannerExpanded = false;
 let bannerScrollWired = false;
-let bannerLastScrollY = 0;
+let bannerLastTouchY = 0;
+
+/* Stitch "Stats & Readiness" banner expansion: progress 0..1 driven by
+   scroll-up at the top of the page (wheel/touch), lerped via rAF. */
+let bannerProgress = 0;
+let bannerTarget = 0;
+let bannerRafId = null;
 
 /* Pixel-art skyline silhouette shared by all banner themes.
    viewBox 0 0 240 72 — chunky 6px "pixels" for the Cozy Mode look. */
@@ -24,76 +29,170 @@ const PIXEL_STARS = [
 
 function renderPixelBanner(state) {
   const activeTheme = BANNER_THEMES.find(t => t.id === state.bannerTheme) || BANNER_THEMES[0];
-  const league = computeLeagueInfo(state.dragon.xp);
+  const lvlInfo = computeLevelInfo(state.dragon.xp, state.dragon.species);
+  const isSerious = state.mode === 'serious';
   const [skyA, skyB, skyC] = activeTheme.sky;
   const stars = activeTheme.stars ? PIXEL_STARS.map((st, i) => `
         <span class="pixel-banner-star" style="left:${(st.x / 240 * 100).toFixed(2)}%; top:${st.y}%; width:${st.s}px; height:${st.s}px; animation-delay:${(i * 0.35).toFixed(2)}s;"></span>`).join('') : '';
 
-  return `
-    <section class="pixel-banner${bannerExpanded ? ' is-expanded' : ''}${bannerThemesOpen ? ' themes-open' : ''}" id="pixel-banner" style="--sky-a:${skyA}; --sky-b:${skyB}; --sky-c:${skyC}; --banner-sil:${activeTheme.silhouette}; --banner-accent:${activeTheme.accent};">
-      <div class="pixel-banner-sky" aria-hidden="true">${stars}</div>
-      <svg class="pixel-banner-silhouette" viewBox="0 0 240 72" preserveAspectRatio="none" aria-hidden="true">
-        <path d="${PIXEL_SKYLINE}" fill="var(--banner-sil)" />
-      </svg>
-      <div class="pixel-banner-row">
-        <div class="pixel-banner-identity px-secondary">
-          <span class="pixel-banner-kicker">${esc(activeTheme.tagline)}</span>
-          <span class="pixel-banner-title">${esc(activeTheme.name)} · ${esc(league.name)}</span>
+  const filterPill = (id, label) => `
+        <button type="button" role="tab" aria-selected="${selectedStatsTrack === id}" class="stats-filter-pill${selectedStatsTrack === id ? ' is-active' : ''}" data-stats-track="${id}">${esc(label)}</button>`;
+
+  const modal = bannerThemesOpen ? `
+  <div class="stats-banner-modal" id="banner-picker-modal" role="dialog" aria-modal="true" aria-label="Choose banner">
+    <div class="stats-banner-modal-card">
+      <div class="stats-banner-modal-head">
+        <div class="stats-banner-modal-title">
+          <h2>Choose Banner</h2>
+          <span>Win pixel-art banners in leagues &amp; exams</span>
         </div>
-        <div class="pixel-banner-controls">
-          <button type="button" class="pet-immune-pill pet-exam-pill${state.mode === 'serious' ? ' is-on' : ''}" id="banner-exam-toggle" title="Toggle Exam Mode">
-            ${state.mode === 'serious' ? 'EXAM ON' : 'EXAM OFF'}
-          </button>
-          <button type="button" class="banner-icon-btn px-secondary" id="banner-customize-btn" title="Customize banner theme" aria-label="Customize banner theme">
-            <span class="material-symbols-outlined">palette</span>
-          </button>
-        </div>
+        <button type="button" class="stats-icon-btn stats-icon-btn-dark" id="banner-picker-close" aria-label="Close banner picker">
+          <span class="material-symbols-outlined" aria-hidden="true">close</span>
+        </button>
       </div>
-      <div class="pixel-banner-themes px-secondary">
+      <div class="stats-banner-grid">
         ${BANNER_THEMES.map(theme => {
           const unlocked = isBannerThemeUnlocked(theme, state);
           const isActive = theme.id === activeTheme.id;
+          const themeStars = theme.stars ? PIXEL_STARS.slice(0, 8).map(st => `
+            <span class="pixel-banner-star" style="left:${(st.x / 240 * 100).toFixed(2)}%; top:${st.y}%; width:${st.s}px; height:${st.s}px;"></span>`).join('') : '';
           return `
-            <button type="button" class="banner-theme-chip${isActive ? ' is-active' : ''}${unlocked ? '' : ' is-locked'}" data-banner-theme="${theme.id}" ${unlocked ? '' : 'disabled'} title="${unlocked ? esc(theme.name) : esc(theme.unlockHint)}">
-              <span class="banner-theme-swatch" style="background:linear-gradient(180deg, ${theme.sky[0]}, ${theme.sky[2]});"></span>
-              <span class="banner-theme-name">${esc(theme.name)}</span>
-              ${unlocked ? '' : '<span class="material-symbols-outlined banner-theme-lock">lock</span>'}
+            <button type="button" class="banner-theme-card${isActive ? ' is-active' : ''}${unlocked ? '' : ' is-locked'}" data-banner-theme="${theme.id}" ${unlocked ? '' : 'disabled'} title="${unlocked ? esc(theme.name) : esc(theme.unlockHint)}">
+              <span class="banner-theme-art" style="background:linear-gradient(180deg, ${theme.sky[0]}, ${theme.sky[1]} 55%, ${theme.sky[2]}); --banner-sil:${theme.silhouette};">
+                ${themeStars}
+                <svg viewBox="0 0 240 72" preserveAspectRatio="none" aria-hidden="true"><path d="${PIXEL_SKYLINE}" fill="var(--banner-sil)" /></svg>
+                ${unlocked ? '' : '<span class="material-symbols-outlined banner-theme-lock">lock</span>'}
+              </span>
+              <span class="banner-theme-meta">
+                <span class="banner-theme-name">${esc(theme.name)}</span>
+                ${isActive
+                  ? '<span class="stats2-chip stats2-chip-primary">Equipped</span>'
+                  : unlocked
+                    ? '<span class="stats2-chip">Tap to equip</span>'
+                    : `<span class="stats2-chip">${esc(theme.unlockHint)}</span>`}
+              </span>
             </button>`;
         }).join('')}
       </div>
-    </section>`;
+    </div>
+  </div>` : '';
+
+  return `
+    <header class="stats-header" id="pixel-banner" style="--sky-a:${skyA}; --sky-b:${skyB}; --sky-c:${skyC}; --banner-sil:${activeTheme.silhouette}; --banner-accent:${activeTheme.accent};">
+      <div class="stats-header-bg" id="active-banner-art" aria-hidden="true" style="opacity:${(0.45 + bannerProgress * 0.55).toFixed(2)};">
+        <div class="stats-header-sky">${stars}</div>
+        <svg class="pixel-banner-silhouette" viewBox="0 0 240 72" preserveAspectRatio="none" aria-hidden="true">
+          <path d="${PIXEL_SKYLINE}" fill="var(--banner-sil)" />
+        </svg>
+      </div>
+      <div class="stats-header-row">
+        <div class="stats-header-identity" id="header-brand-text">
+          <img class="stats-header-avatar" id="header-profile-avatar" src="./assets/sprites/icon-dragon-head-cut.png?v=1" alt="" aria-hidden="true" />
+          <div class="stats-header-brandtext">
+            <div class="stats-header-brandrow">
+              <span class="stats-header-brand">PrepDragon</span>
+              <span class="stats-chip-label">STATS</span>
+            </div>
+            <span class="stats-header-sub">Lv ${lvlInfo.level} ${esc(state.dragon.name)} · ${state.dragon.xp} XP</span>
+          </div>
+        </div>
+        <div class="stats-header-actions">
+          <button type="button" class="stats-exam-toggle" id="banner-exam-toggle" aria-label="Switch to Exam Mode" title="Toggle Exam Mode">
+            <span>Exam</span>
+            <span class="stats-exam-state">${isSerious ? 'ON' : 'OFF'}</span>
+          </button>
+          <button type="button" class="stats-icon-btn" id="banner-customize-btn" title="Customize banner" aria-label="Customize banner">
+            <span class="material-symbols-outlined" aria-hidden="true">palette</span>
+          </button>
+        </div>
+      </div>
+      <div class="stats-filter-strip" id="header-filter-strip" role="tablist" aria-label="Filter stats by exam">
+        ${filterPill('all', 'All Exams')}
+        ${EXAM_TRACKS.map(t => filterPill(t.id, t.shortName)).join('')}
+      </div>
+      <div class="stats-banner-spacer" id="banner-expand-spacer" style="height:${Math.round(bannerProgress * 144)}px; opacity:${bannerProgress.toFixed(2)};">
+        <span class="stats-banner-status" id="active-banner-status">${esc(activeTheme.name)} · Equipped</span>
+        <button type="button" class="stats-icon-btn stats-icon-btn-dark" id="banner-collapse-btn" aria-label="Collapse banner">
+          <span class="material-symbols-outlined" aria-hidden="true">expand_less</span>
+        </button>
+      </div>
+    </header>
+    ${modal}`;
 }
 
-function bannerScrollDelta(y) {
-  const delta = y - bannerLastScrollY;
-  bannerLastScrollY = y;
-  if (delta < -6) bannerExpanded = true;
-  else if (delta > 30) bannerExpanded = false;
-  const banner = document.getElementById('pixel-banner');
-  if (banner) banner.classList.toggle('is-expanded', bannerExpanded);
+function applyBannerProgress(p) {
+  const spacer = document.getElementById('banner-expand-spacer');
+  if (!spacer) return;
+  const bg = document.getElementById('active-banner-art');
+  const brandText = document.getElementById('header-brand-text');
+  const examToggle = document.getElementById('banner-exam-toggle');
+  const filterStrip = document.getElementById('header-filter-strip');
+  const avatar = document.getElementById('header-profile-avatar');
+  const customizeBtn = document.getElementById('banner-customize-btn');
+
+  spacer.style.height = Math.round(p * 144) + 'px';
+  spacer.style.opacity = String(p);
+  if (bg) bg.style.opacity = String(0.45 + p * 0.55);
+
+  const fadeOut = Math.max(0, 1 - p * 1.25);
+  if (brandText) brandText.style.opacity = String(fadeOut);
+  if (examToggle) examToggle.style.opacity = String(fadeOut);
+  if (filterStrip) filterStrip.style.opacity = String(fadeOut);
+  const pe = fadeOut < 0.1 ? 'none' : 'auto';
+  if (examToggle) examToggle.style.pointerEvents = pe;
+  if (filterStrip) filterStrip.style.pointerEvents = pe;
+
+  const subtleAlpha = String(1 - p * 0.55);
+  if (avatar) avatar.style.opacity = subtleAlpha;
+  if (customizeBtn) customizeBtn.style.opacity = subtleAlpha;
+}
+
+function animateBanner() {
+  const diff = bannerTarget - bannerProgress;
+  if (Math.abs(diff) < 0.005) {
+    bannerProgress = bannerTarget;
+    applyBannerProgress(bannerProgress);
+    bannerRafId = null;
+    return;
+  }
+  bannerProgress += diff * 0.16;
+  applyBannerProgress(bannerProgress);
+  bannerRafId = requestAnimationFrame(animateBanner);
+}
+
+function setBannerTarget(val) {
+  bannerTarget = Math.max(0, Math.min(1, val));
+  if (!bannerRafId) bannerRafId = requestAnimationFrame(animateBanner);
 }
 
 function wireBannerScrollUp() {
   if (bannerScrollWired) return;
   bannerScrollWired = true;
-  let ticking = false;
-  window.addEventListener('scroll', (e) => {
-    if (ticking) return;
-    ticking = true;
-    requestAnimationFrame(() => {
-      ticking = false;
-      const t = e && e.target;
-      const y = (t && t !== window && t.nodeType === 1 && typeof t.scrollTop === 'number') ? t.scrollTop : (window.scrollY || 0);
-      bannerScrollDelta(y);
-    });
-  }, { passive: true, capture: true });
+
+  // Smoothly expand header banner when scrolling up at top; collapse when scrolling down
   window.addEventListener('wheel', (e) => {
-    const banner = document.getElementById('pixel-banner');
-    if (!banner || !banner.contains(e.target)) return;
-    if (e.deltaY < -4) bannerExpanded = true;
-    else if (e.deltaY > 24) bannerExpanded = false;
-    banner.classList.toggle('is-expanded', bannerExpanded);
-  }, { passive: true, capture: true });
+    if (!document.getElementById('pixel-banner')) return;
+    if (window.scrollY <= 4 && e.deltaY < 0) {
+      setBannerTarget(bannerTarget + Math.min(0.35, Math.abs(e.deltaY) / 140));
+    } else if (e.deltaY > 0 && bannerTarget > 0) {
+      setBannerTarget(bannerTarget - Math.min(0.4, e.deltaY / 120));
+    }
+  }, { passive: true });
+
+  window.addEventListener('touchstart', (e) => {
+    bannerLastTouchY = e.touches[0].clientY;
+  }, { passive: true });
+
+  window.addEventListener('touchmove', (e) => {
+    if (!document.getElementById('pixel-banner')) return;
+    const dy = e.touches[0].clientY - bannerLastTouchY;
+    bannerLastTouchY = e.touches[0].clientY;
+    if (window.scrollY <= 4 && dy > 0) {
+      setBannerTarget(bannerTarget + dy / 140);
+    } else if (dy < 0 && bannerTarget > 0) {
+      setBannerTarget(bannerTarget + dy / 110);
+    }
+  }, { passive: true });
 }
 
 function esc(str) {
@@ -132,60 +231,23 @@ export function renderStatsView(state) {
   return `
     <div class="stats-page">
       ${renderPixelBanner(state)}
-      <!-- Track Filter Bar -->
-      <div class="card" style="padding:12px 16px;">
-        <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">
-          <div style="display:flex; gap:6px; flex-wrap:wrap;">
-            <button class="btn btn-sm ${selectedStatsTrack === 'all' ? 'btn-primary' : ''}" data-stats-track="all">All Exams</button>
-            ${EXAM_TRACKS.map(t => `
-              <button class="btn btn-sm ${selectedStatsTrack === t.id ? 'btn-primary' : ''}" data-stats-track="${t.id}">${t.shortName}</button>
-            `).join('')}
-          </div>
-          ${!isSerious ? `
-            <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
-              <button type="button" class="chip league-pill league-pill-btn" data-nav="league" title="View league podium" style="border-color:${league.color}; display:inline-flex; align-items:center; gap:5px;"><img class="ui-icon-xs" src="./assets/sprites/icon-trophy.png?v=1" alt="" aria-hidden="true" /> ${league.name}</button>
-              <span class="chip">Lv ${lvlInfo.level} · ${state.dragon.xp} XP · ${state.dragon.bestStreak} Best Streak</span>
-            </div>
-          ` : ''}
-        </div>
-      </div>
 
-      <!-- Score Overview & Benchmark Gauge -->
-      <section class="card stats-overview-card">
-        <div class="stats-overview-top">
-          <div>
-            <div class="small muted" style="font-weight:700; text-transform:uppercase; letter-spacing:0.04em; display:flex; align-items:center; gap:8px;">
-              <img class="ui-icon ui-icon-lg ui-icon-gamified" src="./assets/sprites/icon-abacus.png?v=3" alt="" aria-hidden="true" />
-              ${activeTrack ? `${activeTrack.shortName} Score Overview` : 'Score Overview & Readiness'}
-            </div>
-            <div class="stats-headline">${headlineValue}</div>
-            <div class="small muted">${headlineSub}</div>
+      <!-- Score Overview & Readiness (Stitch: big %, league chip, benchmark bar, 2x2 stats) -->
+      <section class="card stats-overview-card stats2-card" aria-labelledby="stats-readiness-heading">
+        <div class="stats2-top">
+          <div class="stats2-headline-block">
+            <span class="stats2-label">${activeTrack ? `${activeTrack.shortName} Score Overview` : 'Score Overview & Readiness'}</span>
+            <h1 class="stats2-headline" id="stats-readiness-heading">${headlineValue}</h1>
           </div>
-
-          <div class="stats-kpi-grid">
-            <div class="stats-kpi">
-              <div class="small muted">Accuracy</div>
-              <div class="h2 mono">${ov.overallAccuracyPct !== null ? `${ov.overallAccuracyPct}%` : '—'}</div>
-            </div>
-            <div class="stats-kpi">
-              <div class="small muted">Exams</div>
-              <div class="h2 mono">${ov.examsTaken}</div>
-            </div>
-            <div class="stats-kpi">
-              <div class="small muted">Mastered</div>
-              <div class="h2 mono">${ov.masteredCount}/${ov.totalSkills}</div>
-            </div>
-            <div class="stats-kpi">
-              <div class="small muted">Avg Pace</div>
-              <div class="h2 mono">${ov.avgSecondsPerQ !== null ? `${ov.avgSecondsPerQ}s/Q` : '—'}</div>
-            </div>
-          </div>
+          ${!isSerious ? `<button type="button" class="stats2-chip" data-nav="league" title="View league podium" style="border-color:${league.color}; color:${league.color}; display:inline-flex; align-items:center; gap:5px;"><img class="ui-icon-xs" src="./assets/sprites/icon-trophy.png?v=1" alt="" aria-hidden="true" /> ${esc(league.name)}</button>` : ''}
         </div>
+
+        <p class="stats2-sub">${esc(headlineSub)}</p>
 
         <div class="cb-gauge-wrap">
-          <div class="cb-gauge-labels">
+          <div class="cb-gauge-labels stats2-gauge-labels">
             <span>0%</span>
-            <span class="small muted">Benchmark: ${benchmarkPct}%+</span>
+            <span class="stats2-bench-lbl">Benchmark: ${benchmarkPct}%+</span>
             <span>100%</span>
           </div>
           <div class="cb-gauge-track" aria-label="Score readiness ${ov.readinessPct}%">
@@ -193,13 +255,32 @@ export function renderStatsView(state) {
             <div class="cb-gauge-fill" style="width:${ov.readinessPct}%;"></div>
             <div class="cb-gauge-marker" style="left:${ov.readinessPct}%;" title="${ov.readinessPct}%"></div>
           </div>
-          <div class="cb-gauge-foot">
+          <div class="cb-gauge-foot stats2-gauge-foot">
             <span>Current Readiness: <strong>${ov.readinessPct}%</strong></span>
             ${ov.examDeltaPct !== null ? `
               <span class="chip ${ov.examDeltaPct >= 0 ? 'chip-mastered' : ''}">
                 ${ov.examDeltaPct >= 0 ? '+' : ''}${ov.examDeltaPct}% Exam Growth
               </span>
             ` : '<span>Take 2+ exams to track score delta</span>'}
+          </div>
+        </div>
+
+        <div class="stats2-kpi-grid">
+          <div class="stats2-kpi">
+            <span class="stats2-kpi-label">Accuracy</span>
+            <span class="stats2-kpi-value">${ov.overallAccuracyPct !== null ? `${ov.overallAccuracyPct}%` : '—'}</span>
+          </div>
+          <div class="stats2-kpi">
+            <span class="stats2-kpi-label">Exams</span>
+            <span class="stats2-kpi-value">${ov.examsTaken}</span>
+          </div>
+          <div class="stats2-kpi">
+            <span class="stats2-kpi-label">Mastered</span>
+            <span class="stats2-kpi-value stats2-kpi-primary">${ov.masteredCount} / ${ov.totalSkills}</span>
+          </div>
+          <div class="stats2-kpi">
+            <span class="stats2-kpi-label">Avg Pace</span>
+            <span class="stats2-kpi-value">${ov.avgSecondsPerQ !== null ? `${ov.avgSecondsPerQ}s/Q` : '—'}</span>
           </div>
         </div>
       </section>
@@ -236,28 +317,20 @@ export function renderStatsView(state) {
             </div>
           </div>
 
-          <div class="cb-skills-list">
+          <div class="stats2-skill-list">
             ${snap.skills.map(sk => `
-              <div class="cb-skill-row">
-                <div class="cb-skill-head">
-                  <div style="min-width:0;">
-                    ${snap.isAll ? `<span class="chip" style="border-color:${sk.trackColor}; color:${sk.trackColor}; font-size:0.65rem; padding:1px 6px; margin-right:6px;">${sk.trackName}</span>` : ''}
-                    <strong style="font-size:0.9rem;">${esc(sk.title)}</strong>
-                  </div>
-                  <div class="small mono" style="white-space:nowrap;">
-                    ${sk.totalAttempts > 0 ? `${sk.totalCorrect}/${sk.totalAttempts} · ${sk.accuracyPct}%` : '0 attempts'}
-                  </div>
-                </div>
-
-                <div class="cb-skill-meter-row">
-                  <div class="cb-seg-bar" role="img" aria-label="Band ${sk.band} of 7 (${sk.bandLabel})">
+              <div class="stats2-skill-row">
+                <div class="stats2-skill-main">
+                  <span class="stats2-skill-track" style="color:${sk.trackColor};">${esc(sk.trackName)}</span>
+                  <strong class="stats2-skill-title">${esc(sk.title)}</strong>
+                  <span class="stats2-skill-meta">${sk.totalAttempts > 0 ? `${sk.totalAttempts} attempt${sk.totalAttempts === 1 ? '' : 's'} · ${esc(sk.bandLabel)} · ${sk.accuracyPct}%` : '0 attempts · Not Started'}</span>
+                  <div class="cb-seg-bar stats2-seg" role="img" aria-label="Band ${sk.band} of 7 (${esc(sk.bandLabel)})">
                     ${Array.from({ length: 7 }, (_, i) => `
                       <span class="cb-seg ${i < sk.band ? `on ${sk.tier}` : ''}"></span>
                     `).join('')}
                   </div>
-                  <span class="cb-band-lbl ${sk.tier}">${sk.bandLabel}</span>
-                  <button class="btn btn-sm" data-stats-drill-track="${sk.trackId}" data-stats-drill-skill="${sk.id}">Practice</button>
                 </div>
+                <button type="button" class="btn btn-sm btn-primary stats2-practice" data-stats-drill-track="${sk.trackId}" data-stats-drill-skill="${sk.id}">Practice</button>
               </div>
             `).join('')}
           </div>
@@ -571,18 +644,33 @@ function renderDailyGrowthSvg(days) {
 }
 
 export function wireStatsEvents(root, rerender) {
-  // Pixel banner: theme chips, customize, exam toggle, scroll-up expansion
+  // Pixel banner header: picker modal, exam toggle, scroll-up expansion
   wireBannerScrollUp();
   root.querySelectorAll('[data-banner-theme]').forEach(btn => {
     btn.addEventListener('click', () => {
       store.setBannerTheme(btn.dataset.bannerTheme);
       bannerThemesOpen = false;
       rerender();
+      setBannerTarget(1);
     });
   });
   const customizeBtn = root.querySelector('#banner-customize-btn');
   if (customizeBtn) {
     customizeBtn.addEventListener('click', () => { bannerThemesOpen = !bannerThemesOpen; rerender(); });
+  }
+  const pickerClose = root.querySelector('#banner-picker-close');
+  if (pickerClose) {
+    pickerClose.addEventListener('click', () => { bannerThemesOpen = false; rerender(); });
+  }
+  const pickerModal = root.querySelector('#banner-picker-modal');
+  if (pickerModal) {
+    pickerModal.addEventListener('click', (e) => {
+      if (e.target === pickerModal) { bannerThemesOpen = false; rerender(); }
+    });
+  }
+  const collapseBtn = root.querySelector('#banner-collapse-btn');
+  if (collapseBtn) {
+    collapseBtn.addEventListener('click', () => setBannerTarget(0));
   }
   const bannerExamToggle = root.querySelector('#banner-exam-toggle');
   if (bannerExamToggle) {
