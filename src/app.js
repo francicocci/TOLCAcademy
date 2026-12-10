@@ -1,14 +1,14 @@
 import { store, computeLevelInfo } from './state/store.js';
-import { renderDashboard, renderLearnView, wireDashboardAndLearnEvents } from './components/DashboardAndLearn.js?v=32';
-import { renderSanctuaryView, wireSanctuaryEvents } from './components/SanctuaryView.js?v=32';
-import { wireDragonRoomAnimations } from './components/DragonArt.js?v=32';
-import { renderExamView, wireExamEvents, ensureExamTimer } from './components/ExamSimulator.js?v=32';
-import { renderStatsView, wireStatsEvents } from './components/StatsView.js?v=32';
-import { renderLeagueView } from './components/LeagueView.js?v=32';
+import { renderDashboard, renderLearnView, wireDashboardAndLearnEvents } from './components/DashboardAndLearn.js?v=33';
+import { renderSanctuaryView, wireSanctuaryEvents } from './components/SanctuaryView.js?v=33';
+import { wireDragonRoomAnimations } from './components/DragonArt.js?v=33';
+import { renderExamView, wireExamEvents, ensureExamTimer } from './components/ExamSimulator.js?v=33';
+import { renderStatsView, wireStatsEvents } from './components/StatsView.js?v=33';
+import { renderLeagueView } from './components/LeagueView.js?v=33';
 import { renderBillingView, wireBillingEvents, selectCheckoutPlan } from './components/BillingView.js';
-import { renderBuilderView, wireBuilderEvents } from './components/ModuleBuilder.js?v=32';
+import { renderBuilderView, wireBuilderEvents } from './components/ModuleBuilder.js?v=33';
 import { renderAssetsDrawer, wireAssetsEvents } from './components/AssetsDrawer.js';
-import { isTesterModeEnabled, renderTesterBar, wireTesterBarEvents, toggleTesterBar } from './components/TesterBar.js?v=32';
+import { isTesterModeEnabled, renderTesterBar, wireTesterBarEvents, toggleTesterBar } from './components/TesterBar.js?v=33';
 
 const root = document.getElementById('app');
 
@@ -181,7 +181,7 @@ function render() {
 
   if (state.activeExam) {
     ensureExamTimer(null, () => {
-      import('./components/ExamSimulator.js?v=32').then(m => m.gradeAndFinishExam());
+      import('./components/ExamSimulator.js?v=33').then(m => m.gradeAndFinishExam());
     });
   }
 

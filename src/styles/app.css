@@ -4923,3 +4923,379 @@ body[data-mode="serious"] .card {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* ========================================================================
+   COZY MODE — STAGE OVERLAYS (Sanctuary immersive room)
+   ======================================================================== */
+.stage-overlay {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 15;
+  transition: opacity var(--motion-med), pointer-events var(--motion-med);
+}
+.pet-sim-stage.focus-mode .stage-overlay {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.stage-overlay-top {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  right: 12px;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  pointer-events: auto;
+  z-index: 20;
+}
+.pet-sim-stage.focus-mode .stage-overlay-top {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.stage-overlay-title {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.stage-dragon-name {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.1rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text);
+  text-shadow: 0 2px 8px rgba(0,0,0,0.7), 0 0 1px rgba(0,0,0,0.9);
+  line-height: 1.2;
+}
+.stage-trait-row {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.stage-trait-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 10px;
+  font-family: var(--font-ui);
+  font-size: 0.7rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  background: rgba(22,16,18,0.7);
+  color: var(--text-muted);
+  border-radius: var(--radius-full);
+  backdrop-filter: blur(6px);
+  border: 1px solid rgba(246,228,193,0.12);
+}
+.stage-trait-mood {
+  background: rgba(242,159,46,0.2);
+  color: var(--tertiary);
+  border-color: rgba(242,159,46,0.35);
+}
+
+.stage-overlay-vitals {
+  display: flex;
+  gap: 6px;
+}
+.stage-vital-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 12px;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: var(--primary-on);
+  background: var(--primary);
+  border-radius: var(--radius-full);
+  box-shadow: var(--shadow-soft);
+}
+.stage-vital-pill .material-symbols-outlined {
+  font-size: 14px;
+}
+
+.stage-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px;
+  font-family: var(--font-ui);
+  font-size: 0.78rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  background: rgba(22,16,18,0.7);
+  color: var(--text);
+  border-radius: var(--radius-full);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(246,228,193,0.1);
+  box-shadow: var(--shadow-soft);
+}
+.stage-pill-icon {
+  width: 16px;
+  height: 16px;
+  image-rendering: pixelated;
+}
+.stage-pill-exam {
+  background: var(--primary);
+  color: var(--primary-on);
+  border-color: transparent;
+  box-shadow: var(--card-glow);
+}
+
+.stage-tap-zone {
+  position: absolute;
+  inset: 0;
+  cursor: pointer;
+  z-index: 10;
+  background: transparent;
+}
+
+.stage-focus-dock {
+  position: absolute;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 10px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--motion-med), pointer-events var(--motion-med);
+  z-index: 22;
+}
+.pet-sim-stage.focus-mode .stage-focus-dock {
+  opacity: 1;
+  pointer-events: auto;
+}
+.stage-focus-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 10px 16px;
+  font-family: var(--font-ui);
+  font-size: 0.65rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text);
+  background: rgba(22,16,18,0.85);
+  border-radius: var(--radius-xl);
+  border: 1px solid rgba(246,228,193,0.12);
+  backdrop-filter: blur(10px);
+  box-shadow: var(--shadow-soft);
+  cursor: pointer;
+  transition: transform var(--motion-fast), box-shadow var(--motion-fast);
+}
+.stage-focus-btn .material-symbols-outlined {
+  font-size: 22px;
+  color: var(--tertiary);
+}
+.stage-focus-btn:active {
+  transform: scale(0.96);
+}
+
+.stage-reaction-pill {
+  position: fixed;
+  transform: translate(-50%, -140%);
+  padding: 6px 14px;
+  font-family: var(--font-display);
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--primary-on);
+  background: var(--primary);
+  border-radius: var(--radius-full);
+  box-shadow: var(--card-glow);
+  pointer-events: none;
+  z-index: 9999;
+  animation: stageReactionFloat 1.2s ease-out forwards;
+}
+@keyframes stageReactionFloat {
+  0% { opacity: 1; transform: translate(-50%, -140%) scale(1); }
+  100% { opacity: 0; transform: translate(-50%, -220%) scale(0.95); }
+}
+
+.stage-vignette-top,
+.stage-vignette-bottom {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 40%;
+  pointer-events: none;
+  z-index: 12;
+}
+.stage-vignette-top {
+  top: 0;
+  background: linear-gradient(180deg, rgba(22,16,18,0.55) 0%, transparent 100%);
+}
+.stage-vignette-bottom {
+  bottom: 0;
+  background: linear-gradient(0deg, rgba(22,16,18,0.55) 0%, transparent 100%);
+}
+
+.stage-night-veil {
+  position: absolute;
+  inset: 0;
+  background: rgba(22,16,18,0.65);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 1.2s ease;
+  z-index: 14;
+}
+.pet-sim-stage.sleep-dim .stage-night-veil {
+  opacity: 1;
+}
+
+/* ========================================================================
+   COZY MODE — QUESTION OF THE DAY CARD
+   ======================================================================== */
+.qotd-card {
+  background: var(--bg-card);
+  border-radius: var(--radius-xl);
+  padding: 18px;
+  box-shadow: var(--shadow-card), var(--card-glow);
+  border: 1px solid rgba(246,228,193,0.08);
+}
+.qotd-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+}
+.qotd-topic-chip {
+  font-family: var(--font-ui);
+  font-size: 0.65rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--primary);
+  background: var(--primary-container);
+  padding: 3px 10px;
+  border-radius: var(--radius-full);
+}
+.qotd-question {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.05rem;
+  color: var(--text);
+  line-height: 1.35;
+  margin-bottom: 14px;
+}
+.qotd-options {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 8px;
+}
+@media (min-width: 560px) {
+  .qotd-options {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+.qotd-opt {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px 16px;
+  font-family: var(--font-ui);
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--text);
+  background: var(--bg);
+  border: 1px solid rgba(246,228,193,0.12);
+  border-radius: var(--radius-full);
+  cursor: pointer;
+  transition: background var(--motion-fast), border-color var(--motion-fast), box-shadow var(--motion-fast), transform var(--motion-fast);
+}
+.qotd-opt:hover:not(:disabled) {
+  background: var(--low);
+  border-color: var(--primary);
+}
+.qotd-opt:active:not(:disabled) {
+  transform: scale(0.98);
+}
+.qotd-opt:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+.qotd-opt-correct {
+  background: rgba(34,197,94,0.15) !important;
+  border-color: #22c55e !important;
+  color: #4ade80;
+  box-shadow: 0 0 16px rgba(34,197,94,0.25);
+}
+.qotd-opt-wrong {
+  background: rgba(239,68,68,0.15) !important;
+  border-color: #ef4444 !important;
+  color: #f87171;
+  box-shadow: 0 0 16px rgba(239,68,68,0.25);
+}
+.qotd-opt-dim {
+  opacity: 0.55;
+}
+.qotd-feedback {
+  margin-top: 12px;
+  padding: 10px 14px;
+  font-family: var(--font-ui);
+  font-size: 0.85rem;
+  font-weight: 600;
+  border-radius: var(--radius-lg);
+  display: none;
+  align-items: center;
+  gap: 8px;
+}
+.qotd-feedback.good {
+  display: flex;
+  background: rgba(34,197,94,0.12);
+  color: #4ade80;
+  border: 1px solid rgba(34,197,94,0.25);
+}
+.qotd-feedback.bad {
+  display: flex;
+  background: rgba(239,68,68,0.12);
+  color: #f87171;
+  border: 1px solid rgba(239,68,68,0.25);
+}
+.qotd-solved-correct .qotd-feedback.good,
+.qotd-solved-wrong .qotd-feedback.bad {
+  display: flex;
+}
+
+/* ========================================================================
+   COZY MODE — MOBILE READABILITY (max-width: 720px + data-device=mobile)
+   ======================================================================== */
+@media (max-width: 720px) {
+  body[data-device="mobile"] .stage-dragon-name {
+    font-size: 1.3rem;
+  }
+  body[data-device="mobile"] .stage-trait-pill {
+    font-size: 0.75rem;
+    padding: 3px 12px;
+  }
+  body[data-device="mobile"] .stage-vital-pill {
+    font-size: 0.75rem;
+    padding: 6px 14px;
+  }
+  body[data-device="mobile"] .stage-focus-btn {
+    padding: 12px 20px;
+    font-size: 0.7rem;
+  }
+  body[data-device="mobile"] .stage-focus-btn .material-symbols-outlined {
+    font-size: 26px;
+  }
+  body[data-device="mobile"] .qotd-question {
+    font-size: 1.15rem;
+  }
+  body[data-device="mobile"] .qotd-opt {
+    font-size: 0.95rem;
+    padding: 14px 18px;
+  }
+  body[data-device="mobile"] .qotd-feedback {
+    font-size: 0.9rem;
+    padding: 12px 16px;
+  }
+}
