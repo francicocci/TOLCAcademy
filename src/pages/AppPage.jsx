@@ -324,6 +324,7 @@ function DragonGlance() {
           </button>
         )}
         <button type="button" className="btn btn-sm" onClick={() => navigate('sanctuary')}>Visit Sanctuary →</button>
+        <button type="button" className="btn btn-sm" onClick={() => navigate('qotd')}>Question of the Day</button>
       </div>
     </article>
   );
@@ -355,7 +356,16 @@ function AssetsDrawer() {
     if (ref.current && state.assetsDrawerOpen) wireAssetsEvents(ref.current, () => {});
   }, [html, state.assetsDrawerOpen]);
   if (!state.assetsDrawerOpen) return null;
-  return <aside ref={ref} dangerouslySetInnerHTML={{ __html: html }} />;
+  return (
+    <aside
+      ref={ref}
+      onClick={(e) => {
+        // Legacy close button (✕) was only wired in the old global handler — wire it here so X closes the drawer/calculator.
+        if (e.target.closest?.('[data-action="close-assets"]')) usePrepStore.getState().toggleAssetsDrawer(false);
+      }}
+      dangerouslySetInnerHTML={{ __html: html }}
+    />
+  );
 }
 
 export default function AppPage({ goLanding, goAbout }) {
@@ -501,6 +511,7 @@ export default function AppPage({ goLanding, goAbout }) {
                   <button type="button" className="nav-more-item" onClick={() => { setMoreOpen(false); goLanding(); }}>Landing Page</button>
                   <button type="button" className="nav-more-item" onClick={() => { setMoreOpen(false); goAbout(); }}>About Us</button>
                   <button type="button" className="nav-more-item" onClick={() => { setMoreOpen(false); navigate('league'); }}>League</button>
+                  <button type="button" className="nav-more-item" onClick={() => { setMoreOpen(false); navigate('qotd'); }}>Question of the Day</button>
                   <button type="button" className="nav-more-item" onClick={() => { setMoreOpen(false); navigate('billing'); }}>Plans &amp; Tracks</button>
                   <button type="button" className="nav-more-item" onClick={() => { setMoreOpen(false); navigate('builder'); }}>Add Questions</button>
                 </div>
@@ -508,15 +519,6 @@ export default function AppPage({ goLanding, goAbout }) {
             </div>
           </nav>
           <div className="header-actions">
-            {!inExam && (
-              <>
-                <button type="button" className={`asset-trigger-btn ${state.assetsDrawerOpen && state.activeAssetTab === 'formulas' ? 'active' : ''}`}
-                  onClick={() => (state.assetsDrawerOpen && state.activeAssetTab === 'formulas' ? toggleAssetsDrawer(false) : toggleAssetsDrawer(true, 'formulas'))}>Formulas</button>
-                <button type="button" className={`asset-trigger-btn ${state.assetsDrawerOpen && state.activeAssetTab !== 'formulas' ? 'active' : ''}`}
-                  title={isIb ? 'Graphing Calculator (GDC)' : 'Calculator'}
-                  onClick={() => (state.assetsDrawerOpen && state.activeAssetTab !== 'formulas' ? toggleAssetsDrawer(false) : toggleAssetsDrawer(true, 'calculator'))}>Tools</button>
-              </>
-            )}
             <div className="exam-mode-toggle mode-segmented" role="group" aria-label="Exam mode">
               <button type="button" className={`mode-seg${!serious ? ' is-active' : ''}`} aria-pressed={!serious} disabled={state.examInProgress} title={state.examInProgress ? 'Locked until you submit or leave the exam' : 'Dragon Mode (Alt+M)'} onClick={() => setMode('gamified')}>Dragon</button>
               <button type="button" className={`mode-seg${serious ? ' is-active' : ''}`} aria-pressed={serious} disabled={state.examInProgress} title={state.examInProgress ? 'Locked until you submit or leave the exam' : 'Serious Exam Mode (Alt+M)'} onClick={() => setMode('serious')}>Serious</button>
@@ -527,7 +529,7 @@ export default function AppPage({ goLanding, goAbout }) {
 
       <main className={`main-wrap ${state.assetsDrawerOpen ? 'with-drawer' : ''}`}>
         <h1 style={{ position: 'absolute', width: 1, height: 1, overflow: 'hidden', clip: 'rect(0 0 0 0)', whiteSpace: 'nowrap' }}>
-          {{ dashboard: 'Overview', learn: 'Learn', sanctuary: 'Sanctuary', exam: 'Exam', stats: 'Stats', league: 'League', billing: 'Plans', builder: 'Question Builder' }[effectiveView] || 'PrepDragon'}
+          {{ dashboard: 'Overview', learn: 'Learn', sanctuary: 'Sanctuary', exam: 'Exam', stats: 'Stats', league: 'League', billing: 'Plans', builder: 'Question Builder', qotd: 'Question of the Day' }[effectiveView] || 'PrepDragon'}
         </h1>
         <div>
           {effectiveView === 'dashboard' && (
@@ -536,9 +538,15 @@ export default function AppPage({ goLanding, goAbout }) {
               <div inert={wizardActive || undefined} aria-hidden={wizardActive || undefined}>
                 {!serious && <div style={{ marginBottom: 16 }}><DragonGlance /></div>}
                 <div style={{ marginBottom: 20 }}><PathRoadmap /></div>
-                <QotdCard />
               </div>
             </>
+          )}
+          {effectiveView === 'qotd' && (
+            <div>
+              <h2 style={{ marginTop: 0 }}>Question of the Day</h2>
+              <p className="muted-sm">One daily question — correct earns +25 XP, any attempt earns Effort XP. It refreshes every midnight.</p>
+              <QotdCard />
+            </div>
           )}
           {effectiveView === 'learn' && <LearnView />}
           {effectiveView === 'sanctuary' && !serious && <SanctuarySection />}
@@ -550,7 +558,7 @@ export default function AppPage({ goLanding, goAbout }) {
         </div>
         <AssetsDrawer />
       </main>
-      {(effectiveView === 'exam' || effectiveView === 'learn') && (
+      {effectiveView !== 'sanctuary' && (
         <button
           type="button"
           className="fab-tools"
@@ -575,8 +583,7 @@ export default function AppPage({ goLanding, goAbout }) {
           <button type="button" className="mobile-more-item" onClick={() => { setMobileMoreOpen(false); navigate('league'); }}>League</button>
           <button type="button" className="mobile-more-item" onClick={() => { setMobileMoreOpen(false); navigate('billing'); }}>Plans &amp; Tracks</button>
           <button type="button" className="mobile-more-item" onClick={() => { setMobileMoreOpen(false); navigate('builder'); }}>Add Questions</button>
-          <button type="button" className="mobile-more-item" onClick={() => { setMobileMoreOpen(false); toggleAssetsDrawer(true, 'formulas'); }}>Formulas</button>
-          <button type="button" className="mobile-more-item" onClick={() => { setMobileMoreOpen(false); toggleAssetsDrawer(true, 'calculator'); }}>{isIb ? 'Graphing Calculator (GDC)' : 'Calculator'}</button>
+          <button type="button" className="mobile-more-item" onClick={() => { setMobileMoreOpen(false); navigate('qotd'); }}>Question of the Day</button>
           <button type="button" className="mobile-more-item" onClick={() => { setMobileMoreOpen(false); goLanding(); }}>Landing Page</button>
           <button type="button" className="mobile-more-item" onClick={() => { setMobileMoreOpen(false); goAbout(); }}>About Us</button>
         </div>

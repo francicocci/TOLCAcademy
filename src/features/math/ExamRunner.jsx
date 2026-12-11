@@ -368,7 +368,6 @@ export default function ExamRunner() {
           ? <button type="button" className="btn btn-sm" onClick={() => setQIndex((i) => i + 1)}>Next →</button>
           : <button type="button" className="btn btn-sm btn-primary" onClick={() => setPhase('confirm')}>Review &amp; submit</button>}
         <span className="muted-sm" style={{ alignSelf: 'center' }}>{answeredCount}/{questions.length} answered · autosaved · A–F answer · ←/→ move</span>
-        <button type="button" className="btn btn-sm" onClick={() => toggleAssetsDrawer(true, 'formulas')}>Formulas</button>
         <button type="button" className="btn btn-sm" style={{ marginLeft: 'auto' }} onClick={() => setPhase('leaveconfirm')}>Leave exam</button>
       </div>
 

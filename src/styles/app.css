@@ -6982,3 +6982,31 @@ body[data-device="mobile"] .sanctuary-arrange-bar {
 .mobile-more-item:hover {
   background: var(--bg-subtle);
 }
+
+/* Roadmap background + connectors + centering (fix: artwork was multiply-darkened invisible) */
+.path-roadmap {
+  background-blend-mode: normal;
+  background-color: rgba(12, 10, 24, 0.06);
+  background-position: center top;
+  box-shadow: inset 0 0 40px rgba(20, 14, 8, 0.12);
+}
+.path-item { --off: 0px; }
+.path-item::after {
+  content: '';
+  position: absolute;
+  left: calc(50% + var(--off));
+  top: 66px;
+  height: calc(100% - 60px);
+  border-left: 5px dotted color-mix(in srgb, #7a5230 70%, transparent);
+  transform: translateX(-50%);
+  z-index: 0;
+  pointer-events: none;
+}
+.path-item:last-child::after { display: none; }
+.path-node-wrap { position: relative; z-index: 2; }
+.path-caption { transform: translateX(var(--off)); position: relative; z-index: 2; }
+.path-node svg { display: block; margin: auto; }
+
+/* Single overlay tools toggle (FAB): reachable everywhere, sits above mobile tab bar */
+.fab-tools { bottom: 24px; }
+body[data-device="mobile"] .fab-tools { bottom: calc(86px + env(safe-area-inset-bottom, 0px)); }

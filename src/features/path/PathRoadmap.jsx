@@ -70,7 +70,7 @@ export default function PathRoadmap() {
               const isCurrent = recommended?.id === s.id;
               const off = offsetById.get(s.id) ?? 0;
               return (
-                <li key={s.id} className="path-item">
+                <li key={s.id} className="path-item" style={{ '--off': `${off}px` }}>
                   <div className="path-node-wrap" style={{ transform: `translateX(${off}px)` }}>
                     {isCurrent && <span className="path-start-bubble">START</span>}
                     {!serious && isCurrent && <img className="path-mascot" src="./assets/sprites/icon-dragon-head-cut.png?v=1" alt="" aria-hidden="true" />}
