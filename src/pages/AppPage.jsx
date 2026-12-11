@@ -550,6 +550,22 @@ export default function AppPage({ goLanding, goAbout }) {
         </div>
         <AssetsDrawer />
       </main>
+      {(effectiveView === 'exam' || effectiveView === 'learn') && (
+        <button
+          type="button"
+          className="fab-tools"
+          aria-expanded={state.assetsDrawerOpen}
+          aria-label={state.assetsDrawerOpen ? 'Close calculator and formulas' : state.examCalcLocked ? 'Open formulas (calculator locked in this section)' : 'Open calculator and formulas'}
+          title={state.examCalcLocked ? 'Formulas (calculator locked)' : 'Calculator & formulas'}
+          onClick={() => (state.assetsDrawerOpen ? toggleAssetsDrawer(false) : toggleAssetsDrawer(true, state.examCalcLocked ? 'formulas' : 'calculator'))}
+        >
+          {state.assetsDrawerOpen ? (
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg>
+          ) : (
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2" /><path d="M8.5 7.5h7" /><path d="M8.5 12h.01M12 12h.01M15.5 12h.01M8.5 15.5h.01M12 15.5h.01M15.5 15.5h.01" /></svg>
+          )}
+        </button>
+      )}
       {testerEnabled && !inExam && (
         <LegacyMount emptyOk render={renderTesterBar} wire={(root) => wireTesterBarEvents(root, () => setTesterTick((n) => n + 1))} label="Beta tester tools" />
       )}

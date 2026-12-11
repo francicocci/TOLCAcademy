@@ -317,17 +317,17 @@ export default function ExamRunner() {
       <div style={{ position: 'sticky', top: 8, zIndex: 5, background: 'var(--bg-card)', border: '1px solid var(--border)', borderRadius: 12, padding: '10px 14px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, flexWrap: 'wrap', marginBottom: 12 }}>
         <strong>{track?.shortName}</strong>
         {state.mode === 'serious' && <span className="chip">Serious Exam Mode — timed</span>}
+        {!q.sectionCalc && <span className="chip">No calculator</span>}
         <span className="muted-sm">{q.sectionName} · Question {qIndex + 1} of {questions.length} · {answeredCount}/{questions.length} answered</span>
-        <button type="button" className="btn btn-sm" onClick={() => toggleAssetsDrawer(true, 'formulas')}>Formulas</button>
         <span aria-label={`${Math.floor(left / 60)} minutes ${left % 60} seconds remaining`} style={{ fontWeight: 800, color: left < 60 ? 'var(--danger)' : 'inherit', fontFamily: 'var(--font-mono)' }}>⏱ {fmt(left)}</span>
       </div>
 
       <article className="card" style={{ marginBottom: 12 }}>
         <div ref={questionRef} tabIndex={-1} style={{ outline: 'none' }}>
-          <p style={{ fontSize: '1.05rem' }}><strong>Q{qIndex + 1}.</strong> <MathText>{q.prompt}</MathText></p>
+          <p style={{ fontSize: '1.05rem' }}><strong style={{ marginRight: 8 }}>Q{qIndex + 1}.</strong><MathText>{q.prompt}</MathText></p>
         </div>
         {qIndex === 0 && <p className="muted-sm" style={{ margin: '0 0 4px' }}>Taps record instantly in the exam — tap another option to change your answer before time runs out.</p>}
-        <div className="options-grid" style={{ marginTop: 10 }}>
+        <div className="exam-options" style={{ marginTop: 10 }}>
           {(displayCorrect.get(q.id)?.options || q.options).map((opt, oi) => (
             <button key={opt} type="button" className={`opt-chip ${answers[qIndex] === oi ? 'selected' : ''}`}
               aria-pressed={answers[qIndex] === oi} aria-keyshortcuts={LETTERS[oi]}
@@ -337,8 +337,10 @@ export default function ExamRunner() {
             </button>
           ))}
         </div>
-        {/* Question navigator, grouped by section (F11) */}
-        <div style={{ marginTop: 12 }} aria-label="Question navigator">
+      </article>
+
+      {/* Question navigator, grouped by section — outside the question card */}
+      <nav style={{ marginTop: 4, marginBottom: 12 }} aria-label="Question navigator">
           <p className="muted-sm" style={{ margin: '0 0 8px' }}>✓ answered · orange = current question · A–F answer · ←/→ move</p>
           {questions.reduce((groups, cur, i) => {
             const last = groups[groups.length - 1];
@@ -349,15 +351,14 @@ export default function ExamRunner() {
             <div key={g.name} style={{ display: 'flex', gap: 6, flexWrap: 'wrap', alignItems: 'center', marginBottom: 6 }}>
               <span className="muted-sm" style={{ minWidth: 110 }}>{g.name.replace(/\s*\(\d+ Qs\)/, '')} ({g.items.length})</span>
               {g.items.map((i) => (
-                <button key={i} type="button" className={`btn btn-sm ${i === qIndex ? 'btn-primary' : ''} ${answers[i] !== undefined && i !== qIndex ? 'exam-nav-answered' : ''}`}
+                <button key={i} type="button" className={`btn btn-sm exam-nav-btn ${i === qIndex ? 'btn-primary' : ''} ${answers[i] !== undefined && i !== qIndex ? 'exam-nav-answered' : ''}`}
                   aria-label={`Question ${i + 1}${answers[i] !== undefined ? ', answered' : ', skipped'}`}
                   aria-current={i === qIndex ? 'true' : undefined}
                   onClick={() => setQIndex(i)}>{answers[i] !== undefined ? `${i + 1} ✓` : i + 1}</button>
               ))}
             </div>
           ))}
-        </div>
-      </article>
+      </nav>
 
       {/* Sticky bottom action bar */}
       <div style={{ position: 'sticky', bottom: 76, zIndex: 5, display: 'flex', gap: 8, flexWrap: 'wrap', background: 'var(--bg-card)', border: '1px solid var(--border)', borderRadius: 12, padding: 10 }}>
@@ -366,13 +367,7 @@ export default function ExamRunner() {
           ? <button type="button" className="btn btn-sm" onClick={() => setQIndex((i) => i + 1)}>Next →</button>
           : <button type="button" className="btn btn-sm btn-primary" onClick={() => setPhase('confirm')}>Review &amp; submit</button>}
         <span className="muted-sm" style={{ alignSelf: 'center' }}>{answeredCount}/{questions.length} answered · autosaved · A–F answer · ←/→ move</span>
-        {q.sectionCalc
-          ? <button type="button" className="btn btn-sm" onClick={() => toggleAssetsDrawer(true, 'calculator')}>Calculator/GDC</button>
-          : (
-            <>
-              <button type="button" className="btn btn-sm" disabled>Calculator locked</button>
-            </>
-          )}
+        <button type="button" className="btn btn-sm" onClick={() => toggleAssetsDrawer(true, 'formulas')}>Formulas</button>
         <button type="button" className="btn btn-sm" style={{ marginLeft: 'auto' }} onClick={() => setPhase('leaveconfirm')}>Leave exam</button>
       </div>
 
