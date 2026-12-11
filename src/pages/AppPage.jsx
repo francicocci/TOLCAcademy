@@ -18,6 +18,7 @@ import ExamRunner from '../features/math/ExamRunner.jsx';
 import MathText from '../components/MathText.jsx';
 import { shuffleOptions } from '../utils/shuffleOptions.js';
 import OnboardingWizard from '../features/onboarding/OnboardingWizard.jsx';
+import PathRoadmap from '../features/path/PathRoadmap.jsx';
 import StatsView from '../features/stats/StatsView.jsx';
 
 const TABS = [
@@ -40,6 +41,7 @@ function QotdCard() {
   );
   const [picked, setPicked] = useState(state.qotd?.answeredIdx ?? null);
   const [sel, setSel] = useState(state.qotd?.answeredIdx ?? null);
+  const [showExpl, setShowExpl] = useState(false);
   const done = qotdCompletedToday(state.qotd);
   // Select-then-Check (F6): tap selects, Check records — no misclick locks.
   const choose = (i) => {
@@ -60,7 +62,7 @@ function QotdCard() {
         {displayed.options.map((opt, i) => {
           const revealed = done || picked !== null;
           const isRight = revealed && i === displayed.correctIndex;
-          const isWrongPick = revealed && picked === i && i !== qotd.answerIdx;
+          const isWrongPick = revealed && picked === i && i !== displayed.correctIndex;
           return (
             <button key={String(opt)} type="button" className={`opt-chip ${isRight ? 'is-correct' : ''} ${isWrongPick ? 'is-wrong-pick' : ''} ${!revealed && sel === i ? 'selected' : ''}`}
               aria-pressed={!revealed && sel === i}
@@ -79,7 +81,13 @@ function QotdCard() {
       {(done || picked !== null) && (
         <div className={`mq-feedback ${picked === displayed.correctIndex || (done && state.qotd?.correct) ? 'is-correct' : 'is-wrong'}`}>
           <div style={{ minWidth: 0 }}>
-            <MathText as="p" style={{ margin: 0 }}>{qotd.explanation}</MathText>
+            <p style={{ margin: 0, fontWeight: 700 }}>
+              {picked === displayed.correctIndex || (done && state.qotd?.correct) ? 'Correct — great work!' : 'Not quite — Effort XP earned.'}
+            </p>
+            {showExpl && <MathText as="p" style={{ margin: '6px 0 0' }}>{qotd.explanation}</MathText>}
+            <button type="button" className="btn btn-sm mq-solution-toggle" aria-expanded={showExpl} onClick={() => setShowExpl((v) => !v)}>
+              {showExpl ? 'Hide explanation' : 'Show explanation'}
+            </button>
           </div>
         </div>
       )}
@@ -226,18 +234,29 @@ function SanctuarySection() {
   );
 }
 
-/** Slim dragon glance for Overview (distilled F17): status only — care/shop live in Sanctuary. */
+/** Compact status strip for Overview: one clear next action first; the
+ *  roadmap below is the learning hierarchy, care lives in Sanctuary. */
 function DragonGlance() {
   const state = usePrepStore((s) => s.state);
-  const { careForDragon, navigate } = usePrepStore.getState();
+  const { navigate } = usePrepStore.getState();
   const d = state.dragon;
   const lvl = computeLevelInfo(d.xp, d.species);
+  const next = getAllSkills(state.selectedTrackId).find((sk) => state.mastery[sk.id]?.level !== 'mastered');
   return (
-    <article className="card">
-      <span className="card-tag">Your dragon</span>
-      <div className="xp-row"><span>{d.name} · Lv {lvl.level} {lvl.stage.name}</span><strong>{d.xp} XP</strong></div>
-      <div className="xp-bar"><div className="xp-fill" style={{ width: `${lvl.pct}%` }} /></div>
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12, marginBottom: 8 }}>
+    <article className="card overview-status">
+      <div className="overview-status-top">
+        <div style={{ minWidth: 0 }}>
+          <span className="card-tag">Your dragon</span>
+          <h3 style={{ margin: '2px 0 6px' }}>{d.name} · Lv {lvl.level} {lvl.stage.name}</h3>
+          <div className="xp-bar" style={{ maxWidth: 280 }} role="progressbar" aria-label="Level progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow={Math.round(lvl.pct)}><div className="xp-fill" style={{ width: `${lvl.pct}%` }} /></div>
+        </div>
+        <div className="overview-status-pills">
+          <span className="tool-pill">{d.starberries} berries</span>
+          <span className="tool-pill">{d.essence} essence</span>
+          <span className="tool-pill">Daily {d.daily?.solved ?? 0}/{d.daily?.goal ?? 5}</span>
+        </div>
+      </div>
+      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 24, margin: '10px 0' }}>
         {[['Bond', d.bond], ['Energy', d.energy]].map(([label, v]) => (
           <div key={label}>
             <div className="progress-meta"><span>{label}</span><strong>{Math.round(v)}%</strong></div>
@@ -247,22 +266,13 @@ function DragonGlance() {
           </div>
         ))}
       </div>
-      <p style={{ display: 'flex', gap: 8, flexWrap: 'wrap', margin: '0 0 10px' }}>
-        <span className="tool-pill">{d.starberries} berries</span>
-        <span className="tool-pill">{d.essence} essence</span>
-        <span className="tool-pill">Daily quest {d.daily?.solved ?? 0}/{d.daily?.goal ?? 5}</span>
-      </p>
       <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-        {(() => {
-          const next = getAllSkills(state.selectedTrackId).find((sk) => state.mastery[sk.id]?.level !== 'mastered');
-          return next ? (
-            <button type="button" className="btn btn-sm btn-primary" onClick={() => navigate('learn', { trackId: state.selectedTrackId, skillId: next.id })}>
-              Continue learning: {next.title} →
-            </button>
-          ) : null;
-        })()}
+        {next && (
+          <button type="button" className="btn btn-sm btn-primary" onClick={() => navigate('learn', { trackId: state.selectedTrackId, skillId: next.id })}>
+            Continue learning: {next.title} →
+          </button>
+        )}
         <button type="button" className="btn btn-sm" onClick={() => navigate('sanctuary')}>Visit Sanctuary →</button>
-        <button type="button" className="btn btn-sm" onClick={() => careForDragon('pet')}>Pet {d.name}</button>
       </div>
     </article>
   );
@@ -304,6 +314,30 @@ export default function AppPage({ goLanding, goAbout }) {
   const serious = state.mode === 'serious';
   const isIb = String(state.selectedTrackId || '').startsWith('ib-');
   const lvl = computeLevelInfo(state.dragon.xp, state.dragon.species);
+  const nextSkill = getAllSkills(state.selectedTrackId).find((sk) => state.mastery[sk.id]?.level !== 'mastered');
+  const [profileOpen, setProfileOpen] = useState(false);
+  const [moreOpen, setMoreOpen] = useState(false);
+  const profileRef = useRef(null);
+  const moreRef = useRef(null);
+  const profileBtnRef = useRef(null);
+  const moreBtnRef = useRef(null);
+
+  // Header menus: close on outside click; Escape closes and refocuses the button.
+  useEffect(() => {
+    if (!profileOpen && !moreOpen) return undefined;
+    const onDown = (e) => {
+      if (profileRef.current && !profileRef.current.contains(e.target)) setProfileOpen(false);
+      if (moreRef.current && !moreRef.current.contains(e.target)) setMoreOpen(false);
+    };
+    const onKey = (e) => {
+      if (e.key !== 'Escape') return;
+      if (profileOpen) { setProfileOpen(false); profileBtnRef.current?.focus(); }
+      if (moreOpen) { setMoreOpen(false); moreBtnRef.current?.focus(); }
+    };
+    document.addEventListener('mousedown', onDown);
+    document.addEventListener('keydown', onKey);
+    return () => { document.removeEventListener('mousedown', onDown); document.removeEventListener('keydown', onKey); };
+  }, [profileOpen, moreOpen]);
 
   useEffect(() => { document.body.setAttribute('data-mode', state.mode); }, [state.mode]);
   useEffect(() => {
@@ -322,13 +356,60 @@ export default function AppPage({ goLanding, goAbout }) {
       <header className="top-header">
         <div className="header-inner">
           <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-            <button type="button" className="brand" onClick={() => navigate('dashboard')} aria-label="PrepDragon home" style={{ background: 'none', border: 0, font: 'inherit', color: 'inherit', textAlign: 'left', cursor: 'pointer', padding: 0 }}>
-              <img className="brand-mark" src="./assets/brand/prepdragon-logo.png" alt="PrepDragon logo" style={{ objectFit: 'cover', padding: 0 }} />
-              <div>
-                <div className="brand-title">PrepDragon</div>
-                <div className="brand-sub">{serious ? 'Serious Mode' : `Lv ${lvl.level} ${state.dragon.name} · ${state.dragon.xp} XP`}</div>
-              </div>
-            </button>
+            <div className="profile-menu-wrap" ref={profileRef}>
+              <button ref={profileBtnRef} type="button" className="profile-avatar-btn" aria-haspopup="menu" aria-expanded={profileOpen}
+                aria-label={serious ? 'Profile — Serious Exam Mode' : `Your dragon ${state.dragon.name}, level ${lvl.level} — open profile`}
+                onClick={() => { setProfileOpen((v) => !v); setMoreOpen(false); }}>
+                {serious ? (
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4" /><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5" /></svg>
+                ) : (
+                  <img className="profile-avatar-img" src="./assets/sprites/icon-dragon-head-cut.png?v=1" alt="" />
+                )}
+                {!serious && <span className="profile-level-badge" aria-hidden="true">{lvl.level}</span>}
+              </button>
+              {profileOpen && (
+                <div className="profile-panel" role="menu" aria-label="Your profile">
+                  {serious ? (
+                    <>
+                      <div className="profile-panel-head">
+                        <div>
+                          <strong>Serious Exam Mode</strong>
+                          <div className="muted-sm">{state.selectedTrackId ? String(state.selectedTrackId).toUpperCase() : ''} · distraction-free</div>
+                        </div>
+                      </div>
+                      <div style={{ display: 'flex', flexDirection: 'column', gap: 2, marginTop: 10 }}>
+                        <button type="button" className="profile-action profile-action--primary" onClick={() => { setProfileOpen(false); navigate('learn', { trackId: state.selectedTrackId, skillId: nextSkill?.id }); }}>Continue learning</button>
+                        <button type="button" className="profile-action" onClick={() => { setProfileOpen(false); navigate('stats'); }}>View statistics</button>
+                        <button type="button" className="profile-action" onClick={() => { setProfileOpen(false); navigate('exam'); }}>Take an exam</button>
+                      </div>
+                    </>
+                  ) : (
+                    <>
+                      <div className="profile-panel-head">
+                        <img className="profile-panel-avatar" src="./assets/sprites/icon-dragon-head-cut.png?v=1" alt="" />
+                        <div style={{ minWidth: 0 }}>
+                          <strong>{state.dragon.name}</strong>
+                          <div className="muted-sm">Lv {lvl.level} · {lvl.stage.name} · {state.dragon.xp} XP</div>
+                        </div>
+                      </div>
+                      <div className="xp-bar" style={{ marginTop: 12 }} role="progressbar" aria-label="Level progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow={Math.round(lvl.pct)}><div className="xp-fill" style={{ width: `${lvl.pct}%` }} /></div>
+                      <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginTop: 10 }}>
+                        <span className="tool-pill">{state.dragon.starberries} berries</span>
+                        <span className="tool-pill">{state.dragon.essence} essence</span>
+                        <span className="tool-pill">Streak {state.dragon.streak}</span>
+                        <span className="tool-pill">Daily {state.dragon.daily?.solved ?? 0}/{state.dragon.daily?.goal ?? 5}</span>
+                      </div>
+                      <div style={{ display: 'flex', flexDirection: 'column', gap: 2, marginTop: 10 }}>
+                        <button type="button" className="profile-action profile-action--primary" onClick={() => { setProfileOpen(false); navigate('learn', { trackId: state.selectedTrackId, skillId: nextSkill?.id }); }}>Continue learning</button>
+                        <button type="button" className="profile-action" onClick={() => { setProfileOpen(false); navigate('sanctuary'); }}>Visit Sanctuary</button>
+                        <button type="button" className="profile-action" onClick={() => { setProfileOpen(false); navigate('stats'); }}>View statistics</button>
+                        <button type="button" className="profile-action" onClick={() => { setProfileOpen(false); navigate('exam'); }}>Take an exam</button>
+                      </div>
+                    </>
+                  )}
+                </div>
+              )}
+            </div>
             {isTesterModeEnabled() && (
               <button type="button" className="tester-header-badge" title="Open Beta Tester Tools"
                 onClick={() => { toggleTesterBar(); setTesterTick((n) => n + 1); }}>BETA</button>
@@ -342,16 +423,22 @@ export default function AppPage({ goLanding, goAbout }) {
                 {label}
               </button>
             ))}
-            <details className="nav-more-menu">
-              <summary className={`nav-btn ${['billing', 'builder', 'league'].includes(view) ? 'active' : ''}`}>More ▾</summary>
-              <div className="nav-more-dropdown">
-                <button type="button" className="nav-more-item" onClick={goLanding}>Landing Page</button>
-                <button type="button" className="nav-more-item" onClick={goAbout}>About Us</button>
-                <button type="button" className="nav-more-item" onClick={() => navigate('league')}>League</button>
-                <button type="button" className="nav-more-item" onClick={() => navigate('billing')}>Plans &amp; Tracks</button>
-                <button type="button" className="nav-more-item" onClick={() => navigate('builder')}>Add Questions</button>
-              </div>
-            </details>
+            <div className="nav-more-wrap" ref={moreRef}>
+              <button ref={moreBtnRef} type="button" className={`nav-btn ${['billing', 'builder', 'league'].includes(view) || moreOpen ? 'active' : ''}`} aria-haspopup="menu" aria-expanded={moreOpen}
+                onClick={() => { setMoreOpen((v) => !v); setProfileOpen(false); }}>
+                More
+                <svg className={`nav-more-chevron${moreOpen ? ' is-open' : ''}`} width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
+              </button>
+              {moreOpen && (
+                <div className="nav-more-dropdown" role="menu" aria-label="More navigation">
+                  <button type="button" className="nav-more-item" onClick={() => { setMoreOpen(false); goLanding(); }}>Landing Page</button>
+                  <button type="button" className="nav-more-item" onClick={() => { setMoreOpen(false); goAbout(); }}>About Us</button>
+                  <button type="button" className="nav-more-item" onClick={() => { setMoreOpen(false); navigate('league'); }}>League</button>
+                  <button type="button" className="nav-more-item" onClick={() => { setMoreOpen(false); navigate('billing'); }}>Plans &amp; Tracks</button>
+                  <button type="button" className="nav-more-item" onClick={() => { setMoreOpen(false); navigate('builder'); }}>Add Questions</button>
+                </div>
+              )}
+            </div>
           </nav>
           <div className="header-actions">
             <button type="button" className={`asset-trigger-btn ${state.assetsDrawerOpen && state.activeAssetTab === 'formulas' ? 'active' : ''}`}
@@ -376,9 +463,9 @@ export default function AppPage({ goLanding, goAbout }) {
           {effectiveView === 'dashboard' && (
             <>
               {!serious && <div style={{ marginBottom: 16 }}><OnboardingWizard /></div>}
+              {!serious && <div style={{ marginBottom: 16 }}><DragonGlance /></div>}
+              <div style={{ marginBottom: 20 }}><PathRoadmap /></div>
               <QotdCard />
-              {!serious && <DragonGlance />}
-              {!serious && <div style={{ marginTop: 16 }}><DragonStage dragon={state.dragon} mode={state.mode} /></div>}
             </>
           )}
           {effectiveView === 'learn' && <LearnView />}

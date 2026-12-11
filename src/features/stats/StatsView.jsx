@@ -226,7 +226,7 @@ export default function StatsView() {
           <p className="muted-sm" style={{ marginTop: 0 }}>{earnedBadges.length}/{BADGE_DEFS.length} earned</p>
           <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
             {BADGE_DEFS.map((b) => (
-              <span key={b.id} className="tool-pill" title={b.desc} style={{ opacity: state.badges.includes(b.id) ? 1 : 0.45 }}>
+              <span key={b.id} className="tool-pill" title={b.desc.split('.')[0]} style={{ opacity: state.badges.includes(b.id) ? 1 : 0.45 }}>
                 {b.title}{state.badges.includes(b.id) ? ' ✓' : ''}
               </span>
             ))}

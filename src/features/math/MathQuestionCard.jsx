@@ -37,6 +37,7 @@ export default function MathQuestionCard({ question, trackId, onNext, onAnswered
   const [hintsUsed, setHintsUsed] = useState(0);
   const [showHint, setShowHint] = useState(false);
   const [rating, setRating] = useState(null); // 'easy' | 'hard' | 'reported'
+  const [showSolution, setShowSolution] = useState(false);
   const feedbackRef = useRef(null);
   const totalHints = question?.hints?.length || 0;
   // Seeded shuffle: correct-answer position varies per question (bank is
@@ -156,9 +157,17 @@ export default function MathQuestionCard({ question, trackId, onNext, onAnswered
               {correct ? 'Correct — great work!' : 'Not quite — Effort XP earned, no shame.'} {dragon.lastActionText}
             </p>
             {steps.length > 1 ? (
-              <ol className="mq-steps">
-                {steps.map((step) => <li key={step}><MathText>{step}</MathText></li>)}
-              </ol>
+              <>
+                <MathText as="p" style={{ margin: 0 }}>{steps[0]}</MathText>
+                {showSolution && (
+                  <ol className="mq-steps" start={2}>
+                    {steps.slice(1).map((step) => <li key={step}><MathText>{step}</MathText></li>)}
+                  </ol>
+                )}
+                <button type="button" className="btn btn-sm mq-solution-toggle" aria-expanded={showSolution} onClick={() => setShowSolution((v) => !v)}>
+                  {showSolution ? 'Hide full solution' : 'Show full solution'}
+                </button>
+              </>
             ) : (
               <MathText as="p" className="muted-sm" style={{ margin: 0 }}>{question.explanation}</MathText>
             )}
