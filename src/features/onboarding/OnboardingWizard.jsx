@@ -1,0 +1,166 @@
+import { useMemo, useState } from 'react';
+import { EXAM_TRACKS, getAllSkills } from '../../data/curriculum.js';
+import usePrepStore from '../../state/usePrepStore.js';
+
+/**
+ * First-run placement wizard (Duolingo grammar, PrepDragon content):
+ * track → reason → level → daily goal → where to start, then straight into
+ * the first practice question. Optional ("Skip for now"), shown once
+ * (localStorage `onboarding-completed:v1`), never blocks the app.
+ */
+const DONE_KEY = 'onboarding-completed:v1:prepdragon';
+const LEVEL_ORDER = { new: 0, familiar: 1, proficient: 2, mastered: 3 };
+
+const REASONS = ['An exam is coming up', 'School coursework', 'Catch up on weak topics', 'Just for fun'];
+const LEVELS = [
+  { id: 'scratch', label: 'Start from scratch', hint: 'New to this material — we will build up gently.' },
+  { id: 'basics', label: 'I know the basics', hint: 'Some practice under your belt.' },
+  { id: 'confident', label: 'I am fairly confident', hint: 'Skip ahead to harder material.' },
+];
+const GOALS = [
+  { goal: 5, label: '5 questions a day', hint: 'Casual' },
+  { goal: 10, label: '10 questions a day', hint: 'Regular' },
+  { goal: 15, label: '15 questions a day', hint: 'Serious' },
+  { goal: 20, label: '20 questions a day', hint: 'Intense' },
+];
+const STARTS = [
+  { id: 'scratch', label: 'Start from the beginning', hint: 'First skill in your track.' },
+  { id: 'recommended', label: 'Recommended for me', hint: 'The first skill you have not mastered yet.' },
+  { id: 'challenge', label: 'Challenge me', hint: 'Jump straight to a harder skill.' },
+];
+
+function readDone() {
+  try { return !!localStorage.getItem(DONE_KEY); } catch { return true; }
+}
+
+export default function OnboardingWizard() {
+  const state = usePrepStore((s) => s.state);
+  const navigate = usePrepStore((s) => s.navigate);
+  const setDailyGoal = usePrepStore((s) => s.setDailyGoal);
+  const [done, setDone] = useState(readDone);
+  const [step, setStep] = useState(0);
+  const [trackId, setTrackId] = useState(state.selectedTrackId);
+  const [reason, setReason] = useState(null);
+  const [level, setLevel] = useState(null);
+  const [goal, setGoal] = useState(10);
+  const [startMode, setStartMode] = useState('recommended');
+
+  const skills = useMemo(() => getAllSkills(trackId), [trackId]);
+  const startSkill = useMemo(() => {
+    if (!skills.length) return null;
+    if (startMode === 'scratch') return skills[0];
+    if (startMode === 'challenge') return skills[Math.min(2, skills.length - 1)];
+    return [...skills].sort((a, b) => (LEVEL_ORDER[state.mastery[a.id]?.level || 'new'] - LEVEL_ORDER[state.mastery[b.id]?.level || 'new']))[0];
+  }, [skills, startMode, state.mastery]);
+
+  if (done || state.mode === 'serious') return null;
+
+  const finish = (apply) => {
+    try { localStorage.setItem(DONE_KEY, JSON.stringify({ trackId, reason, level, goal, startMode, ts: Date.now() })); } catch { /* private mode */ }
+    setDone(true);
+    if (apply) {
+      setDailyGoal(goal);
+      navigate('learn', { trackId, skillId: startSkill?.id });
+    }
+  };
+
+  const steps = [
+    {
+      title: 'What are you preparing for?',
+      body: 'Pick your exam track — you can switch any time in Learn.',
+      content: (
+        <div className="onboard-options">
+          {EXAM_TRACKS.map((t) => (
+            <button key={t.id} type="button" className={`opt-chip onboard-option ${trackId === t.id ? 'selected' : ''}`} aria-pressed={trackId === t.id} onClick={() => setTrackId(t.id)}>
+              <span><strong>{t.name}</strong><br /><span className="muted-sm">{t.tagline}</span></span>
+            </button>
+          ))}
+        </div>
+      ),
+      canContinue: true,
+    },
+    {
+      title: 'Why now?',
+      body: 'So we can pace your daily goal around your deadline.',
+      content: (
+        <div className="onboard-options onboard-options--two">
+          {REASONS.map((r) => (
+            <button key={r} type="button" className={`opt-chip onboard-option ${reason === r ? 'selected' : ''}`} aria-pressed={reason === r} onClick={() => setReason(r)}>{r}</button>
+          ))}
+        </div>
+      ),
+      canContinue: reason !== null,
+    },
+    {
+      title: 'How much do you know already?',
+      body: 'Be honest — there is no test, this only picks your starting skill.',
+      content: (
+        <div className="onboard-options">
+          {LEVELS.map((l) => (
+            <button key={l.id} type="button" className={`opt-chip onboard-option ${level === l.id ? 'selected' : ''}`} aria-pressed={level === l.id} onClick={() => { setLevel(l.id); setStartMode(l.id === 'scratch' ? 'scratch' : l.id === 'confident' ? 'challenge' : 'recommended'); }}>
+              <span><strong>{l.label}</strong><br /><span className="muted-sm">{l.hint}</span></span>
+            </button>
+          ))}
+        </div>
+      ),
+      canContinue: level !== null,
+    },
+    {
+      title: 'Set a daily goal',
+      body: 'Questions solved per day. Your dragon feels it when you hit the goal.',
+      content: (
+        <div className="onboard-options">
+          {GOALS.map((g) => (
+            <button key={g.goal} type="button" className={`opt-chip onboard-option onboard-option-row ${goal === g.goal ? 'selected' : ''}`} aria-pressed={goal === g.goal} onClick={() => setGoal(g.goal)}>
+              <strong>{g.label}</strong><span className="muted-sm">{g.hint}</span>
+            </button>
+          ))}
+        </div>
+      ),
+      canContinue: true,
+    },
+    {
+      title: 'Where should we start?',
+      body: startSkill ? `First up: ${startSkill.title}. You can change everything later.` : 'Pick a starting point.',
+      content: (
+        <div className="onboard-options">
+          {STARTS.map((s) => (
+            <button key={s.id} type="button" className={`opt-chip onboard-option ${startMode === s.id ? 'selected' : ''}`} aria-pressed={startMode === s.id} onClick={() => setStartMode(s.id)}>
+              <span><strong>{s.label}</strong><br /><span className="muted-sm">{s.hint}</span></span>
+            </button>
+          ))}
+        </div>
+      ),
+      canContinue: true,
+    },
+  ];
+
+  const current = steps[step];
+  const last = step === steps.length - 1;
+
+  return (
+    <article className="card onboard-card">
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
+        <span className="card-tag">Welcome to PrepDragon</span>
+        <button type="button" className="btn btn-sm" onClick={() => finish(false)}>Skip for now</button>
+      </div>
+      <div className="mq-progress-track" style={{ marginTop: 10 }} role="progressbar" aria-label="Onboarding progress" aria-valuemin="0" aria-valuemax={steps.length} aria-valuenow={step + 1}>
+        <div className="mq-progress-fill" style={{ width: `${((step + 1) / steps.length) * 100}%` }} />
+      </div>
+      <h3 style={{ margin: '14px 0 4px' }}>{current.title}</h3>
+      <p className="muted-sm" style={{ margin: '0 0 4px' }}>{current.body}</p>
+      {current.content}
+      <div className="onboard-actions">
+        <span className="muted-sm">Step {step + 1} of {steps.length}</span>
+        <span style={{ display: 'flex', gap: 8 }}>
+          {step > 0 && <button type="button" className="btn btn-sm" onClick={() => setStep((s) => s - 1)}>Back</button>}
+          {last ? (
+            <button type="button" className="btn btn-primary btn-sm" onClick={() => finish(true)}>Start learning →</button>
+          ) : (
+            <button type="button" className="btn btn-primary btn-sm" disabled={!current.canContinue} onClick={() => setStep((s) => s + 1)}>Continue</button>
+          )}
+        </span>
+      </div>
+    </article>
+  );
+}

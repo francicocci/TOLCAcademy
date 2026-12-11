@@ -5843,3 +5843,272 @@ body[data-mode="serious"] .stats2-chip-primary {
 .btn-sm {
   min-height: 40px;
 }
+
+/* ── Learning-environment polish (2026-12-11) ──────────────────────────────
+   Grammar from the Khan Academy / Duolingo extraction
+   (docs/ux-references/firecrawl-extract/learning-environment/), rendered in
+   PrepDragon's own tokens: mastery swatches + legend, circled option letters,
+   feedback banner with worked steps, set progress dots, scorecard tiles.
+   Mode-safe via the semantic vars above (gamified + serious). */
+.opt-chip {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.opt-letter {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 1.5px solid var(--border);
+  display: grid;
+  place-items: center;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  background: var(--bg-card);
+}
+.opt-chip.selected .opt-letter {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.opt-chip.is-correct {
+  border-color: var(--success);
+  background: color-mix(in srgb, var(--success) 14%, var(--bg-elevated));
+}
+.opt-chip.is-correct .opt-letter {
+  background: var(--success);
+  border-color: var(--success);
+  color: var(--primary-on, #fff);
+}
+.opt-chip.is-wrong-pick {
+  border-color: var(--danger);
+  background: color-mix(in srgb, var(--danger) 14%, var(--bg-elevated));
+}
+.opt-chip.is-wrong-pick .opt-letter {
+  background: var(--danger);
+  border-color: var(--danger);
+  color: var(--primary-on, #fff);
+}
+.opt-chip:focus-visible,
+.btn:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.mq-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 12px;
+}
+.mq-actions .mq-check {
+  margin-left: auto;
+}
+.mq-feedback {
+  margin-top: 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 14px 16px;
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+}
+.mq-feedback.is-correct {
+  border-color: var(--success);
+  background: color-mix(in srgb, var(--success) 13%, var(--bg-elevated));
+}
+.mq-feedback.is-wrong {
+  border-color: var(--danger);
+  background: color-mix(in srgb, var(--danger) 12%, var(--bg-elevated));
+}
+.mq-feedback-icon {
+  flex: none;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--success);
+  color: var(--primary-on, #fff);
+}
+.mq-feedback.is-wrong .mq-feedback-icon {
+  background: var(--danger);
+}
+.mq-steps {
+  margin: 6px 0 0;
+  padding-left: 22px;
+}
+.mq-steps li {
+  margin-top: 4px;
+}
+.mq-rate-row {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  align-items: center;
+  margin-top: 12px;
+}
+.mq-set-progress {
+  margin: 0 0 14px;
+}
+.mq-progress-track {
+  height: 12px;
+  border-radius: var(--radius-full);
+  background: color-mix(in srgb, var(--border) 45%, transparent);
+  overflow: hidden;
+}
+.mq-progress-fill {
+  height: 100%;
+  border-radius: var(--radius-full);
+  background: var(--success);
+  transition: width var(--motion-surface);
+}
+.mq-dots {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+}
+.mq-dot {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 2px solid var(--border);
+  background: transparent;
+}
+.mq-dot.is-current {
+  border-color: var(--accent);
+}
+.mq-dot.is-correct {
+  border-color: var(--success);
+  background: var(--success);
+}
+.mq-dot.is-wrong {
+  border-color: var(--danger);
+  background: var(--danger);
+}
+.mq-dot.is-skipped {
+  border-color: var(--border);
+  background: color-mix(in srgb, var(--border) 55%, transparent);
+}
+.mastery-legend {
+  display: flex;
+  gap: 8px 16px;
+  flex-wrap: wrap;
+  align-items: center;
+  margin: 0 0 12px;
+}
+.mastery-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.85rem;
+}
+.mastery-swatch {
+  width: 18px;
+  height: 18px;
+  border-radius: 5px;
+  border: 2px solid var(--border);
+  display: inline-block;
+  flex: none;
+  background: transparent;
+}
+.mastery-swatch--familiar {
+  border-color: var(--accent);
+  background: linear-gradient(90deg, var(--accent) 50%, transparent 50%);
+}
+.mastery-swatch--proficient {
+  border-color: var(--accent);
+  background: var(--accent);
+}
+.mastery-swatch--mastered {
+  border-color: var(--success);
+  background: var(--success);
+}
+.skill-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.set-stat-chips {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin: 10px 0;
+}
+.scorecard-tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 10px;
+  margin: 14px 0;
+}
+.scorecard-tile {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 12px;
+  background: var(--bg-elevated);
+}
+.scorecard-tile.is-correct {
+  border-color: var(--success);
+  background: color-mix(in srgb, var(--success) 10%, var(--bg-elevated));
+}
+.scorecard-tile.is-wrong {
+  border-color: var(--danger);
+  background: color-mix(in srgb, var(--danger) 10%, var(--bg-elevated));
+}
+.scorecard-tile.is-skipped {
+  opacity: 0.75;
+}
+.scorecard-tile-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+  font-size: 0.8rem;
+  margin-bottom: 6px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .mq-progress-fill {
+    transition: none;
+  }
+}
+/* Native <dialog> used inline (non-modal) for exam confirmations: keep the
+   card in flow instead of the UA's centered absolute positioning. */
+dialog.exam-confirm-dialog {
+  position: static;
+  width: auto;
+  max-width: none;
+  margin: 12px 0 0;
+  color: inherit;
+}
+/* First-run placement wizard (onboarding): option cards + footer actions. */
+.onboard-options {
+  display: grid;
+  gap: 10px;
+  margin-top: 12px;
+}
+.onboard-options--two {
+  grid-template-columns: 1fr 1fr;
+}
+@media (max-width: 640px) {
+  .onboard-options--two {
+    grid-template-columns: 1fr;
+  }
+}
+.onboard-option {
+  width: 100%;
+}
+.onboard-option-row {
+  justify-content: space-between;
+}
+.onboard-actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 16px;
+}

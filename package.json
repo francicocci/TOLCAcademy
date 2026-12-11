@@ -7,7 +7,9 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "test:engine": "node scripts/test-engine.mjs"
+    "test:engine": "node scripts/test-engine.mjs",
+    "test:shuffle": "node scripts/test-shuffle.mjs",
+    "test:safe-math": "node scripts/test-safe-math.mjs"
   },
   "dependencies": {
     "headroom-ai": "^0.46.0",

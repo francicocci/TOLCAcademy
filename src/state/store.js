@@ -660,6 +660,14 @@ class Store {
     this._commit();
   }
 
+  setDailyGoal(goal) {
+    const g = [5, 10, 15, 20].includes(goal) ? goal : 5;
+    const today = new Date().toDateString();
+    const prevDaily = this.state.dragon.daily?.date === today ? this.state.dragon.daily : { date: today, solved: 0, goal: g };
+    this.state = { ...this.state, dragon: { ...this.state.dragon, daily: { ...prevDaily, goal: g } } };
+    this._commit();
+  }
+
   setBannerTheme(themeId) {
     const unlocked = getUnlockedBannerThemes(this.state);
     if (!unlocked.includes(themeId)) return false;

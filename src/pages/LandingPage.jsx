@@ -42,6 +42,7 @@ export default function LandingPage({ goApp, goAbout }) {
   const [heroPet, setHeroPet] = useState(false);
   const [installable, setInstallable] = useState(false);
   const carTimer = useRef(null);
+  const blinkTimer = useRef(null);
 
   useEffect(() => document.body.setAttribute('data-theme', serious ? 'serious' : 'gamified'), [serious]);
   useEffect(() => {
@@ -63,9 +64,9 @@ export default function LandingPage({ goApp, goAbout }) {
     const id = setInterval(() => {
       if (carPet) return;
       setCarPet(true);
-      setTimeout(() => setCarPet(false), 240);
+      blinkTimer.current = setTimeout(() => setCarPet(false), 240);
     }, 3200);
-    return () => clearInterval(id);
+    return () => { clearInterval(id); clearTimeout(blinkTimer.current); };
   }, [serious, carPet]);
 
   const slide = SLIDES[carIdx];
@@ -207,7 +208,7 @@ export default function LandingPage({ goApp, goAbout }) {
               </div>
             ) : (
               <div id="companions-interactive">
-                <div className="lp-carousel" id="lp-dragon-carousel" tabIndex="0" aria-label="Dragon companion showcase"
+                <div className="lp-carousel" id="lp-dragon-carousel" tabIndex="0" role="group" aria-label="Dragon companion showcase"
                   onKeyDown={(e) => { if (e.key === 'ArrowLeft') renderSlide(carIdx - 1); if (e.key === 'ArrowRight') renderSlide(carIdx + 1); }}>
                   <button type="button" className="lp-carousel-nav" aria-label="Previous dragon" onClick={() => renderSlide(carIdx - 1)}>‹</button>
                   <div className="lp-carousel-stage">

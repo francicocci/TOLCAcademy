@@ -2,6 +2,7 @@ import { FORMULA_SECTIONS, PERIODIC_ELEMENTS } from '../data/referenceAssets.js'
 import { getTrackById } from '../data/curriculum.js';
 import { renderMath, renderRichText } from '../utils/mathRender.js';
 import { renderGraphingCalc, wireGraphingCalcEvents } from './GraphingCalc.js';
+import { evaluateMathExpr } from '../utils/safeMathEval.js';
 
 const isIbTrack = id => String(id || '').startsWith('ib-');
 
@@ -222,6 +223,7 @@ export function wireAssetsEvents(root, rerender) {
   if (degBtn) {
     degBtn.addEventListener('click', () => {
       calcDeg = !calcDeg;
+      degBtn.textContent = calcDeg ? 'DEG' : 'RAD';
       rerender();
     });
   }
@@ -229,6 +231,12 @@ export function wireAssetsEvents(root, rerender) {
   root.querySelectorAll('[data-calc-key]').forEach(btn => {
     btn.addEventListener('click', () => {
       handleCalcKey(btn.dataset.calcKey);
+      // The React bridge passes a no-op rerender; update the display directly
+      // (vanilla rerender re-rendered this drawer synchronously).
+      const exprEl = root.querySelector('.calc-expr');
+      if (exprEl) exprEl.textContent = calcExpr || ' ';
+      const valEl = root.querySelector('.calc-val');
+      if (valEl) valEl.textContent = calcVal;
       rerender();
     });
   });
@@ -303,8 +311,8 @@ function evalMathExpr(raw) {
   if (!/^[0-9+\-*/().,\sA-Za-z*]+$/.test(sanitized)) {
     throw new Error('Invalid characters');
   }
-  const fn = new Function(...Object.keys(scope), `"use strict"; return (${sanitized});`);
-  return fn(...Object.values(scope));
+  // Parsed evaluation (safeMathEval) — the expression is never executed as code.
+  return evaluateMathExpr(sanitized, scope);
 }
 
 function setupCanvasDrawing(canvas) {

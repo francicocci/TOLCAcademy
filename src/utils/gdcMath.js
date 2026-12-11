@@ -1,4 +1,5 @@
 // Numerical engine for IB Graphing Display Calculator (GDC)
+import { parseMathExpr, evaluateMathAst } from './safeMathEval.js';
 
 const ALLOWED_IDS = new Set([
   'x', 'pi', 'e', 'ans', 'inf',
@@ -232,10 +233,9 @@ export function compileGdcFn(raw, { deg = true, ans = 0, varName = 'x' } = {}) {
     binomPdf,
     binomCdf
   };
-  const keys = Object.keys(scope);
-  const vals = Object.values(scope);
-  const compiled = new Function(...keys, 'x', `"use strict"; return (${sanitized});`);
-  return xVal => Number(compiled(...vals, xVal));
+  // Parsed once to an AST (safeMathEval) — no code execution from strings.
+  const ast = parseMathExpr(sanitized);
+  return xVal => Number(evaluateMathAst(ast, { ...scope, x: xVal }));
 }
 
 function simpson(fn, a, b) {

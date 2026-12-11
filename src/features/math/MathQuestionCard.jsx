@@ -1,64 +1,101 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import MathText from '../../components/MathText.jsx';
 import usePrepStore from '../../state/usePrepStore.js';
+import { shuffleOptions } from '../../utils/shuffleOptions.js';
 
 const LETTERS = ['A', 'B', 'C', 'D', 'E', 'F'];
+
+/** Split an explanation into worked steps at sentence boundaries (decimal-safe: requires space + capital/digit). */
+function splitSteps(text) {
+  if (!text) return [];
+  const parts = text.split(/(?<=[.!?])\s+(?=[A-Z0-9])/).map((s) => s.trim()).filter(Boolean);
+  return parts.length > 1 ? parts : [text];
+}
+
+const ICON_CHECK = (
+  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 12.5 9.5 18 20 6.5" /></svg>
+);
+const ICON_BANG = (
+  <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4.5v9" stroke="currentColor" strokeWidth="3" strokeLinecap="round" /><circle cx="12" cy="17.8" r="1.7" fill="currentColor" /></svg>
+);
 
 /**
  * Practice engine card. Answering delegates to the legacy engine
  * (store.recordPracticeAttempt) so Effort XP (+5 on a miss, streak-scaled XP
  * + Starberries/Essence on a hit, daily-goal bonus, badges, mastery boxes)
  * behave exactly as in the vanilla app.
+ *
+ * Loop grammar (2026-12-11 polish, from the Khan/Duolingo learning-environment
+ * extraction): select-then-Check, circled letter chips, coloured feedback
+ * banner with worked steps + difficulty self-report, Skip without recording.
  */
-export default function MathQuestionCard({ question, trackId, onNext, onAnswered, skillTitle }) {
+export default function MathQuestionCard({ question, trackId, onNext, onAnswered, onSkip, skillTitle }) {
   const recordPracticeAttempt = usePrepStore((s) => s.recordPracticeAttempt);
   const dragon = usePrepStore((s) => s.state.dragon);
   const [selected, setSelected] = useState(null);
   const [picked, setPicked] = useState(null); // recorded answer (post-Check)
   const [hintsUsed, setHintsUsed] = useState(0);
   const [showHint, setShowHint] = useState(false);
+  const [rating, setRating] = useState(null); // 'easy' | 'hard' | 'reported'
+  const feedbackRef = useRef(null);
   const totalHints = question?.hints?.length || 0;
-  if (!question) return null;
-  const correct = picked !== null && picked === question.correctIndex;
+  // Seeded shuffle: correct-answer position varies per question (bank is
+  // index-0 biased) but is stable for this question id across re-renders.
+  const shuffled = useMemo(
+    () => shuffleOptions(question?.options || [], question?.correctIndex ?? 0, question?.id || 'question'),
+    [question],
+  );
 
   // Select-then-Check (F6): a tap only selects; recording happens on Check,
   // so a phone misclick can be corrected before it counts.
-  const choose = (idx) => {
-    if (picked !== null) return;
+  const choose = useCallback((idx) => {
+    if (!question || picked !== null) return;
     setSelected(idx);
-  };
-  const feedbackRef = useRef(null);
-  const checkAnswer = () => {
-    if (picked !== null || selected === null) return;
+  }, [question, picked]);
+
+  const checkAnswer = useCallback(() => {
+    if (!question || picked !== null || selected === null) return;
+    const isCorrect = selected === shuffled.correctIndex;
     setPicked(selected);
     setTimeout(() => feedbackRef.current?.focus({ preventScroll: true }), 0); // F8: keep keyboard focus in the card
     recordPracticeAttempt({
       skillId: question.skillId,
       questionId: question.id,
-      isCorrect: selected === question.correctIndex,
+      isCorrect,
       usedHints: hintsUsed,
       trackId: trackId || question.trackId,
     });
-    onAnswered?.(selected === question.correctIndex);
-  };
+    onAnswered?.(isCorrect, { questionId: question.id, skipped: false });
+  }, [question, picked, selected, hintsUsed, trackId, recordPracticeAttempt, onAnswered, shuffled]);
+
+  const skipQuestion = useCallback(() => {
+    if (!question || picked !== null) return;
+    if (onSkip) onSkip();
+    else onNext?.();
+  }, [question, picked, onSkip, onNext]);
 
   // Keyboard: A–F to select, Enter to Check then Next (F24).
   useEffect(() => {
+    if (!question) return undefined;
     const onKey = (e) => {
       if (e.target?.tagName === 'INPUT' || e.target?.tagName === 'SELECT' || e.target?.tagName === 'TEXTAREA') return;
       if (e.key === 'Enter' && e.target?.closest?.('button, a')) return; // F8: don't double-fire focused controls
       const k = e.key.toUpperCase();
-      if (picked === null && k >= 'A' && k <= 'F') {
-        const idx = k.charCodeAt(0) - 65;
-        if (idx < question.options.length) choose(idx);
-      } else if (e.key === 'Enter') {
+      if (e.key === 'Enter') {
         if (picked === null) checkAnswer();
         else if (onNext) onNext();
+      } else if (picked === null && k.length === 1 && k >= 'A' && k <= 'F') {
+        const idx = k.charCodeAt(0) - 65;
+        if (idx < question.options.length) choose(idx);
       }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  });
+  }, [question, picked, choose, checkAnswer, onNext]);
+
+  if (!question) return null;
+  const correct = picked !== null && picked === shuffled.correctIndex;
+  const steps = picked !== null ? splitSteps(question.explanation) : [];
 
   return (
     <article className="card">
@@ -67,43 +104,72 @@ export default function MathQuestionCard({ question, trackId, onNext, onAnswered
       </div>
       <MathText as="p" style={{ fontSize: '1.05rem' }}>{question.prompt}</MathText>
       <div className="options-grid" style={{ marginTop: 10 }}>
-        {question.options.map((opt, i) => {
-          const cls = picked !== null
-            ? (i === question.correctIndex ? 'opt-chip selected' : 'opt-chip')
-            : (i === selected ? 'opt-chip selected' : 'opt-chip');
-          const style = picked !== null && i === picked && i !== question.correctIndex
-            ? { borderColor: 'var(--danger)', background: 'rgba(229,107,78,0.16)' }
-            : picked !== null && i === question.correctIndex ? { borderColor: 'var(--success)' } : undefined;
+        {shuffled.options.map((opt, i) => {
+          const isPicked = picked !== null && i === picked;
+          const isRight = picked !== null && i === shuffled.correctIndex;
+          const cls = [
+            'opt-chip',
+            picked === null && selected === i ? 'selected' : '',
+            isRight ? 'is-correct' : '',
+            isPicked && !isRight ? 'is-wrong-pick' : '',
+          ].filter(Boolean).join(' ');
           return (
-            <button key={i} type="button" className={cls} style={style} disabled={picked !== null} aria-pressed={picked === null && selected === i} aria-keyshortcuts={LETTERS[i]} onClick={() => choose(i)}>
-              {LETTERS[i]}. <MathText>{opt}</MathText>
+            <button key={opt} type="button" className={cls} disabled={picked !== null} aria-pressed={picked === null && selected === i} aria-keyshortcuts={LETTERS[i]} onClick={() => choose(i)}>
+              <span className="opt-letter" aria-hidden="true">{isRight ? (
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round"><path d="M4 12.5 9.5 18 20 6.5" /></svg>
+              ) : LETTERS[i]}</span>
+              <MathText>{opt}</MathText>
             </button>
           );
         })}
       </div>
+
       {picked === null && (
-        <button type="button" className="btn btn-primary btn-sm" disabled={selected === null} onClick={checkAnswer} style={{ marginTop: 4 }}>
-          Check answer
-        </button>
-      )}
-      {picked === null && totalHints > 0 && hintsUsed < totalHints && (
-        <button type="button" className="btn btn-sm" onClick={() => { setShowHint(true); setHintsUsed((n) => n + 1); }}>
-          Hint {hintsUsed + 1} of {totalHints} · −5 XP
-        </button>
+        <div className="mq-actions">
+          <span style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+            {(onSkip || onNext) && (
+              <button type="button" className="btn btn-sm" onClick={skipQuestion}>Skip</button>
+            )}
+            {totalHints > 0 && hintsUsed < totalHints && (
+              <button type="button" className="btn btn-sm" onClick={() => { setShowHint(true); setHintsUsed((n) => n + 1); }}>
+                Hint {hintsUsed + 1} of {totalHints} · −5 XP
+              </button>
+            )}
+          </span>
+          <button type="button" className="btn btn-primary btn-sm mq-check" disabled={selected === null} onClick={checkAnswer}>
+            Check answer
+          </button>
+        </div>
       )}
       {showHint && picked === null && (
         <ul className="clean-list" style={{ marginTop: 8 }}>
-          {question.hints.slice(0, hintsUsed).map((h, i) => <li key={i}><MathText>{h}</MathText></li>)}
+          {question.hints.slice(0, hintsUsed).map((h) => <li key={h}><MathText>{h}</MathText></li>)}
         </ul>
       )}
       {picked === null && <p className="muted-sm" style={{ marginTop: 8 }}>Keys: A–F select · Enter checks your answer.</p>}
+
       {picked !== null && (
-        <div style={{ marginTop: 12 }} aria-live="polite" ref={feedbackRef} tabIndex={-1}>
-          <p style={{ margin: 0, fontWeight: 700, color: correct ? 'var(--success)' : 'var(--accent)' }}>
-            {correct ? 'Correct — great work!' : 'Not quite — Effort XP earned, no shame.'} {dragon.lastActionText}
-          </p>
-          <MathText as="p" className="muted-sm">{question.explanation}</MathText>
-          {onNext && <button type="button" className="btn btn-primary btn-sm" onClick={onNext}>Next question →</button>}
+        <div className={`mq-feedback ${correct ? 'is-correct' : 'is-wrong'}`} aria-live="polite" ref={feedbackRef} tabIndex={-1}>
+          <span className="mq-feedback-icon" aria-hidden="true">{correct ? ICON_CHECK : ICON_BANG}</span>
+          <div style={{ minWidth: 0 }}>
+            <p style={{ margin: '0 0 4px', fontWeight: 700 }}>
+              {correct ? 'Correct — great work!' : 'Not quite — Effort XP earned, no shame.'} {dragon.lastActionText}
+            </p>
+            {steps.length > 1 ? (
+              <ol className="mq-steps">
+                {steps.map((step) => <li key={step}><MathText>{step}</MathText></li>)}
+              </ol>
+            ) : (
+              <MathText as="p" className="muted-sm" style={{ margin: 0 }}>{question.explanation}</MathText>
+            )}
+            <div className="mq-rate-row" role="group" aria-label="How did this question feel?">
+              <button type="button" className="btn btn-sm" aria-pressed={rating === 'easy'} onClick={() => setRating('easy')}>Too easy</button>
+              <button type="button" className="btn btn-sm" aria-pressed={rating === 'hard'} onClick={() => setRating('hard')}>Too difficult</button>
+              <button type="button" className="btn btn-sm" aria-pressed={rating === 'reported'} onClick={() => setRating('reported')}>Report a problem</button>
+              {rating && <span className="muted-sm" role="status">Thanks for the feedback.</span>}
+            </div>
+            {onNext && <button type="button" className="btn btn-primary btn-sm" onClick={onNext} style={{ marginTop: 10 }}>Next question →</button>}
+          </div>
         </div>
       )}
     </article>

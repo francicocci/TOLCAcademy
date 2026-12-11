@@ -4,6 +4,7 @@ import { QUESTION_BANK } from '../../data/questions.js';
 import MathText from '../../components/MathText.jsx';
 import MathQuestionCard from './MathQuestionCard.jsx';
 import usePrepStore from '../../state/usePrepStore.js';
+import { shuffleOptions } from '../../utils/shuffleOptions.js';
 
 const LETTERS = ['A', 'B', 'C', 'D', 'E', 'F'];
 const AUTOSAVE_KEY = 'prepdragon_exam_autosave_v1';
@@ -52,6 +53,14 @@ export default function ExamRunner() {
       .filter((q) => q.trackId === trackId && q.sectionId === s.id)
       .map((q) => ({ ...q, sectionName: s.name, sectionCalc: s.calculator })));
   }, [track, trackId, sectionMode, allQs]);
+  // Seeded per-question option shuffle (bank is index-0 biased). Answers are
+  // stored as DISPLAY indices; grading maps through the same deterministic
+  // shuffle, so autosave/resume stays consistent.
+  const displayCorrect = useMemo(() => {
+    const m = new Map();
+    questions.forEach((q) => m.set(q.id, shuffleOptions(q.options, q.correctIndex, q.id)));
+    return m;
+  }, [questions]);
   const budget = questions.reduce((sum, q) => sum + (q.estSeconds || 60), 0);
   const [left, setLeft] = useState(budget);
   const warnedRef = useRef(new Set());
@@ -111,7 +120,7 @@ export default function ExamRunner() {
     const items = questions.map((q, i) => ({
       skillId: q.skillId,
       difficulty: q.difficulty,
-      status: answers[i] === undefined ? 'skipped' : answers[i] === q.correctIndex ? 'correct' : 'wrong',
+      status: answers[i] === undefined ? 'skipped' : answers[i] === (displayCorrect.get(q.id)?.correctIndex ?? q.correctIndex) ? 'correct' : 'wrong',
     }));
     const correctCount = items.filter((i) => i.status === 'correct').length;
     const wrongCount = items.filter((i) => i.status === 'wrong').length;
@@ -300,11 +309,12 @@ export default function ExamRunner() {
         </div>
         {qIndex === 0 && <p className="muted-sm" style={{ margin: '0 0 4px' }}>Taps record instantly in the exam — tap another option to change your answer before time runs out.</p>}
         <div className="options-grid" style={{ marginTop: 10 }}>
-          {q.options.map((opt, oi) => (
-            <button key={oi} type="button" className={`opt-chip ${answers[qIndex] === oi ? 'selected' : ''}`}
+          {(displayCorrect.get(q.id)?.options || q.options).map((opt, oi) => (
+            <button key={opt} type="button" className={`opt-chip ${answers[qIndex] === oi ? 'selected' : ''}`}
               aria-pressed={answers[qIndex] === oi} aria-keyshortcuts={LETTERS[oi]}
               onClick={() => setAnswers((a) => ({ ...a, [qIndex]: oi }))}>
-              {LETTERS[oi]}. <MathText>{opt}</MathText>
+              <span className="opt-letter" aria-hidden="true">{LETTERS[oi]}</span>
+              <MathText>{opt}</MathText>
             </button>
           ))}
         </div>
@@ -350,7 +360,7 @@ export default function ExamRunner() {
       </div>
 
       {phase === 'confirm' && (
-        <article className="card" style={{ marginTop: 12, borderColor: 'var(--accent)' }} role="alertdialog" aria-label="Confirm exam submission">
+        <dialog open className="card exam-confirm-dialog" style={{ marginTop: 12, borderColor: 'var(--accent)' }} aria-label="Confirm exam submission">
           <h3 style={{ marginTop: 0 }}>Submit this exam?</h3>
           <p className="muted-sm" style={{ marginTop: 0 }}>⏱ Timer still running · {fmt(left)} left</p>
           <p>
@@ -366,11 +376,11 @@ export default function ExamRunner() {
             <button type="button" className="btn btn-sm" onClick={() => setPhase('exam')}>Back to exam</button>
             <button type="button" className="btn btn-primary btn-sm" onClick={() => finish(false)}>Submit exam</button>
           </div>
-        </article>
+        </dialog>
       )}
 
       {phase === 'leaveconfirm' && (
-        <article className="card" style={{ marginTop: 12, borderColor: 'var(--danger)' }} role="alertdialog" aria-label="Leave this exam">
+        <dialog open className="card exam-confirm-dialog" style={{ marginTop: 12, borderColor: 'var(--danger)' }} aria-label="Leave this exam">
           <h3 style={{ marginTop: 0 }}>Leave this exam?</h3>
           <p className="muted-sm" style={{ marginTop: 0 }}>⏱ Timer still running · {fmt(left)} left — saving and resuming later keeps the clock based on saved time.</p>
           <p className="muted-sm">
@@ -385,7 +395,7 @@ export default function ExamRunner() {
             }}>Save &amp; resume later</button>
             <button type="button" className="btn btn-sm" style={{ borderColor: 'var(--danger)', color: 'var(--danger)' }} onClick={abandon}>Discard exam</button>
           </div>
-        </article>
+        </dialog>
       )}
     </div>
   );

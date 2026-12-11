@@ -16,6 +16,8 @@ import DragonCarePanel from '../features/dragon/DragonCarePanel.jsx';
 import LearnView from '../features/math/LearnView.jsx';
 import ExamRunner from '../features/math/ExamRunner.jsx';
 import MathText from '../components/MathText.jsx';
+import { shuffleOptions } from '../utils/shuffleOptions.js';
+import OnboardingWizard from '../features/onboarding/OnboardingWizard.jsx';
 
 const TABS = [
   ['dashboard', 'Overview', './assets/sprites/icon-dragon-head-cut.png?v=1', 'home'],
@@ -30,6 +32,11 @@ function QotdCard() {
   const complete = usePrepStore((s) => s.completeQuestionOfTheDay);
   const mark = usePrepStore((s) => s.markQotdChoice);
   const qotd = useMemo(() => getQuestionOfTheDay(), []);
+  // Seeded shuffle (stable for this QOTD across reloads — answeredIdx is a display index).
+  const displayed = useMemo(
+    () => shuffleOptions(qotd.options.map(String), qotd.answerIdx, `qotd:${qotd.id || qotd.question}`),
+    [qotd],
+  );
   const [picked, setPicked] = useState(state.qotd?.answeredIdx ?? null);
   const [sel, setSel] = useState(state.qotd?.answeredIdx ?? null);
   const done = qotdCompletedToday(state.qotd);
@@ -42,24 +49,24 @@ function QotdCard() {
     if (done || picked !== null || sel === null) return;
     setPicked(sel);
     mark(sel);
-    complete({ correct: sel === qotd.answerIdx, xpAwarded: sel === qotd.answerIdx ? 25 : 5 });
+    complete({ correct: sel === displayed.correctIndex, xpAwarded: sel === displayed.correctIndex ? 25 : 5 });
   };
   return (
     <article className="card" style={{ marginBottom: 16 }}>
       <span className="card-tag">Question of the Day {done ? (state.qotd?.correct ? `· +${state.qotd?.xpAwarded || 0} XP earned` : `· +${state.qotd?.xpAwarded || 5} Effort XP earned`) : 'Correct = +25 XP · Effort XP either way'}</span>
       <MathText as="p">{qotd.question}</MathText>
       <div className="options-grid">
-        {qotd.options.map((opt, i) => {
+        {displayed.options.map((opt, i) => {
           const revealed = done || picked !== null;
-          const isRight = revealed && i === qotd.answerIdx;
+          const isRight = revealed && i === displayed.correctIndex;
           const isWrongPick = revealed && picked === i && i !== qotd.answerIdx;
           return (
-            <button key={i} type="button" className={`opt-chip ${isRight || (!revealed && sel === i) ? 'selected' : ''}`}
-              style={isWrongPick ? { borderColor: 'var(--danger)' } : undefined}
+            <button key={String(opt)} type="button" className={`opt-chip ${isRight ? 'is-correct' : ''} ${isWrongPick ? 'is-wrong-pick' : ''} ${!revealed && sel === i ? 'selected' : ''}`}
               aria-pressed={!revealed && sel === i}
               disabled={done || picked !== null} onClick={() => choose(i)}>
-              {'ABCD'[i]}. <MathText>{String(opt)}</MathText>
-              {isRight && <strong> ✓ Correct</strong>}
+              <span className="opt-letter" aria-hidden="true">{'ABCD'[i]}</span>
+              <MathText>{String(opt)}</MathText>
+              {isRight && <strong> — Correct</strong>}
               {isWrongPick && <span> — Wrong, your answer</span>}
             </button>
           );
@@ -68,7 +75,13 @@ function QotdCard() {
       {!done && picked === null && (
         <button type="button" className="btn btn-primary btn-sm" disabled={sel === null} onClick={checkAnswer}>Check answer</button>
       )}
-      {(done || picked !== null) && <MathText as="p" className="muted-sm">{qotd.explanation}</MathText>}
+      {(done || picked !== null) && (
+        <div className={`mq-feedback ${picked === displayed.correctIndex || (done && state.qotd?.correct) ? 'is-correct' : 'is-wrong'}`}>
+          <div style={{ minWidth: 0 }}>
+            <MathText as="p" style={{ margin: 0 }}>{qotd.explanation}</MathText>
+          </div>
+        </div>
+      )}
     </article>
   );
 }
@@ -323,7 +336,7 @@ function LegacyMount({ render, wire, label, emptyOk = false }) {
 function AssetsDrawer() {
   const state = usePrepStore((s) => s.state);
   const ref = useRef(null);
-  const html = useMemo(() => { try { return renderAssetsDrawer(state); } catch { return ''; } }, [state.assetsDrawerOpen, state.activeAssetTab, state.selectedTrackId]);
+  const html = useMemo(() => { try { return renderAssetsDrawer(state); } catch { return ''; } }, [state]);
   useEffect(() => {
     if (ref.current && state.assetsDrawerOpen) wireAssetsEvents(ref.current, () => {});
   }, [html, state.assetsDrawerOpen]);
@@ -409,6 +422,7 @@ export default function AppPage({ goLanding, goAbout }) {
         <div>
           {effectiveView === 'dashboard' && (
             <>
+              {!serious && <div style={{ marginBottom: 16 }}><OnboardingWizard /></div>}
               <QotdCard />
               {!serious && <DragonGlance />}
               {!serious && <div style={{ marginTop: 16 }}><DragonStage dragon={state.dragon} mode={state.mode} /></div>}
