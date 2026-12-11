@@ -74,7 +74,13 @@ export default function MathQuestionCard({ question, trackId, onNext, onAnswered
     if (!question || picked !== null || selected === null) return;
     const isCorrect = selected === shuffled.correctIndex;
     setPicked(selected);
-    setTimeout(() => feedbackRef.current?.focus({ preventScroll: true }), 0); // F8: keep keyboard focus in the card
+    setTimeout(() => {
+      const el = feedbackRef.current;
+      if (!el) return;
+      // On touch devices bring feedback (and its Next action) into view.
+      if (window.matchMedia?.('(pointer: coarse)').matches) el.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+      el.focus({ preventScroll: true }); // F8: keep keyboard focus in the card
+    }, 0);
     recordPracticeAttempt({
       skillId: question.skillId,
       questionId: question.id,

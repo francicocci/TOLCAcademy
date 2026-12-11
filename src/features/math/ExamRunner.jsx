@@ -29,6 +29,7 @@ export default function ExamRunner() {
   const [answers, setAnswers] = useState({});
   const [finished, setFinished] = useState(null);
   const [announce, setAnnounce] = useState('');
+  const [navOpen, setNavOpen] = useState(() => (typeof window === 'undefined' ? true : window.matchMedia('(min-width: 641px)').matches));
   const [flash, setFlash] = useState(null); // { idx, left, done, correct }
   const allQs = useMemo(() => [...QUESTION_BANK, ...((state.customQuestions || []))], [state.customQuestions]);
   const flashQs = useMemo(() => allQs.filter((q) => q.trackId === trackId).slice(0, 5), [allQs, trackId]);
@@ -315,11 +316,11 @@ export default function ExamRunner() {
         </p>
       )}
       {/* Sticky exam header: timer + progress */}
-      <div style={{ position: 'sticky', top: 8, zIndex: 5, background: 'var(--bg-card)', border: '1px solid var(--border)', borderRadius: 12, padding: '10px 14px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, flexWrap: 'wrap', marginBottom: 12 }}>
+      <div className="exam-sticky-head" style={{ position: 'sticky', top: 8, zIndex: 5, background: 'var(--bg-card)', border: '1px solid var(--border)', borderRadius: 12, padding: '10px 14px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, flexWrap: 'wrap', marginBottom: 12 }}>
         <strong>{track?.shortName}</strong>
         {state.mode === 'serious' && <span className="chip">Serious Exam Mode — timed</span>}
         {!q.sectionCalc && <span className="chip">No calculator</span>}
-        <span className="muted-sm">{q.sectionName} · Question {qIndex + 1} of {questions.length} · {answeredCount}/{questions.length} answered</span>
+        <span className="muted-sm exam-sticky-progress">{q.sectionName} · Question {qIndex + 1} of {questions.length} · {answeredCount}/{questions.length} answered</span>
         <span aria-label={`${Math.floor(left / 60)} minutes ${left % 60} seconds remaining`} style={{ fontWeight: 800, color: left < 60 ? 'var(--danger)' : 'inherit', fontFamily: 'var(--font-mono)' }}>⏱ {fmt(left)}</span>
       </div>
 
@@ -342,7 +343,9 @@ export default function ExamRunner() {
 
       {/* Question navigator, grouped by section — outside the question card */}
       <nav style={{ marginTop: 4, marginBottom: 12 }} aria-label="Question navigator">
-          <p className="muted-sm" style={{ margin: '0 0 8px' }}>✓ answered · orange = current question · A–F answer · ←/→ move</p>
+        <details className="exam-nav-details" open={navOpen} onToggle={(e) => setNavOpen(e.currentTarget.open)}>
+          <summary>Questions · {answeredCount}/{questions.length} answered</summary>
+          <p className="muted-sm" style={{ margin: '8px 0' }}>✓ answered · orange = current question · A–F answer · ←/→ move</p>
           {questions.reduce((groups, cur, i) => {
             const last = groups[groups.length - 1];
             if (!last || last.name !== cur.sectionName) groups.push({ name: cur.sectionName, items: [i] });
@@ -359,15 +362,26 @@ export default function ExamRunner() {
               ))}
             </div>
           ))}
+        </details>
       </nav>
 
       {/* Sticky bottom action bar */}
-      <div style={{ position: 'sticky', bottom: 76, zIndex: 5, display: 'flex', gap: 8, flexWrap: 'wrap', background: 'var(--bg-card)', border: '1px solid var(--border)', borderRadius: 12, padding: 10 }}>
+      <div className="exam-bottom-bar" style={{ position: 'sticky', bottom: 76, zIndex: 5, display: 'flex', gap: 8, flexWrap: 'wrap', background: 'var(--bg-card)', border: '1px solid var(--border)', borderRadius: 12, padding: 10 }}>
         <button type="button" className="btn btn-sm" disabled={qIndex === 0} onClick={() => setQIndex((i) => i - 1)}>← Previous</button>
         {qIndex < questions.length - 1
           ? <button type="button" className="btn btn-sm" onClick={() => setQIndex((i) => i + 1)}>Next →</button>
           : <button type="button" className="btn btn-sm btn-primary" onClick={() => setPhase('confirm')}>Review &amp; submit</button>}
-        <span className="muted-sm" style={{ alignSelf: 'center' }}>{answeredCount}/{questions.length} answered · autosaved · A–F answer · ←/→ move</span>
+        <span className="muted-sm exam-bar-count" style={{ alignSelf: 'center' }}>{answeredCount}/{questions.length} answered · autosaved · A–F answer · ←/→ move</span>
+        <button
+          type="button"
+          className="btn btn-sm exam-calc-fab"
+          aria-expanded={state.assetsDrawerOpen}
+          aria-label={state.assetsDrawerOpen ? 'Close calculator and formulas' : q.sectionCalc ? 'Open calculator and formulas' : 'Open formulas (calculator locked in this section)'}
+          title={q.sectionCalc ? 'Calculator & formulas' : 'Formulas (calculator locked)'}
+          onClick={() => (state.assetsDrawerOpen ? toggleAssetsDrawer(false) : toggleAssetsDrawer(true, q.sectionCalc ? 'calculator' : 'formulas'))}
+        >
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2" /><path d="M8.5 7.5h7" /><path d="M8.5 12h.01M12 12h.01M15.5 12h.01M8.5 15.5h.01M12 15.5h.01M15.5 15.5h.01" /></svg>
+        </button>
         <button type="button" className="btn btn-sm" style={{ marginLeft: 'auto' }} onClick={() => setPhase('leaveconfirm')}>Leave exam</button>
       </div>
 

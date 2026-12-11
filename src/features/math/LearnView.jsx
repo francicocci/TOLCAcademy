@@ -18,6 +18,7 @@ const LEVELS = ['new', 'familiar', 'proficient', 'mastered'];
 export default function LearnView() {
   const state = usePrepStore((s) => s.state);
   const navigate = usePrepStore((s) => s.navigate);
+  const toggleAssetsDrawer = usePrepStore((s) => s.toggleAssetsDrawer);
   const [skillId, setSkillId] = useState(state.activeSkillId);
   const [qIdx, setQIdx] = useState(0);
   const [showLesson, setShowLesson] = useState(false);
@@ -76,6 +77,7 @@ export default function LearnView() {
             Recommended next: {recommended.title} →
           </button>
         )}
+        <button type="button" className="btn btn-sm" onClick={() => toggleAssetsDrawer(true, 'calculator')} aria-label="Open calculator and formulas">Tools</button>
       </div>
 
       <div className="mastery-legend" aria-label="Mastery levels">
@@ -85,13 +87,13 @@ export default function LearnView() {
             {LEVEL_LABEL[lv]}
           </span>
         ))}
-        <span className="muted-sm">Mastered = 3 different questions correct at 75%+ accuracy on this skill.</span>
+        <span className="muted-sm mastery-rule">Mastered = 3 different questions correct at 75%+ accuracy on this skill.</span>
       </div>
 
       {groups.map(([unit, unitSkills]) => (
         <div key={unit} style={{ marginBottom: 10 }}>
           <h4 style={{ margin: '0 0 6px' }}>{unit}</h4>
-          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+          <div className="learn-chips" style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
             {unitSkills.map((s) => {
               const m = state.mastery[s.id];
               return (

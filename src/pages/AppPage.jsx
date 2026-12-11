@@ -151,6 +151,7 @@ function SanctuarySection() {
             <span className="sanctuary-pill sanctuary-hud-optional"><CareIcon name="gem" />{d.essence} essence</span>
             <span className="sanctuary-pill sanctuary-hud-optional"><CareIcon name="flame" />{d.streak} streak</span>
             <span className="sanctuary-pill"><CareIcon name="heart" />{Math.round(d.bond)}% bond</span>
+            <button type="button" className="sanctuary-pill sanctuary-hud-arrange" aria-pressed={editMode} style={editMode ? { background: 'var(--accent)', color: 'var(--primary-on, #24110a)' } : undefined} onClick={() => { setEditMode((v) => !v); setSelectedId(null); }}>{editMode ? 'Done arranging' : 'Arrange'}</button>
           </span>
         </div>
         <DragonStage dragon={d} mode={state.mode} sanctuary editGrid={editMode} selectedItemId={selectedId}
@@ -413,6 +414,13 @@ export default function AppPage({ goLanding, goAbout }) {
   const view = state.activeView;
   const effectiveView = view === 'sanctuary' && serious ? 'exam' : view;
   const visibleTabs = TABS.filter(([v]) => !(serious && v === 'sanctuary'));
+  // New view opens at the top (exam-internal question changes don't change the view).
+  useEffect(() => { window.scrollTo({ top: 0 }); }, [effectiveView]);
+  // While the onboarding wizard is up, hide the tabbar/FAB layer under it (F2).
+  useEffect(() => {
+    document.body.classList.toggle('wizard-active', wizardActive);
+    return () => document.body.classList.remove('wizard-active');
+  }, [wizardActive]);
   const inExam = effectiveView === 'exam';
   // Tester tools are QA-only: never render them on the production host (F25).
   const testerEnabled = isTesterModeEnabled() && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1');
@@ -578,7 +586,7 @@ export default function AppPage({ goLanding, goAbout }) {
         <LegacyMount emptyOk render={renderTesterBar} wire={(root) => wireTesterBarEvents(root, () => setTesterTick((n) => n + 1))} label="Beta tester tools" />
       )}
 
-      {mobileMoreOpen && (
+      {!state.examInProgress && mobileMoreOpen && (
         <div className="mobile-more-sheet" role="menu" aria-label="More navigation">
           <button type="button" className="mobile-more-item" onClick={() => { setMobileMoreOpen(false); navigate('league'); }}>League</button>
           <button type="button" className="mobile-more-item" onClick={() => { setMobileMoreOpen(false); navigate('billing'); }}>Plans &amp; Tracks</button>
@@ -588,7 +596,7 @@ export default function AppPage({ goLanding, goAbout }) {
           <button type="button" className="mobile-more-item" onClick={() => { setMobileMoreOpen(false); goAbout(); }}>About Us</button>
         </div>
       )}
-      <nav className="mobile-tabbar" style={{ gridTemplateColumns: `repeat(${visibleTabs.length + 1}, 1fr)` }} aria-label="Quick navigation">
+      {!state.examInProgress && <nav className="mobile-tabbar" style={{ gridTemplateColumns: `repeat(${visibleTabs.length + 1}, minmax(0, 1fr))` }} aria-label="Quick navigation">
         {visibleTabs.map(([v, label, icon, symbol]) => (
           <button key={v} type="button" aria-current={effectiveView === v ? 'page' : undefined} className={`tab-item ${effectiveView === v ? 'active' : ''} ${v === 'learn' ? 'tab-item-learn-pill' : ''}`} onClick={() => { setMobileMoreOpen(false); navigate(v); }}>
             {serious
@@ -601,7 +609,7 @@ export default function AppPage({ goLanding, goAbout }) {
           <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8" /><circle cx="12" cy="12" r="1.8" /><circle cx="19" cy="12" r="1.8" /></svg>
           <span className="tab-item-label">More</span>
         </button>
-      </nav>
+      </nav>}
     </div>
   );
 }
