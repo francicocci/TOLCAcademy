@@ -79,10 +79,14 @@ function texToHtml(tex) {
   return s;
 }
 
+// Bundled KaTeX (React/Vite build) — replaces the legacy CDN <script> in app.html.
+// The hand-rolled texToHtml fallback below is kept for parity/tests.
+import katex from 'katex';
+
 export function renderMath(tex, displayMode = false) {
-  if (typeof window !== 'undefined' && window.katex?.renderToString) {
+  if (katex?.renderToString) {
     try {
-      return window.katex.renderToString(String(tex), { displayMode, throwOnError: false });
+      return katex.renderToString(String(tex), { displayMode, throwOnError: false });
     } catch {
       // Fallback to built-in HTML renderer
     }

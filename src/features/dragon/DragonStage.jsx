@@ -1,0 +1,32 @@
+import { useEffect, useRef } from 'react';
+import { renderDragonRoom, wireDragonRoomAnimations } from '../../components/DragonArt.js';
+import { computeLevelInfo } from '../../state/store.js';
+
+/**
+ * Sanctuary stage. The isometric room renderer (habboIsoEngine projection +
+ * DragonArt) is complex, battle-tested DOM/canvas code — it is reused verbatim
+ * and mounted by React, then its animation loop is wired imperatively.
+ * React owns everything around it (stats, care, shop); the room interior
+ * migrates to pure JSX incrementally (see docs/MIGRATION.md parity list).
+ */
+export default function DragonStage({ dragon, mode = 'gamified', sanctuary = false }) {
+  const ref = useRef(null);
+  const lvl = computeLevelInfo(dragon.xp, dragon.species, dragon.everstoneEquipped ? dragon.everstoneStageId : null);
+  const html = renderDragonRoom(dragon, { sanctuary, featured: !sanctuary, previewStage: dragon.previewStage });
+
+  useEffect(() => {
+    if (!ref.current || mode === 'serious') return undefined;
+    wireDragonRoomAnimations(ref.current, { isSerious: mode === 'serious' });
+    return undefined;
+  }, [mode, dragon.xp, dragon.isSleeping, dragon.lastReaction?.ts]);
+
+  if (mode === 'serious') return null; // Exam Mode hides all dragon visuals (legacy rule).
+  return (
+    <div>
+      <div ref={ref} dangerouslySetInnerHTML={{ __html: html }} />
+      <p className="muted-sm" style={{ marginTop: 8 }}>
+        {dragon.name} · Lv {lvl.level} {lvl.stage.name} — {dragon.lastActionText}
+      </p>
+    </div>
+  );
+}

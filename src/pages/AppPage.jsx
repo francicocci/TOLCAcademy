@@ -1,0 +1,212 @@
+import { useEffect, useMemo, useRef, useState } from 'react';
+import usePrepStore from '../state/usePrepStore.js';
+import { computeLevelInfo, BADGE_DEFS } from '../state/store.js';
+import { getQuestionOfTheDay, qotdCompletedToday } from '../data/qotd.js';
+import { computeStatsSnapshot } from '../utils/statsAnalytics.js';
+import { renderAssetsDrawer, wireAssetsEvents } from '../components/AssetsDrawer.js';
+import { renderLeagueView } from '../components/LeagueView.js';
+import DragonStage from '../features/dragon/DragonStage.jsx';
+import DragonCarePanel from '../features/dragon/DragonCarePanel.jsx';
+import LearnView from '../features/math/LearnView.jsx';
+import ExamRunner from '../features/math/ExamRunner.jsx';
+import MathText from '../components/MathText.jsx';
+
+const TABS = [
+  ['dashboard', 'Overview', './assets/sprites/icon-dragon-head-cut.png?v=1', 'home'],
+  ['learn', 'Learn', './assets/sprites/icon-books-pi.png?v=3', 'menu_book'],
+  ['sanctuary', 'Sanctuary', './assets/sprites/icon-sanctuary.png?v=3', 'pets'],
+  ['exam', 'Exam', './assets/sprites/icon-exam.png?v=3', 'hourglass'],
+  ['stats', 'Stats', './assets/sprites/icon-abacus.png?v=3', 'bar_chart'],
+];
+
+function QotdCard() {
+  const state = usePrepStore((s) => s.state);
+  const complete = usePrepStore((s) => s.completeQuestionOfTheDay);
+  const mark = usePrepStore((s) => s.markQotdChoice);
+  const qotd = useMemo(() => getQuestionOfTheDay(), []);
+  const [picked, setPicked] = useState(state.qotd?.answeredIdx ?? null);
+  const done = qotdCompletedToday(state.qotd);
+  const choose = (i) => {
+    if (done || picked !== null) return;
+    setPicked(i);
+    mark(i);
+    complete({ correct: i === qotd.answerIdx, xpAwarded: i === qotd.answerIdx ? 25 : 5 });
+  };
+  return (
+    <article className="card" style={{ marginBottom: 16 }}>
+      <span className="card-tag">Question of the Day {done ? `· +${state.qotd?.xpAwarded || 0} XP earned` : '+25 XP if correct'}</span>
+      <MathText as="p">{qotd.question}</MathText>
+      <div className="options-grid">
+        {qotd.options.map((opt, i) => (
+          <button key={i} type="button" className={`opt-chip ${picked === i ? 'selected' : ''}`} disabled={done || picked !== null} onClick={() => choose(i)}>
+            <MathText>{String(opt)}</MathText>
+          </button>
+        ))}
+      </div>
+      {(done || picked !== null) && <MathText as="p" className="muted-sm">{qotd.explanation}</MathText>}
+    </article>
+  );
+}
+
+function StatsView() {
+  const state = usePrepStore((s) => s.state);
+  const snap = useMemo(() => { try { return computeStatsSnapshot(state); } catch { return null; } }, [state]);
+  return (
+    <div>
+      <article className="card" style={{ marginBottom: 16 }}>
+        <span className="card-tag">Readiness</span>
+        <h3 style={{ marginTop: 0 }}>{snap?.readinessPct ?? '—'}% overall</h3>
+        <p className="muted-sm">
+          {state.examHistory.length} exams finished · {Object.keys(state.mastery).length} skills attempted ·{' '}
+          {state.badges.length}/{BADGE_DEFS.length} badges
+        </p>
+        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+          {BADGE_DEFS.map((b) => (
+            <span key={b.id} className="tool-pill" title={b.desc} style={{ opacity: state.badges.includes(b.id) ? 1 : 0.45 }}>
+              {state.badges.includes(b.id) ? '🏅' : '○'} {b.title}
+            </span>
+          ))}
+        </div>
+      </article>
+      <article className="card">
+        <span className="card-tag">Mastery by skill</span>
+        {Object.entries(state.mastery).length === 0 && <p className="muted-sm">No practice yet — solve a question in Learn to start your Mastery Boxes.</p>}
+        <ul className="clean-list">
+          {Object.entries(state.mastery).map(([skillId, m]) => (
+            <li key={skillId}><strong>{skillId}</strong> — {m.level} · {m.correct}/{m.attempts} correct</li>
+          ))}
+        </ul>
+        {state.examHistory.length > 0 && (
+          <>
+            <h4>Recent exams</h4>
+            <ul className="clean-list">
+              {state.examHistory.slice(0, 5).map((ex, i) => (
+                <li key={i}>{ex.dateLabel || ''} · {ex.trackName} · net {ex.netScore}/{ex.maxScore} ({ex.durationText})</li>
+              ))}
+            </ul>
+          </>
+        )}
+      </article>
+    </div>
+  );
+}
+
+function LegacyLeague() {
+  const state = usePrepStore((s) => s.state);
+  const html = useMemo(() => { try { return renderLeagueView(state); } catch { return ''; } }, [state]);
+  return <div dangerouslySetInnerHTML={{ __html: html }} />;
+}
+
+function AssetsDrawer() {
+  const state = usePrepStore((s) => s.state);
+  const ref = useRef(null);
+  const html = useMemo(() => { try { return renderAssetsDrawer(state); } catch { return ''; } }, [state.assetsDrawerOpen, state.activeAssetTab, state.selectedTrackId]);
+  useEffect(() => {
+    if (ref.current && state.assetsDrawerOpen) wireAssetsEvents(ref.current, () => {});
+  }, [html, state.assetsDrawerOpen]);
+  if (!state.assetsDrawerOpen) return null;
+  return <aside ref={ref} dangerouslySetInnerHTML={{ __html: html }} />;
+}
+
+export default function AppPage({ goLanding, goAbout }) {
+  const state = usePrepStore((s) => s.state);
+  const { navigate, toggleMode, toggleAssetsDrawer } = usePrepStore.getState();
+  const serious = state.mode === 'serious';
+  const isIb = String(state.selectedTrackId || '').startsWith('ib-');
+  const lvl = computeLevelInfo(state.dragon.xp, state.dragon.species);
+
+  useEffect(() => { document.body.setAttribute('data-mode', state.mode); }, [state.mode]);
+  useEffect(() => {
+    const onResize = () => { document.body.dataset.device = window.matchMedia('(pointer: coarse)').matches || /Mobi|Android|iPhone/i.test(navigator.userAgent) ? 'mobile' : 'desktop'; };
+    onResize();
+    window.addEventListener('resize', onResize);
+    return () => window.removeEventListener('resize', onResize);
+  }, []);
+
+  const view = state.activeView;
+  const effectiveView = view === 'sanctuary' && serious ? 'exam' : view;
+  const visibleTabs = TABS.filter(([v]) => !(serious && v === 'sanctuary'));
+
+  return (
+    <div className="app-shell">
+      <header className="top-header">
+        <div className="header-inner">
+          <div className="brand" onClick={() => navigate('dashboard')} style={{ cursor: 'pointer' }}>
+            <img className="brand-mark" src="./assets/brand/prepdragon-logo.png" alt="PrepDragon logo" style={{ objectFit: 'cover', padding: 0 }} />
+            <div>
+              <div className="brand-title">PrepDragon</div>
+              <div className="brand-sub">{serious ? 'Exam Mode' : `Lv ${lvl.level} ${state.dragon.name} · ${state.dragon.xp} XP`}</div>
+            </div>
+          </div>
+          <nav className="nav-pills" aria-label="Main Navigation">
+            {visibleTabs.map(([v, label, icon]) => (
+              <button key={v} type="button" className={`nav-btn ${effectiveView === v ? 'active' : ''}`} onClick={() => navigate(v)}>
+                <img className="ui-icon ui-icon-gamified" src={icon} alt="" aria-hidden="true" />
+                <span className="material-symbols-outlined ui-icon-symbol" aria-hidden="true">{TABS.find((t) => t[0] === v)[3]}</span>
+                {label}
+              </button>
+            ))}
+            <details className="nav-more-menu">
+              <summary className={`nav-btn ${['billing', 'builder', 'league'].includes(view) ? 'active' : ''}`}>More ▾</summary>
+              <div className="nav-more-dropdown">
+                <button type="button" className="nav-more-item" onClick={goLanding}>Landing Page</button>
+                <button type="button" className="nav-more-item" onClick={goAbout}>About Us</button>
+                <button type="button" className="nav-more-item" onClick={() => navigate('league')}>League</button>
+                <span className="nav-more-item muted-sm">Plans &amp; Question Builder — see docs/MIGRATION.md parity list</span>
+              </div>
+            </details>
+          </nav>
+          <div className="header-actions">
+            <button type="button" className={`asset-trigger-btn ${state.assetsDrawerOpen && state.activeAssetTab === 'formulas' ? 'active' : ''}`}
+              onClick={() => (state.assetsDrawerOpen && state.activeAssetTab === 'formulas' ? toggleAssetsDrawer(false) : toggleAssetsDrawer(true, 'formulas'))}>Formulas</button>
+            <button type="button" className={`asset-trigger-btn ${state.assetsDrawerOpen && state.activeAssetTab !== 'formulas' ? 'active' : ''}`}
+              title={isIb ? 'Graphing Calculator (GDC)' : 'Calculator'}
+              onClick={() => (state.assetsDrawerOpen && state.activeAssetTab !== 'formulas' ? toggleAssetsDrawer(false) : toggleAssetsDrawer(true, 'calculator'))}>Tools</button>
+            <button type="button" className={`exam-mode-toggle ${serious ? 'is-on' : ''}`} role="switch" aria-checked={serious} title="Toggle Serious Exam Mode (Alt+M)" onClick={() => toggleMode()}>
+              <span className="exam-toggle-label">Exam Mode</span>
+              <span className="exam-toggle-track" aria-hidden="true"><span className="exam-toggle-thumb" /></span>
+              <span className="exam-toggle-state">{serious ? 'ON' : 'OFF'}</span>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <main className={`main-wrap ${state.assetsDrawerOpen ? 'with-drawer' : ''}`}>
+        <div>
+          {effectiveView === 'dashboard' && (
+            <>
+              <QotdCard />
+              {!serious && <div style={{ marginBottom: 16 }}><DragonStage dragon={state.dragon} mode={state.mode} /></div>}
+              <DragonCarePanel showShop={false} />
+            </>
+          )}
+          {effectiveView === 'learn' && <LearnView />}
+          {effectiveView === 'sanctuary' && !serious && (
+            <>
+              <DragonStage dragon={state.dragon} mode={state.mode} sanctuary />
+              <DragonCarePanel showShop />
+            </>
+          )}
+          {effectiveView === 'exam' && <ExamRunner />}
+          {effectiveView === 'stats' && <StatsView />}
+          {effectiveView === 'league' && <LegacyLeague />}
+          {['billing', 'builder'].includes(effectiveView) && (
+            <article className="card"><h3>Coming from the vanilla app</h3><p className="muted-sm">Plans/Billing and the Module Builder are ported in phase 2 — logic already lives in <code>src/utils/billing.js</code> and <code>src/components/ModuleBuilder.js</code>. See docs/MIGRATION.md.</p></article>
+          )}
+        </div>
+        <AssetsDrawer />
+      </main>
+
+      <nav className="mobile-tabbar" style={{ gridTemplateColumns: `repeat(${visibleTabs.length}, 1fr)` }} aria-label="Quick navigation">
+        {visibleTabs.map(([v, label, icon, symbol]) => (
+          <button key={v} type="button" className={`tab-item ${effectiveView === v ? 'active' : ''} ${v === 'learn' ? 'tab-item-learn-pill' : ''}`} onClick={() => navigate(v)}>
+            {serious
+              ? <span className="material-symbols-outlined tab-item-symbol" aria-hidden="true">{symbol}</span>
+              : <img className="tab-item-icon" src={icon} alt="" aria-hidden="true" />}
+            <span className="tab-item-label">{label}</span>
+          </button>
+        ))}
+      </nav>
+    </div>
+  );
+}
