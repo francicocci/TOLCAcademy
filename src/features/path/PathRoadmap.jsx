@@ -42,11 +42,13 @@ export default function PathRoadmap() {
   const bannerSkill = recommended || skills[0];
   const bannerUnit = bannerSkill.moduleTitle;
   const masteredCount = skills.filter((s) => state.mastery[s.id]?.level === 'mastered').length;
-  let flatIndex = -1;
-  let prev = null; // {offset, group} of previous node for the connector segment
+  // Flat offsets for every skill; each connector runs current-center -> next-center.
+  const flat = groups.flatMap(([, unitSkills]) => unitSkills);
+  const offsetById = new Map(flat.map((s, i) => [s.id, OFFSETS[i % OFFSETS.length]]));
+  const nextOffsetById = new Map(flat.map((s, i) => [s.id, i + 1 < flat.length && groups.some(([, us]) => us.includes(s)) && flat[i + 1] && flat[i + 1].moduleTitle === s.moduleTitle ? OFFSETS[(i + 1) % OFFSETS.length] : null]));
 
   return (
-    <section aria-label="Learning path">
+    <section className="path-roadmap" aria-label="Learning path" style={{ backgroundImage: 'url(./assets/roadmap-background.png)' }}>
       <div className="path-banner">
         <div style={{ minWidth: 0 }}>
           <span className="path-banner-kicker">{state.selectedTrackId ? String(state.selectedTrackId).toUpperCase() : ''} · YOUR PATH</span>
@@ -64,18 +66,17 @@ export default function PathRoadmap() {
           <Fragment key={unit}>
             {gi > 0 && <li className="path-divider" aria-hidden="true"><span>{unit}</span></li>}
             {unitSkills.map((s) => {
-              flatIndex += 1;
               const level = state.mastery[s.id]?.level || 'new';
               const isCurrent = recommended?.id === s.id;
-              const off = OFFSETS[flatIndex % OFFSETS.length];
+              const off = offsetById.get(s.id) ?? 0;
+              const nextOff = nextOffsetById.get(s.id);
               let link = null;
-              if (prev && prev.group === unit) {
-                const dx = off - prev.off;
+              if (nextOff != null) {
+                const dx = nextOff - off;
                 const len = Math.hypot(dx, ROW_H);
                 const angle = Math.atan2(ROW_H, dx) * (180 / Math.PI);
-                link = <span className="path-link" aria-hidden="true" style={{ left: `calc(50% + ${prev.off}px)`, top: 33, width: len, transform: `rotate(${angle}deg)` }} />;
+                link = <span className="path-link" aria-hidden="true" style={{ left: `calc(50% + ${off}px)`, top: 32, width: len, transform: `rotate(${angle}deg)` }} />;
               }
-              prev = { off, group: unit };
               return (
                 <li key={s.id} className="path-item">
                   {link}
@@ -93,7 +94,7 @@ export default function PathRoadmap() {
                       <NodeIcon level={level} isCurrent={isCurrent} />
                     </button>
                   </div>
-                  <div className="path-caption">{s.title}</div>
+                  <div className={`path-caption${isCurrent ? ' is-current' : ''}`}>{s.title}</div>
                 </li>
               );
             })}

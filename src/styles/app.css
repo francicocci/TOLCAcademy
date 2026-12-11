@@ -6792,6 +6792,31 @@ body[data-device="mobile"] .assets-drawer {
   text-align: center;
   margin: 6px 0 0;
 }
+/* Roadmap section: artwork background slot (public/assets/roadmap-background.png,
+   applied inline in PathRoadmap) with readable captions over any art. */
+.path-roadmap {
+  border-radius: 24px;
+  padding: 18px 12px 26px;
+  margin-inline: -4px;
+  background-size: cover;
+  background-position: center top;
+  background-repeat: no-repeat;
+  box-shadow: inset 0 0 60px rgba(10, 5, 3, 0.35);
+}
+.path-caption {
+  background: color-mix(in srgb, var(--bg-card) 85%, transparent);
+  padding: 3px 10px;
+  border-radius: 999px;
+  color: var(--text-muted);
+  font-weight: 600;
+}
+.path-caption.is-current {
+  color: var(--text);
+  font-weight: 700;
+}
+.path-link {
+  background: color-mix(in srgb, var(--text-muted) 55%, transparent);
+}
 .exam-nav-answered {
   background: var(--success);
   border-color: var(--success);
