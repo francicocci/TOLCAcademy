@@ -1,0 +1,12 @@
+{
+  "skills": {
+    "firecrawl-website-design-clone": {
+      "commit": "d2a986240f9d786ae54fc33fcfd9ad37308e9cc3",
+      "computedHash": "d1d7198b5ac5799095814fa3893795a63ce356049ff20d4c9d510959b6c40feb",
+      "skillPath": "skills/firecrawl-website-design-clone/SKILL.md",
+      "source": "firecrawl/firecrawl-workflows",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}
