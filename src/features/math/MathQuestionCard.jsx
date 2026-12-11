@@ -13,27 +13,34 @@ const LETTERS = ['A', 'B', 'C', 'D', 'E', 'F'];
 export default function MathQuestionCard({ question, trackId, onNext, onAnswered, skillTitle }) {
   const recordPracticeAttempt = usePrepStore((s) => s.recordPracticeAttempt);
   const dragon = usePrepStore((s) => s.state.dragon);
-  const [picked, setPicked] = useState(null);
+  const [selected, setSelected] = useState(null);
+  const [picked, setPicked] = useState(null); // recorded answer (post-Check)
   const [hintsUsed, setHintsUsed] = useState(0);
   const [showHint, setShowHint] = useState(false);
   const totalHints = question?.hints?.length || 0;
   if (!question) return null;
   const correct = picked !== null && picked === question.correctIndex;
 
+  // Select-then-Check (F6): a tap only selects; recording happens on Check,
+  // so a phone misclick can be corrected before it counts.
   const choose = (idx) => {
     if (picked !== null) return;
-    setPicked(idx);
+    setSelected(idx);
+  };
+  const checkAnswer = () => {
+    if (picked !== null || selected === null) return;
+    setPicked(selected);
     recordPracticeAttempt({
       skillId: question.skillId,
       questionId: question.id,
-      isCorrect: idx === question.correctIndex,
+      isCorrect: selected === question.correctIndex,
       usedHints: hintsUsed,
       trackId: trackId || question.trackId,
     });
-    onAnswered?.(idx === question.correctIndex);
+    onAnswered?.(selected === question.correctIndex);
   };
 
-  // Keyboard: A–F to answer, Enter for Next (F24).
+  // Keyboard: A–F to select, Enter to Check then Next (F24).
   useEffect(() => {
     const onKey = (e) => {
       if (e.target?.tagName === 'INPUT' || e.target?.tagName === 'SELECT' || e.target?.tagName === 'TEXTAREA') return;
@@ -41,8 +48,9 @@ export default function MathQuestionCard({ question, trackId, onNext, onAnswered
       if (picked === null && k >= 'A' && k <= 'F') {
         const idx = k.charCodeAt(0) - 65;
         if (idx < question.options.length) choose(idx);
-      } else if (picked !== null && e.key === 'Enter' && onNext) {
-        onNext();
+      } else if (e.key === 'Enter') {
+        if (picked === null) checkAnswer();
+        else if (onNext) onNext();
       }
     };
     window.addEventListener('keydown', onKey);
@@ -57,17 +65,24 @@ export default function MathQuestionCard({ question, trackId, onNext, onAnswered
       <MathText as="p" style={{ fontSize: '1.05rem' }}>{question.prompt}</MathText>
       <div className="options-grid" style={{ marginTop: 10 }}>
         {question.options.map((opt, i) => {
-          const cls = picked === null ? 'opt-chip' : i === question.correctIndex ? 'opt-chip selected' : i === picked ? 'opt-chip' : 'opt-chip';
+          const cls = picked !== null
+            ? (i === question.correctIndex ? 'opt-chip selected' : 'opt-chip')
+            : (i === selected ? 'opt-chip selected' : 'opt-chip');
           const style = picked !== null && i === picked && i !== question.correctIndex
             ? { borderColor: 'var(--danger)', background: 'rgba(229,107,78,0.16)' }
             : picked !== null && i === question.correctIndex ? { borderColor: 'var(--success)' } : undefined;
           return (
-            <button key={i} type="button" className={cls} style={style} disabled={picked !== null} onClick={() => choose(i)}>
+            <button key={i} type="button" className={cls} style={style} disabled={picked !== null} aria-pressed={picked === null && selected === i} onClick={() => choose(i)}>
               {LETTERS[i]}. <MathText>{opt}</MathText>
             </button>
           );
         })}
       </div>
+      {picked === null && (
+        <button type="button" className="btn btn-primary btn-sm" disabled={selected === null} onClick={checkAnswer} style={{ marginTop: 4 }}>
+          Check answer
+        </button>
+      )}
       {picked === null && totalHints > 0 && hintsUsed < totalHints && (
         <button type="button" className="btn btn-sm" onClick={() => { setShowHint(true); setHintsUsed((n) => n + 1); }}>
           Hint {hintsUsed + 1} of {totalHints} · −5 XP

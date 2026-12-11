@@ -26,12 +26,18 @@ function QotdCard() {
   const mark = usePrepStore((s) => s.markQotdChoice);
   const qotd = useMemo(() => getQuestionOfTheDay(), []);
   const [picked, setPicked] = useState(state.qotd?.answeredIdx ?? null);
+  const [sel, setSel] = useState(state.qotd?.answeredIdx ?? null);
   const done = qotdCompletedToday(state.qotd);
+  // Select-then-Check (F6): tap selects, Check records — no misclick locks.
   const choose = (i) => {
     if (done || picked !== null) return;
-    setPicked(i);
-    mark(i);
-    complete({ correct: i === qotd.answerIdx, xpAwarded: i === qotd.answerIdx ? 25 : 5 });
+    setSel(i);
+  };
+  const checkAnswer = () => {
+    if (done || picked !== null || sel === null) return;
+    setPicked(sel);
+    mark(sel);
+    complete({ correct: sel === qotd.answerIdx, xpAwarded: sel === qotd.answerIdx ? 25 : 5 });
   };
   return (
     <article className="card" style={{ marginBottom: 16 }}>
@@ -43,8 +49,9 @@ function QotdCard() {
           const isRight = revealed && i === qotd.answerIdx;
           const isWrongPick = revealed && picked === i && i !== qotd.answerIdx;
           return (
-            <button key={i} type="button" className={`opt-chip ${isRight || (picked === i && !revealed) ? 'selected' : ''}`}
+            <button key={i} type="button" className={`opt-chip ${isRight || (!revealed && sel === i) ? 'selected' : ''}`}
               style={isWrongPick ? { borderColor: 'var(--danger)' } : undefined}
+              aria-pressed={!revealed && sel === i}
               disabled={done || picked !== null} onClick={() => choose(i)}>
               <MathText>{String(opt)}</MathText>
               {isRight && <strong> ✓ Correct</strong>}
@@ -53,6 +60,9 @@ function QotdCard() {
           );
         })}
       </div>
+      {!done && picked === null && (
+        <button type="button" className="btn btn-primary btn-sm" disabled={sel === null} onClick={checkAnswer}>Check answer</button>
+      )}
       {(done || picked !== null) && <MathText as="p" className="muted-sm">{qotd.explanation}</MathText>}
     </article>
   );

@@ -19,7 +19,8 @@ export default function ExamRunner() {
   const navigate = usePrepStore((s) => s.navigate);
   const toggleAssetsDrawer = usePrepStore((s) => s.toggleAssetsDrawer);
   const [trackId, setTrackId] = useState(state.selectedTrackId);
-  const [phase, setPhase] = useState('brief'); // brief | exam | confirm | result
+  const [sectionMode, setSectionMode] = useState('all'); // 'all' | sectionId
+  const [phase, setPhase] = useState('brief'); // brief | exam | confirm | leaveconfirm | result
   const [qIndex, setQIndex] = useState(0);
   const [answers, setAnswers] = useState({});
   const [finished, setFinished] = useState(null);
@@ -29,7 +30,19 @@ export default function ExamRunner() {
   });
 
   const track = getTrackById(trackId);
-  const questions = useMemo(() => QUESTION_BANK.filter((q) => q.trackId === trackId).slice(0, 10), [trackId]);
+  // Full-section exams (F23): sections in curriculum order, real bank counts per
+  // section (legacy ExamSimulator precedent — no forced repeats). Sections whose
+  // question sets are still growing contribute 0 and are labelled as such.
+  const sectionCounts = useMemo(() => (track?.examSections || []).map((s) => ({
+    ...s,
+    available: QUESTION_BANK.filter((q) => q.trackId === trackId && q.sectionId === s.id).length,
+  })), [track, trackId]);
+  const questions = useMemo(() => {
+    const sections = sectionMode === 'all' ? (track?.examSections || []) : (track?.examSections || []).filter((s) => s.id === sectionMode);
+    return sections.flatMap((s) => QUESTION_BANK
+      .filter((q) => q.trackId === trackId && q.sectionId === s.id)
+      .map((q) => ({ ...q, sectionName: s.name, sectionCalc: s.calculator })));
+  }, [track, trackId, sectionMode]);
   const budget = questions.reduce((sum, q) => sum + (q.estSeconds || 60), 0);
   const [left, setLeft] = useState(budget);
   const warnedRef = useRef(new Set());
@@ -59,12 +72,13 @@ export default function ExamRunner() {
 
   // Autosave in-progress exam.
   useEffect(() => {
-    if (phase !== 'exam' && phase !== 'confirm') return;
-    try { localStorage.setItem(AUTOSAVE_KEY, JSON.stringify({ trackId, answers, qIndex, left, savedAt: Date.now() })); } catch { /* full/blocked */ }
-  }, [phase, trackId, answers, qIndex, left]);
+    if (phase !== 'exam' && phase !== 'confirm' && phase !== 'leaveconfirm') return;
+    try { localStorage.setItem(AUTOSAVE_KEY, JSON.stringify({ trackId, sectionMode, answers, qIndex, left, savedAt: Date.now() })); } catch { /* full/blocked */ }
+  }, [phase, trackId, sectionMode, answers, qIndex, left]);
 
   const clearAutosave = () => { try { localStorage.removeItem(AUTOSAVE_KEY); } catch { /* noop */ } setSavedExam(null); };
   const start = (resume = null) => {
+    if (resume?.sectionMode) setSectionMode(resume.sectionMode);
     setAnswers(resume?.answers || {});
     setQIndex(resume?.qIndex || 0);
     setLeft(resume?.left ?? budget);
@@ -131,14 +145,25 @@ export default function ExamRunner() {
         <span className="card-tag">Serious Exam Mode</span>
         <h3 style={{ marginTop: 0 }}>Before the timer starts</h3>
         <label className="muted-sm">Track{' '}
-          <select className="lp-select" style={{ width: 'auto' }} value={trackId} onChange={(e) => setTrackId(e.target.value)}>
+          <select className="lp-select" style={{ width: 'auto' }} value={trackId} onChange={(e) => { setTrackId(e.target.value); setSectionMode('all'); }}>
             {EXAM_TRACKS.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
+          </select>
+        </label>{' '}
+        <label className="muted-sm">Sections{' '}
+          <select className="lp-select" style={{ width: 'auto' }} value={sectionMode} onChange={(e) => setSectionMode(e.target.value)}>
+            <option value="all">Full exam — all sections ({questions.length} questions available)</option>
+            {sectionCounts.map((s) => (
+              <option key={s.id} value={s.id} disabled={s.available === 0}>{s.name} ({s.available} available / {s.questions} official)</option>
+            ))}
           </select>
         </label>
         <ul className="clean-list">
-          <li><strong>{questions.length} questions</strong> · about {Math.round(budget / 60)} minutes · one question at a time</li>
+          <li><strong>{questions.length} questions</strong> across {sectionMode === 'all' ? 'all sections' : 'one section'} · about {Math.max(1, Math.round(budget / 60))} minutes · one question at a time</li>
+          {sectionCounts.map((s) => (
+            <li key={s.id}>{s.name}: <strong>{s.available}</strong> of {s.questions} official questions in the bank{s.available === 0 ? ' — this set is still growing' : ''} · {s.calculator ? 'calculator/GDC allowed' : 'no calculator'}</li>
+          ))}
           <li><strong>Scoring:</strong> {track?.scoring.label}. {isTolc ? 'Skip = 0 pts — a guess risks −0.25, so guess only when you can eliminate options.' : 'Skipped answers score 0.'}</li>
-          <li><strong>Tools:</strong> {track?.calculatorAllowed ? 'Calculator / GDC allowed for this track.' : 'No calculator — mental-math speed rules apply.'} Scratchpad &amp; formula booklet stay available.</li>
+          <li><strong>Tools:</strong> enforced per section — the calculator/GDC button locks automatically in no-calculator sections. Formula booklet &amp; scratchpad stay available.</li>
           <li>Your answers autosave on this device — a refresh won’t lose your exam.</li>
         </ul>
         {savedExam && savedExam.trackId === trackId && (
@@ -188,7 +213,7 @@ export default function ExamRunner() {
       {/* Sticky exam header: timer + progress */}
       <div style={{ position: 'sticky', top: 8, zIndex: 5, background: 'var(--bg-card)', border: '1px solid var(--border)', borderRadius: 12, padding: '10px 14px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, flexWrap: 'wrap', marginBottom: 12 }}>
         <strong>{track?.shortName}</strong>
-        <span className="muted-sm">Question {qIndex + 1} of {questions.length} · {answeredCount}/{questions.length} answered</span>
+        <span className="muted-sm">{q.sectionName} · Question {qIndex + 1} of {questions.length} · {answeredCount}/{questions.length} answered</span>
         <span aria-label={`${Math.floor(left / 60)} minutes ${left % 60} seconds remaining`} style={{ fontWeight: 800, color: left < 60 ? 'var(--danger)' : 'inherit', fontFamily: 'var(--font-mono)' }}>⏱ {fmt(left)}</span>
       </div>
 
@@ -222,8 +247,10 @@ export default function ExamRunner() {
           : <button type="button" className="btn btn-sm btn-primary" onClick={() => setPhase('confirm')}>Review &amp; submit</button>}
         <span className="muted-sm" style={{ alignSelf: 'center' }}>{answeredCount}/{questions.length} answered · autosaved</span>
         <button type="button" className="btn btn-sm" onClick={() => toggleAssetsDrawer(true, 'formulas')}>Formulas</button>
-        <button type="button" className="btn btn-sm" onClick={() => toggleAssetsDrawer(true, 'calculator')}>Tools</button>
-        <button type="button" className="btn btn-sm" style={{ marginLeft: 'auto' }} onClick={abandon}>Leave exam</button>
+        {q.sectionCalc
+          ? <button type="button" className="btn btn-sm" onClick={() => toggleAssetsDrawer(true, 'calculator')}>Calculator/GDC</button>
+          : <button type="button" className="btn btn-sm" disabled title="Calculator is locked in this section — it only opens in calculator-allowed sections">Calculator locked</button>}
+        <button type="button" className="btn btn-sm" style={{ marginLeft: 'auto' }} onClick={() => setPhase('leaveconfirm')}>Leave exam</button>
       </div>
 
       {phase === 'confirm' && (
@@ -241,6 +268,24 @@ export default function ExamRunner() {
             )}
             <button type="button" className="btn btn-sm" onClick={() => setPhase('exam')}>Back to exam</button>
             <button type="button" className="btn btn-primary btn-sm" onClick={() => finish(false)}>Submit exam</button>
+          </div>
+        </article>
+      )}
+
+      {phase === 'leaveconfirm' && (
+        <article className="card" style={{ marginTop: 12, borderColor: 'var(--danger)' }} role="alertdialog" aria-label="Leave this exam">
+          <h3 style={{ marginTop: 0 }}>Leave this exam?</h3>
+          <p className="muted-sm">
+            <strong>Save and resume later</strong> keeps your {answeredCount} answered questions on this device.
+            <strong> Discard exam</strong> permanently deletes them. This exam will not be submitted either way.
+          </p>
+          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+            <button type="button" className="btn btn-sm" onClick={() => setPhase('exam')}>Back to exam</button>
+            <button type="button" className="btn btn-sm" onClick={() => {
+              try { localStorage.setItem(AUTOSAVE_KEY, JSON.stringify({ trackId, sectionMode, answers, qIndex, left, savedAt: Date.now() })); setSavedExam(JSON.parse(localStorage.getItem(AUTOSAVE_KEY))); } catch { /* noop */ }
+              setPhase('brief');
+            }}>Save &amp; resume later</button>
+            <button type="button" className="btn btn-sm" style={{ borderColor: 'var(--danger)', color: 'var(--danger)' }} onClick={abandon}>Discard exam</button>
           </div>
         </article>
       )}
