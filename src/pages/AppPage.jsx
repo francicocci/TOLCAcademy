@@ -6,6 +6,9 @@ import { getQuestionOfTheDay, qotdCompletedToday } from '../data/qotd.js';
 import { computeStatsSnapshot } from '../utils/statsAnalytics.js';
 import { renderAssetsDrawer, wireAssetsEvents } from '../components/AssetsDrawer.js';
 import { renderLeagueView } from '../components/LeagueView.js';
+import { renderBillingView, wireBillingEvents } from '../components/BillingView.js';
+import { renderBuilderView, wireBuilderEvents } from '../components/ModuleBuilder.js';
+import { isTesterModeEnabled, renderTesterBar, wireTesterBarEvents, toggleTesterBar } from '../components/TesterBar.js';
 import DragonStage from '../features/dragon/DragonStage.jsx';
 import DragonCarePanel from '../features/dragon/DragonCarePanel.jsx';
 import LearnView from '../features/math/LearnView.jsx';
@@ -84,8 +87,16 @@ function DragonGlance() {
         Daily quest {d.daily?.solved ?? 0}/{d.daily?.goal ?? 5}
       </p>
       <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+        {(() => {
+          const next = getAllSkills(state.selectedTrackId).find((sk) => state.mastery[sk.id]?.level !== 'mastered');
+          return next ? (
+            <button type="button" className="btn btn-sm btn-primary" onClick={() => navigate('learn', { trackId: state.selectedTrackId, skillId: next.id })}>
+              Continue learning: {next.title} →
+            </button>
+          ) : null;
+        })()}
         <button type="button" className="btn btn-sm" onClick={() => careForDragon('pet')}>Pet {d.name}</button>
-        <button type="button" className="btn btn-sm btn-primary" onClick={() => navigate('sanctuary')}>Visit Sanctuary →</button>
+        <button type="button" className="btn btn-sm" onClick={() => navigate('sanctuary')}>Visit Sanctuary →</button>
       </div>
     </article>
   );
@@ -167,6 +178,18 @@ function LegacyLeague() {
   return <div dangerouslySetInnerHTML={{ __html: html }} />;
 }
 
+/** Mounts a legacy string-template view (Billing/Builder) and wires its events after each render. */
+function LegacyMount({ render, wire, label, emptyOk = false }) {
+  const state = usePrepStore((s) => s.state);
+  const ref = useRef(null);
+  const html = useMemo(() => { try { return render(state); } catch { return ''; } }, [state, render]);
+  useEffect(() => {
+    if (ref.current) { try { wire(ref.current, () => {}); } catch { /* legacy wire best-effort */ } }
+  }, [html, wire]);
+  if (!html) return emptyOk ? null : <p className="muted-sm">This screen could not be loaded. Your progress is safe — try reloading.</p>;
+  return <section aria-label={label} ref={ref} dangerouslySetInnerHTML={{ __html: html }} />;
+}
+
 function AssetsDrawer() {
   const state = usePrepStore((s) => s.state);
   const ref = useRef(null);
@@ -180,6 +203,7 @@ function AssetsDrawer() {
 
 export default function AppPage({ goLanding, goAbout }) {
   const state = usePrepStore((s) => s.state);
+  const [, setTesterTick] = useState(0);
   const { navigate, toggleMode, toggleAssetsDrawer } = usePrepStore.getState();
   const serious = state.mode === 'serious';
   const isIb = String(state.selectedTrackId || '').startsWith('ib-');
@@ -204,7 +228,10 @@ export default function AppPage({ goLanding, goAbout }) {
           <button type="button" className="brand" onClick={() => navigate('dashboard')} aria-label="PrepDragon home" style={{ background: 'none', border: 0, font: 'inherit', color: 'inherit', textAlign: 'left', cursor: 'pointer', padding: 0 }}>
             <img className="brand-mark" src="./assets/brand/prepdragon-logo.png" alt="PrepDragon logo" style={{ objectFit: 'cover', padding: 0 }} />
             <div>
-              <div className="brand-title">PrepDragon</div>
+              <div className="brand-title">PrepDragon {isTesterModeEnabled() && (
+                <button type="button" className="tester-header-badge" title="Open Beta Tester Tools"
+                  onClick={(e) => { e.stopPropagation(); toggleTesterBar(); setTesterTick((n) => n + 1); }}>BETA</button>
+              )}</div>
               <div className="brand-sub">{serious ? 'Serious Mode' : `Lv ${lvl.level} ${state.dragon.name} · ${state.dragon.xp} XP`}</div>
             </div>
           </button>
@@ -222,6 +249,8 @@ export default function AppPage({ goLanding, goAbout }) {
                 <button type="button" className="nav-more-item" onClick={goLanding}>Landing Page</button>
                 <button type="button" className="nav-more-item" onClick={goAbout}>About Us</button>
                 <button type="button" className="nav-more-item" onClick={() => navigate('league')}>League</button>
+                <button type="button" className="nav-more-item" onClick={() => navigate('billing')}>Plans &amp; Tracks</button>
+                <button type="button" className="nav-more-item" onClick={() => navigate('builder')}>Add Questions</button>
               </div>
             </details>
           </nav>
@@ -262,12 +291,14 @@ export default function AppPage({ goLanding, goAbout }) {
           {effectiveView === 'exam' && <ExamRunner />}
           {effectiveView === 'stats' && <StatsView />}
           {effectiveView === 'league' && <LegacyLeague />}
-          {['billing', 'builder'].includes(effectiveView) && (
-            <article className="card"><h3>Plans &amp; Question Builder — coming soon</h3><p className="muted-sm">Paid plans and the custom question builder are on the way. The free preview already includes daily practice, both modes, and the full exam tools — no account or card needed.</p></article>
-          )}
+          {effectiveView === 'billing' && <LegacyMount render={renderBillingView} wire={wireBillingEvents} label="Plans and billing" />}
+          {effectiveView === 'builder' && <LegacyMount render={renderBuilderView} wire={wireBuilderEvents} label="Add questions" />}
         </div>
         <AssetsDrawer />
       </main>
+      {isTesterModeEnabled() && (
+        <LegacyMount emptyOk render={renderTesterBar} wire={(root) => wireTesterBarEvents(root, () => setTesterTick((n) => n + 1))} label="Beta tester tools" />
+      )}
 
       <nav className="mobile-tabbar" style={{ gridTemplateColumns: `repeat(${visibleTabs.length}, 1fr)` }} aria-label="Quick navigation">
         {visibleTabs.map(([v, label, icon, symbol]) => (

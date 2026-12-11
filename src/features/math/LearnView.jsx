@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { EXAM_TRACKS, getAllSkills, getTrackById } from '../../data/curriculum.js';
 import { QUESTION_BANK } from '../../data/questions.js';
 import MathText from '../../components/MathText.jsx';
+import { renderConceptPlayer } from '../../components/LessonDiagrams.js';
 import MathQuestionCard from './MathQuestionCard.jsx';
 import usePrepStore from '../../state/usePrepStore.js';
 
@@ -99,6 +100,9 @@ export default function LearnView() {
               <ul className="clean-list">
                 {(skill.lesson?.keyPoints || []).map((kp, i) => <li key={i}><MathText>{kp}</MathText></li>)}
               </ul>
+              {skill.lesson?.diagramType && (
+                <div style={{ marginTop: 12 }} dangerouslySetInnerHTML={{ __html: renderConceptPlayer(skill.lesson.diagramType) }} />
+              )}
               {skill.lesson?.workedExample && (
                 <div className="math-snippet" style={{ marginTop: 12, display: 'block' }}>
                   <strong>Worked example</strong>

@@ -22,6 +22,7 @@ export default function DragonCarePanel({ showShop = true }) {
   const lvl = computeLevelInfo(d.xp, d.species, d.everstoneEquipped ? d.everstoneStageId : null);
   const day = computeDayStreak(state);
   const [showOwned, setShowOwned] = useState(false);
+  const [confirmBuyId, setConfirmBuyId] = useState(null);
   const care = (action) => careForDragon(action);
 
   return (
@@ -38,6 +39,7 @@ export default function DragonCarePanel({ showShop = true }) {
         🍓 {d.starberries} Starberries · ◆ {d.essence} Essence · Answer streak {d.streak} (best {d.bestStreak}) · Studied {day.days} day{day.days === 1 ? '' : 's'} in a row ·
         Daily quest {d.daily?.solved ?? 0}/{d.daily?.goal ?? 5}
       </p>
+      <p className="muted-sm">Starberries = earned from correct answers, spent on food &amp; decor · Essence = daily quests &amp; streaks, spent on training · Bond/Energy rise with care.</p>
       <p className="muted-sm">{d.lastActionText}</p>
 
       <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', margin: '10px 0' }}>
@@ -101,9 +103,21 @@ export default function DragonCarePanel({ showShop = true }) {
                       </select>
                     </label>
                   )}
-                  <button type="button" className="btn btn-sm" onClick={() => buyOrToggleRoomItem(item.id)} style={{ marginTop: 'auto' }}>
-                    {!owned ? 'Buy & place' : placed ? 'Tuck away' : 'Place'}
-                  </button>
+                  {!owned && confirmBuyId === item.id ? (
+                    <span style={{ marginTop: 'auto', display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+                      <button type="button" className="btn btn-sm btn-primary"
+                        onClick={() => { buyOrToggleRoomItem(item.id); setConfirmBuyId(null); }}>
+                        Confirm · {d.starberries - item.costBerries} berries left
+                      </button>
+                      <button type="button" className="btn btn-sm" onClick={() => setConfirmBuyId(null)}>Cancel</button>
+                    </span>
+                  ) : (
+                    <button type="button" className="btn btn-sm" style={{ marginTop: 'auto' }}
+                      disabled={!owned && (d.starberries < item.costBerries || d.essence < item.costEssence)}
+                      onClick={() => (owned ? buyOrToggleRoomItem(item.id) : setConfirmBuyId(item.id))}>
+                      {!owned ? 'Buy & place' : placed ? 'Tuck away' : 'Place'}
+                    </button>
+                  )}
                 </div>
               );
             })}

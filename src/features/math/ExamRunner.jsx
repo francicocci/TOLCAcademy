@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { EXAM_TRACKS, getTrackById } from '../../data/curriculum.js';
 import { QUESTION_BANK } from '../../data/questions.js';
 import MathText from '../../components/MathText.jsx';
+import MathQuestionCard from './MathQuestionCard.jsx';
 import usePrepStore from '../../state/usePrepStore.js';
 
 const LETTERS = ['A', 'B', 'C', 'D', 'E', 'F'];
@@ -25,6 +26,13 @@ export default function ExamRunner() {
   const [answers, setAnswers] = useState({});
   const [finished, setFinished] = useState(null);
   const [announce, setAnnounce] = useState('');
+  const [flash, setFlash] = useState(null); // { idx, left, done, correct }
+  const flashQs = useMemo(() => QUESTION_BANK.filter((q) => q.trackId === trackId).slice(0, 5), [trackId]);
+  useEffect(() => {
+    if (!flash || flash.done) return undefined;
+    const t = setInterval(() => setFlash((f) => (f.left <= 1 ? { ...f, left: 0, done: true } : { ...f, left: f.left - 1 })), 1000);
+    return () => clearInterval(t);
+  }, [flash?.done]); // eslint-disable-line react-hooks/exhaustive-deps
   const [savedExam, setSavedExam] = useState(() => {
     try { return JSON.parse(localStorage.getItem(AUTOSAVE_KEY) || 'null'); } catch { return null; }
   });
@@ -139,6 +147,30 @@ export default function ExamRunner() {
   }, [phase, qIndex, questions]);
   const firstSkipped = questions.findIndex((_, i) => answers[i] === undefined);
 
+  if (phase === 'flash' && flash) {
+    const fq = flashQs[flash.idx];
+    return (
+      <div>
+        <p className="muted-sm">
+          <strong>Flash practice</strong> · {track?.shortName} · ⏱ {fmt(flash.left)} · Question {Math.min(flash.idx + 1, flashQs.length)} of {flashQs.length}
+        </p>
+        {flash.done || !fq ? (
+          <article className="card">
+            <span className="card-tag">Flash complete</span>
+            <h3 style={{ marginTop: 0 }}>{flash.correct}/{flashQs.length} correct</h3>
+            <p className="muted-sm">XP and berries are already on your dragon. Keep the streak going in Learn.</p>
+            <button type="button" className="btn btn-primary btn-sm" onClick={() => setPhase('brief')}>Back to exam brief</button>
+          </article>
+        ) : (
+          <MathQuestionCard key={fq.id} question={fq} skillTitle={fq.sectionName}
+            onAnswered={(c) => { if (c) setFlash((f) => ({ ...f, correct: f.correct + 1 })); }}
+            onNext={() => setFlash((f) => (f.idx + 1 >= flashQs.length ? { ...f, done: true } : { ...f, idx: f.idx + 1 }))} />
+        )}
+        <button type="button" className="btn btn-sm" style={{ marginTop: 10 }} onClick={() => setPhase('brief')}>Stop flash</button>
+      </div>
+    );
+  }
+
   if (phase === 'brief') {
     return (
       <article className="card">
@@ -173,7 +205,12 @@ export default function ExamRunner() {
             <button type="button" className="btn btn-sm" onClick={abandon}>Discard</button>
           </p>
         )}
-        <button type="button" className="btn btn-primary" style={{ marginTop: 12 }} onClick={() => start()}>Start exam →</button>
+        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 12 }}>
+          <button type="button" className="btn btn-primary" onClick={() => start()}>Start exam →</button>
+          <button type="button" className="btn" disabled={flashQs.length === 0} onClick={() => { setFlash({ idx: 0, left: 300, done: false, correct: 0 }); setPhase('flash'); }}>
+            5-minute Flash practice ({flashQs.length} Qs)
+          </button>
+        </div>
       </article>
     );
   }

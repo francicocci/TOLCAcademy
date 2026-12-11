@@ -35,7 +35,7 @@ export default function LandingPage({ goApp, goAbout }) {
   const [inqOpen, setInqOpen] = useState(false);
   const [inqService, setInqService] = useState('1-to-1 Private Lesson');
   const [inqDone, setInqDone] = useState(null);
-  const [inqCopied, setInqCopied] = useState(false);
+  const [inqCopied, setInqCopied] = useState(false); // false | true | 'fail'
   const [heroPet, setHeroPet] = useState(false);
   const [installable, setInstallable] = useState(false);
   const carTimer = useRef(null);
@@ -321,11 +321,15 @@ export default function LandingPage({ goApp, goAbout }) {
                       <button type="button" className="btn btn-sm" onClick={async () => {
                         const text = `Session: ${inqDone.service}\nTrack: ${inqDone.track}\nName: ${inqDone.name}\nEmail: ${inqDone.email}\nGoal: ${inqDone.goal || 'Not specified'}`;
                         try { await navigator.clipboard.writeText(text); setInqCopied(true); }
-                        catch { setInqCopied(false); }
+                        catch { setInqCopied('fail'); }
                       }}>
-                        {inqCopied ? 'Copied ✓' : 'Copy request details'}
+                        {inqCopied === true ? 'Copied ✓' : inqCopied === 'fail' ? 'Copy failed — try again' : 'Copy request details'}
                       </button>
-                      <span className="muted-sm">No mail app? Copy the details and paste them into any email to tutoring@prepdragon.app.</span>
+                      <span className="muted-sm">
+                        {inqCopied === 'fail'
+                          ? 'Copy was blocked by the browser. Use the email button above, or type the details into any email to tutoring@prepdragon.app.'
+                          : 'No mail app? Copy the details and paste them into any email to tutoring@prepdragon.app.'}
+                      </span>
                     </div>
                   </div>
                 )}
