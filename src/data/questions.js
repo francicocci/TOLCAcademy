@@ -590,6 +590,278 @@ export const QUESTION_BANK = [
     hints: ['Speed = distance / time.'],
     explanation: '$100 / 20 = 5\\text{ m/s}$.'
   },
+  {
+    id: 'ti-math-q9', trackId: 'tolc-i', moduleId: 'ti-mod-algebra', skillId: 'ti-algebra-logs', sectionId: 'ti-math',
+    difficulty: 'Medium', estSeconds: 90,
+    prompt: 'Solve $\\log_3(x) + \\log_3(x-2) = 1$ for real $x$.',
+    options: ['$x = 3$', '$x = 9$', '$x = -1$', '$x = 1$ or $x = 3$'], correctIndex: 0,
+    hints: ['Combine into one log, and remember $x > 2$ for the domain.'],
+    explanation: '$\\log_3(x(x-2)) = 1 \\implies x^2 - 2x = 3 \\implies x = 3$ (rejecting $x=-1$ by domain).'
+  },
+  {
+    id: 'ti-math-q10', trackId: 'tolc-i', moduleId: 'ti-mod-algebra', skillId: 'ti-algebra-logs', sectionId: 'ti-math',
+    difficulty: 'Medium', estSeconds: 90,
+    prompt: 'If $2^{x} = 10$, then $2^{x+3} =$',
+    options: ['$13$', '$20$', '$80$', '$1000$'], correctIndex: 2,
+    hints: ['Multiplying the exponent by adding 3 multiplies the value by $2^3$.'],
+    explanation: '$2^{x+3} = 2^3 \\cdot 2^x = 8 \\cdot 10 = 80$.'
+  },
+  {
+    id: 'ti-math-q11', trackId: 'tolc-i', moduleId: 'ti-mod-algebra', skillId: 'ti-algebra-logs', sectionId: 'ti-math',
+    difficulty: 'Easy', estSeconds: 60,
+    prompt: 'Which value satisfies $\\log_{10}(1000) = y$?',
+    options: ['$2$', '$3$', '$10$', '$100$'], correctIndex: 1,
+    hints: ['10 raised to what gives 1000?'],
+    explanation: '$10^3 = 1000$, so $y = 3$.'
+  },
+  {
+    id: 'ti-math-q12', trackId: 'tolc-i', moduleId: 'ti-mod-algebra', skillId: 'ti-algebra-logs', sectionId: 'ti-math',
+    difficulty: 'Medium', estSeconds: 90,
+    prompt: 'Solve $\\frac{x-1}{x+2} > 0$ for real $x$.',
+    options: ['$x > 1$', '$-2 < x < 1$', '$x < -2$ or $x > 1$', '$x > -2$'], correctIndex: 2,
+    hints: ['Sign chart with critical points at $x = 1$ and $x = -2$.'],
+    explanation: 'The quotient is positive outside the roots: $x < -2$ or $x > 1$.'
+  },
+  {
+    id: 'ti-math-q13', trackId: 'tolc-i', moduleId: 'ti-mod-algebra', skillId: 'ti-algebra-logs', sectionId: 'ti-math',
+    difficulty: 'Hard', estSeconds: 120,
+    prompt: 'How many real solutions does $2^x = x^2$ have?',
+    options: ['$0$', '$1$', '$2$', '$3$'], correctIndex: 3,
+    hints: ['Check integer solutions first, then the behaviour for negative x.'],
+    explanation: '$x = 2$ and $x = 4$ are solutions, plus one negative solution where the curves cross for $x < 0$: 3 in total.'
+  },
+  {
+    id: 'ti-math-q14', trackId: 'tolc-i', moduleId: 'ti-mod-algebra', skillId: 'ti-algebra-logs', sectionId: 'ti-math',
+    difficulty: 'Easy', estSeconds: 60,
+    prompt: 'Simplify $\\log_2(8) + \\log_2(4)$.',
+    options: ['$5$', '$32$', '$12$', '$6$'], correctIndex: 0,
+    hints: ['Evaluate each term, or combine into one log.'],
+    explanation: '$3 + 2 = 5$ (also $\\log_2 32 = 5$).'
+  },
+  {
+    id: 'ti-math-q15', trackId: 'tolc-i', moduleId: 'ti-mod-algebra', skillId: 'ti-algebra-logs', sectionId: 'ti-math',
+    difficulty: 'Medium', estSeconds: 90,
+    prompt: 'Solve $3^{2x} - 7 \\cdot 3^x + 6 = 0$. The larger solution is:',
+    options: ['$\\ln 6$', '$\\ln 3$', '$1$', '$\\log_3 6$'], correctIndex: 3,
+    hints: ['Substitute $t = 3^x$ and factor the quadratic.'],
+    explanation: 'With $t = 3^x$: $t^2 - 7t + 6 = 0$ gives $t = 1$ or $6$; the larger $x$ is $\\ln 6 / \\ln 3$ form — equivalently $\\log_3 6$.'
+  },
+  {
+    id: 'ti-math-q16', trackId: 'tolc-i', moduleId: 'ti-mod-algebra', skillId: 'ti-algebra-logs', sectionId: 'ti-math',
+    difficulty: 'Medium', estSeconds: 90,
+    prompt: 'If $e^{2x} = 5$, then $x =$',
+    options: ['$\\ln 5$', '$\\tfrac{1}{2}\\ln 5$', '$\\ln 25$', '$\\tfrac{\\ln 5}{5}$'], correctIndex: 1,
+    hints: ['Take natural logs of both sides.'],
+    explanation: '$2x = \\ln 5$, so $x = \\tfrac{1}{2}\\ln 5$.'
+  },
+  {
+    id: 'ti-logic-q7', trackId: 'tolc-i', moduleId: 'ti-mod-logic', skillId: 'ti-logic-deduction', sectionId: 'ti-logic',
+    difficulty: 'Medium', estSeconds: 90,
+    prompt: 'If every Blep is a Mip, and no Mip is a Rip, which statement must be true?',
+    options: ['Some Bleps are Rips.', 'No Blep is a Rip.', 'Every Rip is a Blep.', 'Some Mips are Rips.'], correctIndex: 1,
+    hints: ['Follow the chain Blep inside Mip, Rip outside Mip.'],
+    explanation: 'Bleps are inside Mips and Rips are disjoint from Mips, so no Blep can be a Rip.'
+  },
+  {
+    id: 'ti-logic-q8', trackId: 'tolc-i', moduleId: 'ti-mod-logic', skillId: 'ti-logic-deduction', sectionId: 'ti-logic',
+    difficulty: 'Easy', estSeconds: 60,
+    prompt: 'A book costs twice as much as a pen. Together they cost 15. The pen costs:',
+    options: ['$3$', '$5$', '$7.50$', '$10$'], correctIndex: 1,
+    hints: ['Let the pen price be x; the book is 2x.'],
+    explanation: '$x + 2x = 15 \\implies x = 5$.'
+  },
+  {
+    id: 'ti-logic-q9', trackId: 'tolc-i', moduleId: 'ti-mod-logic', skillId: 'ti-logic-deduction', sectionId: 'ti-logic',
+    difficulty: 'Medium', estSeconds: 90,
+    prompt: 'Three friends have ages in ratio 2 : 3 : 5 and their ages sum to 60. The oldest is:',
+    options: ['$20$', '$24$', '$30$', '$36$'], correctIndex: 2,
+    hints: ['The total has 10 parts.'],
+    explanation: 'Each part is 6 years; the oldest is $5 \\times 6 = 30$.'
+  },
+  {
+    id: 'ti-logic-q10', trackId: 'tolc-i', moduleId: 'ti-mod-logic', skillId: 'ti-logic-deduction', sectionId: 'ti-logic',
+    difficulty: 'Easy', estSeconds: 60,
+    prompt: 'Which number does not belong: 121, 144, 169, 190, 196?',
+    options: ['$121$', '$144$', '$169$', '$190$'], correctIndex: 3,
+    hints: ['Four are perfect squares.'],
+    explanation: '$11^2, 12^2, 13^2, 14^2$ — 190 is not a perfect square.'
+  },
+  {
+    id: 'ti-sci-q7', trackId: 'tolc-i', moduleId: 'ti-mod-sciences', skillId: 'ti-sciences-basics', sectionId: 'ti-sciences',
+    difficulty: 'Easy', estSeconds: 60,
+    prompt: 'An electric current of $2\\text{ A}$ flows for $30\\text{ s}$. The charge transferred is:',
+    options: ['$15\\text{ C}$', '$32\\text{ C}$', '$60\\text{ C}$', '$120\\text{ C}$'], correctIndex: 2,
+    hints: ['Charge = current × time.'],
+    explanation: '$Q = IT = 2 \\times 30 = 60\\text{ C}$.'
+  },
+  {
+    id: 'ti-sci-q8', trackId: 'tolc-i', moduleId: 'ti-mod-sciences', skillId: 'ti-sciences-basics', sectionId: 'ti-sciences',
+    difficulty: 'Medium', estSeconds: 90,
+    prompt: 'Which organelle is the main site of ATP production in eukaryotic cells?',
+    options: ['Nucleus', 'Ribosome', 'Golgi apparatus', 'Mitochondrion'], correctIndex: 3,
+    hints: ['Think cellular respiration.'],
+    explanation: 'Mitochondria produce most ATP via oxidative phosphorylation.'
+  },
+  {
+    id: 'ti-sci-q9', trackId: 'tolc-i', moduleId: 'ti-mod-sciences', skillId: 'ti-sciences-basics', sectionId: 'ti-sciences',
+    difficulty: 'Easy', estSeconds: 60,
+    prompt: 'What is the chemical formula of table salt?',
+    options: ['$\\text{NaCl}$', '$\\text{KCl}$', '$\\text{NaOH}$', '$\\text{HCl}$'], correctIndex: 0,
+    hints: ['Sodium plus chlorine.'],
+    explanation: 'Table salt is sodium chloride, NaCl.'
+  },
+  {
+    id: 'ti-sci-q10', trackId: 'tolc-i', moduleId: 'ti-mod-sciences', skillId: 'ti-sciences-basics', sectionId: 'ti-sciences',
+    difficulty: 'Medium', estSeconds: 90,
+    prompt: 'A wave has frequency $50\\text{ Hz}$ and speed $340\\text{ m/s}$. Its wavelength is:',
+    options: ['$6.8\\text{ m}$', '$17\\text{ m}$', '$0.15\\text{ m}$', '$340\\text{ m}$'], correctIndex: 0,
+    hints: ['Use $v = f\\lambda$.'],
+    explanation: '$\\lambda = v/f = 340/50 = 6.8\\text{ m}$.'
+  },
+  {
+    id: 'ts-math-q5', trackId: 'tolc-s', moduleId: 'ts-mod-functions', skillId: 'ts-quadratics', sectionId: 'ts-math',
+    difficulty: 'Medium', estSeconds: 90,
+    prompt: 'The sum of the roots of $2x^2 - 8x + 3 = 0$ is:',
+    options: ['$3/2$', '$4$', '$-4$', '$3$'], correctIndex: 1,
+    hints: ['Sum of roots = $-b/a$.'],
+    explanation: '$-b/a = 8/2 = 4$.'
+  },
+  {
+    id: 'ts-math-q6', trackId: 'tolc-s', moduleId: 'ts-mod-functions', skillId: 'ts-quadratics', sectionId: 'ts-math',
+    difficulty: 'Easy', estSeconds: 60,
+    prompt: 'Factor $x^2 - 36$ completely:',
+    options: ['$(x-6)^2$', '$(x-18)(x+2)$', '$(x-6)(x+6)$', '$(x+36)(x-1)$'], correctIndex: 2,
+    hints: ['Difference of squares.'],
+    explanation: '$x^2 - 36 = (x-6)(x+6)$.'
+  },
+  {
+    id: 'ts-math-q7', trackId: 'tolc-s', moduleId: 'ts-mod-functions', skillId: 'ts-quadratics', sectionId: 'ts-math',
+    difficulty: 'Medium', estSeconds: 90,
+    prompt: 'For which $a$ does $ax^2 + 4x + 1 = 0$ have a double root (discriminant zero)?',
+    options: ['$a = 1$', '$a = 4$', '$a = 16$', '$a = 2$'], correctIndex: 1,
+    hints: ['Set $b^2 - 4ac = 0$ and solve for a.'],
+    explanation: '$16 - 4a = 0 \\implies a = 4$.'
+  },
+  {
+    id: 'ts-math-q8', trackId: 'tolc-s', moduleId: 'ts-mod-functions', skillId: 'ts-quadratics', sectionId: 'ts-math',
+    difficulty: 'Easy', estSeconds: 60,
+    prompt: 'The minimum value of $y = (x-3)^2 + 5$ is:',
+    options: ['$3$', '$5$', '$0$', '$9$'], correctIndex: 1,
+    hints: ['The squared term is never negative.'],
+    explanation: '$(x-3)^2 \\ge 0$, so the minimum is $5$ at $x = 3$.'
+  },
+  {
+    id: 'ts-reas-q5', trackId: 'tolc-s', moduleId: 'ts-mod-functions', skillId: 'ts-reasoning-problems', sectionId: 'ts-reasoning',
+    difficulty: 'Medium', estSeconds: 90,
+    prompt: 'A shopkeeper buys an item for 80 and sells it at a 25% profit. The selling price is:',
+    options: ['$95$', '$100$', '$105$', '$20$'], correctIndex: 1,
+    hints: ['25% of the cost price, added on.'],
+    explanation: '$80 + 0.25(80) = 100$.'
+  },
+  {
+    id: 'ts-reas-q6', trackId: 'tolc-s', moduleId: 'ts-mod-functions', skillId: 'ts-reasoning-problems', sectionId: 'ts-reasoning',
+    difficulty: 'Easy', estSeconds: 60,
+    prompt: 'If 4 machines pack 800 boxes in 5 hours, how many boxes do 4 machines pack in 1 hour?',
+    options: ['$40$', '$160$', '$200$', '$800$'], correctIndex: 1,
+    hints: ['Divide total output by hours first.'],
+    explanation: '$800/5 = 160$ boxes per hour for the 4 machines together.'
+  },
+  {
+    id: 'ts-reas-q7', trackId: 'tolc-s', moduleId: 'ts-mod-functions', skillId: 'ts-reasoning-problems', sectionId: 'ts-reasoning',
+    difficulty: 'Medium', estSeconds: 90,
+    prompt: 'A ladder rests against a wall: foot 6 m from the wall, top reaches 8 m up. The ladder length is:',
+    options: ['$10\\text{ m}$', '$14\\text{ m}$', '$9\\text{ m}$', '$12\\text{ m}$'], correctIndex: 0,
+    hints: ['Right triangle: hypotenuse by Pythagoras.'],
+    explanation: '$\\sqrt{6^2 + 8^2} = \\sqrt{100} = 10\\text{ m}$.'
+  },
+  {
+    id: 'ts-reas-q8', trackId: 'tolc-s', moduleId: 'ts-mod-functions', skillId: 'ts-reasoning-problems', sectionId: 'ts-reasoning',
+    difficulty: 'Easy', estSeconds: 60,
+    prompt: 'The average of 12, 18, 24, and 30 is:',
+    options: ['$21$', '$20$', '$22$', '$84$'], correctIndex: 0,
+    hints: ['Add them, then divide by 4.'],
+    explanation: '$(12+18+24+30)/4 = 84/4 = 21$.'
+  },
+  {
+    id: 'ts-reas-q9', trackId: 'tolc-s', moduleId: 'ts-mod-functions', skillId: 'ts-reasoning-problems', sectionId: 'ts-reasoning',
+    difficulty: 'Medium', estSeconds: 90,
+    prompt: 'A tap fills a tank in 4 hours; a drain empties it in 6 hours. With both open, the tank fills in:',
+    options: ['$10$ hours', '$12$ hours', '$5$ hours', '$2.4$ hours'], correctIndex: 1,
+    hints: ['Net rate = fill rate minus drain rate.'],
+    explanation: 'Net rate $= 1/4 - 1/6 = 1/12$ tank/hour, so 12 hours.'
+  },
+  {
+    id: 'ts-reas-q10', trackId: 'tolc-s', moduleId: 'ts-mod-functions', skillId: 'ts-reasoning-problems', sectionId: 'ts-reasoning',
+    difficulty: 'Easy', estSeconds: 60,
+    prompt: 'Which fraction is largest: $3/7$, $4/9$, $5/11$, $2/5$?',
+    options: ['$3/7$', '$4/9$', '$5/11$', '$2/5$'], correctIndex: 2,
+    hints: ['Compare decimals or cross-multiply.'],
+    explanation: 'Decimals: $3/7\\approx0.429$, $4/9\\approx0.444$, $5/11\\approx0.455$, $2/5=0.40$. Largest is $5/11$.'
+  },
+  {
+    id: 'tm-chem-q5', trackId: 'tolc-med', moduleId: 'tm-mod-stoich', skillId: 'tm-ph-moles', sectionId: 'tm-chem',
+    difficulty: 'Medium', estSeconds: 90,
+    prompt: 'How many moles of oxygen atoms are in 2 mol of $\\text{CO}_2$?',
+    options: ['$2$', '$4$', '$1$', '$6$'], correctIndex: 1,
+    hints: ['Each molecule has 2 oxygen atoms.'],
+    explanation: '$2 \\text{ mol CO}_2 \\times 2 = 4$ mol of O atoms.'
+  },
+  {
+    id: 'tm-chem-q6', trackId: 'tolc-med', moduleId: 'tm-mod-stoich', skillId: 'tm-ph-moles', sectionId: 'tm-chem',
+    difficulty: 'Easy', estSeconds: 60,
+    prompt: 'What is the oxidation number of oxygen in $\\text{H}_2\\text{O}$?',
+    options: ['$+1$', '$-2$', '$0$', '$+2$'], correctIndex: 1,
+    hints: ['Hydrogen is +1; the molecule is neutral.'],
+    explanation: 'Two H at +1 need oxygen at −2 for neutrality.'
+  },
+  {
+    id: 'tm-chem-q7', trackId: 'tolc-med', moduleId: 'tm-mod-stoich', skillId: 'tm-ph-moles', sectionId: 'tm-chem',
+    difficulty: 'Medium', estSeconds: 90,
+    prompt: 'Balancing $\\text{CH}_4 + \\text{O}_2 \\to \\text{CO}_2 + \\text{H}_2\\text{O}$, the coefficient of $\\text{O}_2$ is:',
+    options: ['$1$', '$2$', '$3$', '$4$'], correctIndex: 1,
+    hints: ['Count oxygens on the right: 2 + 2... balance H first.'],
+    explanation: '$\\text{CH}_4 + 2\\text{O}_2 \\to \\text{CO}_2 + 2\\text{H}_2\\text{O}$ balances all atoms.'
+  },
+  {
+    id: 'tm-chem-q8', trackId: 'tolc-med', moduleId: 'tm-mod-stoich', skillId: 'tm-ph-moles', sectionId: 'tm-chem',
+    difficulty: 'Easy', estSeconds: 60,
+    prompt: 'Which species is a strong acid in aqueous solution?',
+    options: ['$\\text{HCl}$', '$\\text{CH}_3\\text{COOH}$', '$\\text{NH}_3$', '$\\text{H}_2\\text{O}$'], correctIndex: 0,
+    hints: ['Strong acids dissociate completely.'],
+    explanation: 'HCl dissociates completely in water; acetic acid is weak, ammonia is a base.'
+  },
+  {
+    id: 'tm-phys-q5', trackId: 'tolc-med', moduleId: 'tm-mod-stoich', skillId: 'tm-physics-basics', sectionId: 'tm-phys',
+    difficulty: 'Easy', estSeconds: 60,
+    prompt: 'A $10\\text{ N}$ force moves an object $3\\text{ m}$ in its direction. The work done is:',
+    options: ['$30\\text{ J}$', '$13\\text{ J}$', '$3.3\\text{ J}$', '$300\\text{ J}$'], correctIndex: 0,
+    hints: ['Work = force × distance (along the force).'],
+    explanation: '$W = Fd = 10 \\times 3 = 30\\text{ J}$.'
+  },
+  {
+    id: 'tm-phys-q6', trackId: 'tolc-med', moduleId: 'tm-mod-stoich', skillId: 'tm-physics-basics', sectionId: 'tm-phys',
+    difficulty: 'Medium', estSeconds: 90,
+    prompt: 'Gravitational potential energy of a $2\\text{ kg}$ mass at height $5\\text{ m}$ ($g \\approx 10\\text{ m/s}^2$) is:',
+    options: ['$10\\text{ J}$', '$50\\text{ J}$', '$100\\text{ J}$', '$7\\text{ J}$'], correctIndex: 2,
+    hints: ['Use $E_p = mgh$.'],
+    explanation: '$E_p = 2 \\times 10 \\times 5 = 100\\text{ J}$.'
+  },
+  {
+    id: 'tm-phys-q7', trackId: 'tolc-med', moduleId: 'tm-mod-stoich', skillId: 'tm-physics-basics', sectionId: 'tm-phys',
+    difficulty: 'Easy', estSeconds: 60,
+    prompt: 'Momentum of a $4\\text{ kg}$ object moving at $5\\text{ m/s}$ is:',
+    options: ['$9\\text{ kg m/s}$', '$20\\text{ kg m/s}$', '$0.8\\text{ kg m/s}$', '$45\\text{ kg m/s}$'], correctIndex: 1,
+    hints: ['Momentum = mass × velocity.'],
+    explanation: '$p = mv = 4 \\times 5 = 20\\text{ kg m/s}$.'
+  },
+  {
+    id: 'tm-phys-q8', trackId: 'tolc-med', moduleId: 'tm-mod-stoich', skillId: 'tm-physics-basics', sectionId: 'tm-phys',
+    difficulty: 'Medium', estSeconds: 90,
+    prompt: 'Two resistors $4\\text{ }\\Omega$ and $6\\text{ }\\Omega$ in parallel have equivalent resistance:',
+    options: ['$10\\text{ }\\Omega$', '$2.4\\text{ }\\Omega$', '$5\\text{ }\\Omega$', '$1.5\\text{ }\\Omega$'], correctIndex: 1,
+    hints: ['Use $1/R = 1/R_1 + 1/R_2$.'],
+    explanation: '$1/R = 1/4 + 1/6 = 5/12$, so $R = 12/5 = 2.4\\text{ }\\Omega$.'
+  },
 ];
 
 export function getQuestionsForSkill(skillId, customQuestions = []) {

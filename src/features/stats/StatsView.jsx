@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import usePrepStore from '../../state/usePrepStore.js';
 import { BADGE_DEFS, computeDayStreak } from '../../state/store.js';
 import { EXAM_TRACKS } from '../../data/curriculum.js';
@@ -334,7 +334,42 @@ export default function StatsView() {
           </details>
         )}
       </article>
+
+      {/* Share diagnostic with a tutor */}
+      <article className="card">
+        <span className="card-tag">Share with your tutor</span>
+        <h2 className="h2" style={{ margin: '0 0 6px' }}>Send this snapshot to your tutor</h2>
+        <p className="muted-sm" style={{ marginTop: 0 }}>Readiness, weakest topics, badges, and recent exams — copy it or email it so lesson time goes straight to the gaps.</p>
+        <DiagnosticExport state={state} snap={snap} />
+      </article>
       </>)}
+    </div>
+  );
+}
+
+function DiagnosticExport({ state, snap }) {
+  const [status, setStatus] = useState('');
+  const weakest3 = [...snap.skills].filter((s) => s.totalAttempts > 0).sort((a, b) => a.accuracyPct - b.accuracyPct).slice(0, 3);
+  const summary = [
+    `PrepDragon diagnostic — ${new Date().toLocaleDateString()}`,
+    `Readiness: ${snap.overview.readinessPct}% · Exams: ${snap.overview.examsTaken} · Skills mastered: ${snap.overview.masteredCount}/${snap.overview.totalSkills}`,
+    `Weakest topics: ${weakest3.length ? weakest3.map((s) => `${s.title} (${s.accuracyPct}%, ${s.masteryLevel})`).join('; ') : 'none attempted yet'}`,
+    `Badges: ${state.badges.length} earned`,
+    `Recent exams: ${snap.examsNewest.slice(0, 3).map((ex) => `${ex.trackName} ${ex.netScore}/${ex.maxScore}`).join('; ') || 'none yet'}`,
+  ].join('\n');
+  const copy = async () => {
+    try { await navigator.clipboard.writeText(summary); setStatus('Copied — paste it into any message to your tutor.'); }
+    catch { setStatus('Copy was blocked by the browser — use “Email to tutor” instead.'); }
+  };
+  return (
+    <div>
+      <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+        <button type="button" className="btn btn-sm btn-primary" onClick={copy}>Copy diagnostic summary</button>
+        <a className="btn btn-sm" href={`mailto:tutoring@prepdragon.app?subject=${encodeURIComponent('PrepDragon diagnostic')}&body=${encodeURIComponent(summary)}`}>
+          Email to tutor →
+        </a>
+      </div>
+      {status && <p className="muted-sm" role="status" style={{ marginTop: 8 }}>{status}</p>}
     </div>
   );
 }

@@ -165,6 +165,7 @@ export default function ExamRunner() {
   const fmt = (s) => `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
 
   // F7/F12: focus the question on navigation; banner when the section changes.
+  // (Confirm/leave panels use native <dialog showModal>: focus trap + Esc built in.)
   const questionRef = useRef(null);
   const prevSectionRef = useRef(null);
   const [sectionBanner, setSectionBanner] = useState('');
@@ -394,7 +395,7 @@ export default function ExamRunner() {
       {phase === 'leaveconfirm' && (
         <dialog ref={(el) => { if (el && !el.open) el.showModal(); }} onCancel={(e) => { e.preventDefault(); setPhase('exam'); }} className="card exam-confirm-dialog" style={{ borderColor: 'var(--danger)' }} aria-label="Leave this exam">
           <h3 style={{ marginTop: 0 }}>Leave this exam?</h3>
-          <p style={{ marginTop: 0, fontWeight: 700 }}>Timer paused while you're away · {fmt(left)} remaining when you resume.</p>
+          <p style={{ marginTop: 0, fontWeight: 700 }}>⏱ Timer still running · {fmt(left)} left — saving and resuming later keeps the clock based on saved time.</p>
           <p className="muted-sm">
             <strong>Save and resume later</strong> keeps your {answeredCount} answered questions on this device.
             <strong> Discard exam</strong> permanently deletes them. This exam will not be submitted either way.

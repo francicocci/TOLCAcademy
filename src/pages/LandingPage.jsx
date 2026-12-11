@@ -39,6 +39,13 @@ export default function LandingPage({ goApp, goAbout }) {
   const [inqService, setInqService] = useState('1-to-1 Private Lesson');
   const [inqDone, setInqDone] = useState(null);
   const [inqCopied, setInqCopied] = useState(false); // false | true | 'fail'
+  // Controlled fields (F21): typed values survive close/reopen instead of being discarded.
+  const [inqFields, setInqFields] = useState({ track: 'TOLC-I (Engineering)', name: '', email: '', goal: '' });
+  const inqNameRef = useRef(null);
+  const inqConfirmRef = useRef(null);
+  useEffect(() => {
+    if (inqOpen) inqNameRef.current?.focus({ preventScroll: true });
+  }, [inqOpen]);
   const [heroPet, setHeroPet] = useState(false);
   const [installable, setInstallable] = useState(false);
   const carTimer = useRef(null);
@@ -76,12 +83,12 @@ export default function LandingPage({ goApp, goAbout }) {
 
   const submitInquiry = (e) => {
     e.preventDefault();
-    const fd = new FormData(e.currentTarget);
-    const payload = { service: fd.get('service'), track: fd.get('track'), name: fd.get('name'), email: fd.get('email'), goal: fd.get('goal'), ts: Date.now() };
+    const payload = { service: inqService, ...inqFields, ts: Date.now() };
     try { localStorage.setItem('prepdragon_tutor_inquiry_v1', JSON.stringify(payload)); } catch { /* private mode */ }
     const body = encodeURIComponent(`Session: ${payload.service}\nTrack: ${payload.track}\nName: ${payload.name}\nEmail: ${payload.email}\nGoal: ${payload.goal || 'Not specified'}`);
     setInqCopied(false);
     setInqDone({ ...payload, mailBody: body });
+    setTimeout(() => inqConfirmRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 50);
   };
 
   return (
@@ -313,20 +320,20 @@ export default function LandingPage({ goApp, goAbout }) {
                         <option>1-to-1 Private Lesson</option><option>Live Strategy Webinar</option><option value="Diagnostic Consultation">Free 15-min Study Plan Call</option>
                       </select></div>
                     <div className="lp-field"><label htmlFor="inq-track">Exam Track</label>
-                      <select id="inq-track" name="track" className="lp-select">
+                      <select id="inq-track" name="track" className="lp-select" value={inqFields.track} onChange={(e) => setInqFields((f) => ({ ...f, track: e.target.value }))}>
                         <option>TOLC-I (Engineering)</option><option>TOLC-S (Sciences)</option><option>TOLC-MED (Medicine)</option><option>IB Math AA / AI</option><option>IB Physics</option>
                       </select></div>
-                    <div className="lp-field"><label htmlFor="inq-name">Student or Parent Name</label><input id="inq-name" name="name" className="lp-input" type="text" required placeholder="e.g. Marco R." /></div>
-                    <div className="lp-field"><label htmlFor="inq-email">Contact Email</label><input id="inq-email" name="email" className="lp-input" type="email" required placeholder="you@example.com" /></div>
+                    <div className="lp-field"><label htmlFor="inq-name">Student or Parent Name</label><input ref={inqNameRef} id="inq-name" name="name" className="lp-input" type="text" required placeholder="e.g. Marco R." value={inqFields.name} onChange={(e) => setInqFields((f) => ({ ...f, name: e.target.value }))} /></div>
+                    <div className="lp-field"><label htmlFor="inq-email">Contact Email</label><input id="inq-email" name="email" className="lp-input" type="email" required placeholder="you@example.com" value={inqFields.email} onChange={(e) => setInqFields((f) => ({ ...f, email: e.target.value }))} /></div>
                   </div>
-                  <div className="lp-field" style={{ marginTop: 12 }}><label htmlFor="inq-goal">Target Exam Date &amp; Topics to Focus On</label><textarea id="inq-goal" name="goal" className="lp-textarea" rows="2" placeholder="e.g. Politecnico di Milano TOLC-I in April — logarithms & geometry" /></div>
+                  <div className="lp-field" style={{ marginTop: 12 }}><label htmlFor="inq-goal">Target Exam Date &amp; Topics to Focus On</label><textarea id="inq-goal" name="goal" className="lp-textarea" rows="2" placeholder="e.g. Politecnico di Milano TOLC-I in April — logarithms & geometry" value={inqFields.goal} onChange={(e) => setInqFields((f) => ({ ...f, goal: e.target.value }))} /></div>
                   <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', marginTop: 14, alignItems: 'center' }}>
                     <button type="submit" className="btn btn-primary btn-sm">Prepare Email Request</button>
                     <span className="muted-sm">Nothing is sent yet — you’ll review a draft email next.</span>
                   </div>
                 </form>
                 {inqDone && (
-                  <div className="inquiry-confirm">
+                  <div className="inquiry-confirm" ref={inqConfirmRef} tabIndex={-1} role="status">
                     <strong>Your {inqDone.service} request ({inqDone.track}) is saved on this device — nothing has been sent yet.</strong>
                     <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', marginTop: 10, alignItems: 'center' }}>
                       <a className="btn btn-primary btn-sm" href={`mailto:tutoring@prepdragon.app?subject=${encodeURIComponent(`PrepDragon ${inqDone.service} - ${inqDone.track}`)}&body=${inqDone.mailBody}`}>

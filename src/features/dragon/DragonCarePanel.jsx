@@ -21,7 +21,8 @@ export default function DragonCarePanel({ showShop = true, showCare = true }) {
   const d = state.dragon;
   const lvl = computeLevelInfo(d.xp, d.species, d.everstoneEquipped ? d.everstoneStageId : null);
   const day = computeDayStreak(state);
-  const [showOwned, setShowOwned] = useState(false);
+  const [shopTab, setShopTab] = useState('buy'); // 'buy' | 'owned' (F29 sequencing)
+  const showOwned = shopTab === 'owned';
   const [confirmBuyId, setConfirmBuyId] = useState(null);
   const care = (action) => careForDragon(action);
 
@@ -81,9 +82,12 @@ export default function DragonCarePanel({ showShop = true, showCare = true }) {
 
       {showShop && (
         <>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 10, margin: '14px 0 6px' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 10, margin: '14px 0 6px', flexWrap: 'wrap' }}>
             <h4 style={{ margin: 0 }}>Room shop</h4>
-            <label className="muted-sm"><input type="checkbox" checked={showOwned} onChange={(e) => setShowOwned(e.target.checked)} /> Show owned items</label>
+            <span role="group" aria-label="Shop filter" style={{ display: 'flex', gap: 6 }}>
+              <button type="button" className={`btn btn-sm ${shopTab === 'buy' ? 'btn-primary' : ''}`} aria-pressed={shopTab === 'buy'} onClick={() => setShopTab('buy')}>Buy</button>
+              <button type="button" className={`btn btn-sm ${shopTab === 'owned' ? 'btn-primary' : ''}`} aria-pressed={shopTab === 'owned'} onClick={() => setShopTab('owned')}>Owned</button>
+            </span>
           </div>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(180px, 1fr))', gap: 10 }}>
             {ROOM_DECOR_ITEMS.filter((item) => showOwned || !d.room.unlockedItems?.includes(item.id)).map((item) => {
@@ -125,7 +129,10 @@ export default function DragonCarePanel({ showShop = true, showCare = true }) {
             })}
           </div>
           {ROOM_DECOR_ITEMS.filter((i) => d.room.unlockedItems?.includes(i.id)).length > 0 && !showOwned && (
-            <p className="muted-sm">Owned items are hidden — tick “Show owned items” to manage them.</p>
+            <p className="muted-sm">Owned items live under the Owned tab.</p>
+          )}
+          {showOwned && ROOM_DECOR_ITEMS.filter((i) => d.room.unlockedItems?.includes(i.id)).length === 0 && (
+            <p className="muted-sm">Nothing owned yet — correct answers earn Starberries for the Buy tab.</p>
           )}
         </>
       )}
