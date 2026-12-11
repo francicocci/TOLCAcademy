@@ -10,7 +10,7 @@ function flattenText(c) {
 }
 
 /** Renders legacy `$…$` / `$$…$$` rich text (KaTeX when available, built-in fallback otherwise). */
-export default function MathText({ children, as: Tag = 'span', className, style }) {
+export default function MathText({ children, as: Tag = 'span', className, style, title }) {
   const html = renderRichText(flattenText(children));
-  return <Tag className={className} style={style} dir="ltr" dangerouslySetInnerHTML={{ __html: html }} />;
+  return <Tag className={className} style={style} title={title} dir="ltr" dangerouslySetInnerHTML={{ __html: html }} />;
 }
