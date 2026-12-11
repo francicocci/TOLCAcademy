@@ -6087,24 +6087,53 @@ dialog.exam-confirm-dialog {
 /* ── Immersive sanctuary stage + full statistics (2026-12-11) ────────────
    The room fills the frame edge-to-edge (no dark surround/box): HUD pills
    and the care dock float over the room so you stay inside it. */
+/* The stage IS the page: full viewport width/height below the header
+   (and above the mobile tab bar), room cover-cropped like a game scene. */
 .sanctuary-stage-frame {
+  --sanctuary-h: calc(100svh - 66px);
   position: relative;
-  margin: -22px -20px 18px;
   overflow: hidden;
-  /* Warm wood surround (not a black box): blends with the room walls/floor
-     if the height-capped room leaves side margins on tall screens. */
+  width: 100vw;
+  margin-left: calc(50% - 50vw);
+  margin-right: calc(50% - 50vw);
+  margin-top: -22px;
+  margin-bottom: 18px;
+  height: var(--sanctuary-h);
+  /* Warm wood backdrop behind the scene (visible only while zoomed out). */
   background: radial-gradient(120% 90% at 50% 28%, #5d3d24 0%, #3a2417 60%, #241610 100%);
 }
 body[data-device="mobile"] .sanctuary-stage-frame {
-  margin: -16px -14px 16px;
+  --sanctuary-h: calc(100svh - 118px - 88px);
+  margin-top: -16px;
+  margin-bottom: 16px;
+}
+.sanctuary-stage-frame > .dragon-stage-root {
+  position: absolute;
+  inset: 0;
 }
 .sanctuary-stage-frame .pixel-room.pixel-room-sanctuary {
-  /* Fill the frame width, but cap height so the dock stays in view without
-     scrolling on desktop; side margins show the warm wood backdrop. */
-  width: min(100%, calc((100svh - 190px) * 580 / 440));
-  max-width: none;
-  margin-inline: auto;
+  /* Cover: fill the whole stage, crop top/bottom equally (scene is
+     %-positioned inside an aspect-locked room, so no distortion). */
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: max(100vw, calc(var(--sanctuary-h) * 580 / 440));
+  height: auto;
+  margin: 0;
+  border: 0;
   border-radius: 0;
+  box-shadow: none;
+  clip-path: none;
+}
+/* While arranging, fit the whole room in view so every tile is reachable. */
+.sanctuary-stage-frame.is-editing .pixel-room.pixel-room-sanctuary {
+  width: min(100vw, calc(var(--sanctuary-h) * 580 / 440));
+}
+/* The renderer's zoom controls live at the room's corner, which cover-crop
+   pushes off-screen — the stage framing replaces them here. */
+.sanctuary-stage-frame .room-zoom-controls {
+  display: none;
 }
 .sanctuary-stage-frame .dragon-stage {
   padding: 0;
@@ -6227,14 +6256,11 @@ body[data-device="mobile"] .sanctuary-stage-frame {
   .sanctuary-cta {
     padding: 8px 10px;
   }
-  /* Dock flows below the room inside the frame instead of overlaying it. */
+  /* Dock stays overlaid (frame already ends above the tab bar); explicit
+     width so buttons wrap 2–3 per row instead of a shrink-wrapped column. */
   .sanctuary-dock {
-    position: relative;
-    left: auto;
-    transform: none;
-    bottom: auto;
-    max-width: none;
-    margin: 0 12px 12px;
+    bottom: 10px;
+    width: calc(100% - 24px);
   }
 }
 @media (prefers-reduced-motion: reduce) {

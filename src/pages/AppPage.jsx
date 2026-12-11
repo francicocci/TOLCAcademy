@@ -125,7 +125,7 @@ function SanctuarySection() {
     <>
       {/* Immersive stage: the room fills the frame edge-to-edge; HUD + care
           dock float over it so you are always inside the room with the dragon. */}
-      <div className={`sanctuary-stage-frame${d.isSleeping ? ' is-sleeping' : ''}`}>
+      <div className={`sanctuary-stage-frame${d.isSleeping ? ' is-sleeping' : ''}${editMode ? ' is-editing' : ''}`}>
         <div className="sanctuary-hud-top">
           <span className="sanctuary-pill"><strong>{d.name}</strong><span>Lv {lvl.level} · {lvl.stage.name}</span></span>
           <span className="sanctuary-hud-right">

@@ -37,7 +37,7 @@ export default function DragonStage({ dragon, mode = 'gamified', sanctuary = fal
 
   if (mode === 'serious') return null; // Exam Mode hides all dragon visuals (legacy rule).
   return (
-    <div>
+    <div className="dragon-stage-root">
       <div ref={ref} onClick={handleRoomClick} dangerouslySetInnerHTML={{ __html: html }} />
       <p className="muted-sm dragon-stage-caption" style={{ marginTop: 8 }}>
         {dragon.name} · Lv {lvl.level} {lvl.stage.name} — {dragon.lastActionText}
