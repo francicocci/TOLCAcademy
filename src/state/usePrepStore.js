@@ -31,6 +31,7 @@ export const usePrepStore = create(() => ({
   setBannerTheme: (t) => store.setBannerTheme(t),
   setDailyGoal: (g) => store.setDailyGoal(g),
   setExamCalcLocked: (l) => store.setExamCalcLocked(l),
+  setExamInProgress: (v) => store.setExamInProgress(v),
   updateDragonProfile: (p) => store.updateDragonProfile(p),
   setRoomStyle: (s) => store.setRoomStyle(s),
   toggleEverstone: () => store.toggleEverstone(),

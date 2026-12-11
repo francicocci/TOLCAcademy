@@ -194,6 +194,27 @@ function SanctuarySection() {
               {OBJECT_PALETTES.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
             </select>
           </label>
+          {selectedDef.zone !== 'ceiling' && (() => {
+            const cur = d.room.placements?.[selectedDef.id] || selectedDef.defaultSlot || {};
+            const col = Math.round(cur.col ?? 0);
+            const row = Math.round(cur.row ?? 0);
+            const blocked = (dc, dr) => { const c = col + dc; const r = row + dr; return c < 0 || r < 0 || c > GRID_COLS - 1 || r > GRID_ROWS - 1 || isFloorTileBlocked(c, r); };
+            const move = (dc, dr) => moveRoomItem(selectedDef.id, { zone: 'floor', col: col + dc, row: row + dr });
+            const arrow = (rot) => (
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ transform: `rotate(${rot}deg)` }}><path d="m6 15 6-6 6 6" /></svg>
+            );
+            return (
+              <div style={{ marginTop: 10 }}>
+                <span className="muted-sm">Move one tile at a time (keyboard-friendly): </span>
+                <span className="furniture-nudge" role="group" aria-label="Move furniture one tile">
+                  <button type="button" className="btn btn-sm" disabled={blocked(0, -1)} aria-label="Move north" onClick={() => move(0, -1)}>{arrow(0)}</button>
+                  <button type="button" className="btn btn-sm" disabled={blocked(-1, 0)} aria-label="Move west" onClick={() => move(-1, 0)}>{arrow(270)}</button>
+                  <button type="button" className="btn btn-sm" disabled={blocked(1, 0)} aria-label="Move east" onClick={() => move(1, 0)}>{arrow(90)}</button>
+                  <button type="button" className="btn btn-sm" disabled={blocked(0, 1)} aria-label="Move south" onClick={() => move(0, 1)}>{arrow(180)}</button>
+                </span>
+              </div>
+            );
+          })()}
           {/* Keyboard/SR path (F4): explicit move controls mirroring the SVG tiles */}
           <form style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap', marginTop: 10 }}
             onSubmit={(e) => {
@@ -454,7 +475,7 @@ export default function AppPage({ goLanding, goAbout }) {
                   onClick={() => (state.assetsDrawerOpen && state.activeAssetTab !== 'formulas' ? toggleAssetsDrawer(false) : toggleAssetsDrawer(true, 'calculator'))}>Tools</button>
               </>
             )}
-            <button type="button" className="exam-mode-toggle mode-segmented" role="switch" aria-checked={serious} aria-label="Serious Exam Mode" title="Toggle Serious Exam Mode (Alt+M)" onClick={() => toggleMode()}>
+            <button type="button" className="exam-mode-toggle mode-segmented" role="switch" aria-checked={serious} aria-label="Serious Exam Mode" disabled={state.examInProgress} title={state.examInProgress ? 'Locked until you submit or leave the exam' : 'Toggle Serious Exam Mode (Alt+M)'} onClick={() => toggleMode()}>
               <span className={`mode-seg${!serious ? ' is-active' : ''}`} aria-hidden="true">Dragon</span>
               <span className={`mode-seg${serious ? ' is-active' : ''}`} aria-hidden="true">Serious</span>
             </button>

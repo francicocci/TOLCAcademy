@@ -39,7 +39,7 @@ export default function OnboardingWizard({ onActiveChange }) {
   const setDailyGoal = usePrepStore((s) => s.setDailyGoal);
   const [done, setDone] = useState(readDone);
   const [step, setStep] = useState(0);
-  const [trackId, setTrackId] = useState(state.selectedTrackId);
+  const [trackId, setTrackId] = useState(null); // no preselection: an active tap chooses the track (F5)
   const [reason, setReason] = useState(null);
   const [level, setLevel] = useState(null);
   const [goal, setGoal] = useState(10);
@@ -56,6 +56,13 @@ export default function OnboardingWizard({ onActiveChange }) {
   useEffect(() => { if (active) modalRef.current?.focus({ preventScroll: true }); }, [active, step]);
 
   const skills = useMemo(() => getAllSkills(trackId), [trackId]);
+  const trackGroups = useMemo(() => {
+    const by = {};
+    for (const t of EXAM_TRACKS) (by[t.provider || 'Other'] ??= []).push(t);
+    const label = (k) => (k === 'IB' ? 'IB Diploma' : k === 'CISIA' ? 'TOLC exams (CISIA)' : k);
+    const ordered = ['CISIA', 'IB'].filter((k) => by[k]);
+    return [...ordered, ...Object.keys(by).filter((k) => !ordered.includes(k))].map((k) => [label(k), by[k]]);
+  }, []);
   const startSkill = useMemo(() => {
     if (!skills.length) return null;
     if (startMode === 'scratch') return skills[0];
@@ -79,15 +86,22 @@ export default function OnboardingWizard({ onActiveChange }) {
       title: 'What are you preparing for?',
       body: 'Pick your exam track — you can switch any time in Learn.',
       content: (
-        <div className="onboard-options">
-          {EXAM_TRACKS.map((t) => (
-            <button key={t.id} type="button" className={`opt-chip onboard-option ${trackId === t.id ? 'selected' : ''}`} aria-pressed={trackId === t.id} onClick={() => setTrackId(t.id)}>
-              <span><strong>{t.name}</strong><br /><span className="muted-sm">{t.tagline}</span></span>
-            </button>
+        <div>
+          {trackGroups.map(([label, tracks]) => (
+            <div key={label}>
+              <div className="onboard-group-label">{label}</div>
+              <div className="onboard-options">
+                {tracks.map((t) => (
+                  <button key={t.id} type="button" className={`opt-chip onboard-option ${trackId === t.id ? 'selected' : ''}`} aria-pressed={trackId === t.id} onClick={() => setTrackId(t.id)}>
+                    <span><strong>{t.name}</strong><br /><span className="muted-sm">{t.tagline.split('·')[0].trim()}</span></span>
+                  </button>
+                ))}
+              </div>
+            </div>
           ))}
         </div>
       ),
-      canContinue: true,
+      canContinue: trackId !== null,
     },
     {
       title: 'Why now?',

@@ -660,6 +660,13 @@ class Store {
     this._commit();
   }
 
+  setExamInProgress(inProgress) {
+    const next = !!inProgress;
+    if (this.state.examInProgress === next) return;
+    this.state = { ...this.state, examInProgress: next };
+    this._commit();
+  }
+
   setExamCalcLocked(locked) {
     const next = !!locked;
     if (this.state.examCalcLocked === next) return;

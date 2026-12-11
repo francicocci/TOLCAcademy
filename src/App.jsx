@@ -15,6 +15,7 @@ function routeFromLocation() {
 export default function App() {
   const [route, setRoute] = useState(routeFromLocation);
   const toggleMode = usePrepStore((s) => s.toggleMode);
+  const examInProgress = usePrepStore((s) => s.state.examInProgress);
 
   const go = useCallback((next, path) => {
     setRoute(next);
@@ -34,11 +35,11 @@ export default function App() {
   // Alt+M toggles Serious Exam Mode everywhere (legacy behaviour, preserved).
   useEffect(() => {
     const onKey = (e) => {
-      if (e.altKey && (e.key === 'm' || e.key === 'M')) { e.preventDefault(); toggleMode(); }
+      if (e.altKey && (e.key === 'm' || e.key === 'M') && !examInProgress) { e.preventDefault(); toggleMode(); }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [toggleMode]);
+  }, [toggleMode, examInProgress]);
 
   if (route === 'app') return <AppPage goLanding={goLanding} goAbout={goAbout} />;
   if (route === 'about') return <AboutPage goLanding={goLanding} goApp={goApp} />;

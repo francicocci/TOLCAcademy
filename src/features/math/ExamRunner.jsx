@@ -21,6 +21,7 @@ export default function ExamRunner() {
   const navigate = usePrepStore((s) => s.navigate);
   const toggleAssetsDrawer = usePrepStore((s) => s.toggleAssetsDrawer);
   const setExamCalcLocked = usePrepStore((s) => s.setExamCalcLocked);
+  const setExamInProgress = usePrepStore((s) => s.setExamInProgress);
   const [trackId, setTrackId] = useState(state.selectedTrackId);
   const [sectionMode, setSectionMode] = useState('all'); // 'all' | sectionId
   const [phase, setPhase] = useState('brief'); // brief | exam | confirm | leaveconfirm | result
@@ -111,6 +112,11 @@ export default function ExamRunner() {
     setExamCalcLocked(inExam && !questions[qIndex]?.sectionCalc);
   }, [phase, qIndex, questions, setExamCalcLocked]);
   useEffect(() => () => setExamCalcLocked(false), [setExamCalcLocked]);
+  // Header chrome reads examInProgress to lock the mode toggle mid-exam (F10).
+  useEffect(() => {
+    setExamInProgress(phase === 'exam' || phase === 'confirm' || phase === 'leaveconfirm');
+  }, [phase, setExamInProgress]);
+  useEffect(() => () => setExamInProgress(false), [setExamInProgress]);
 
   const clearAutosave = () => { try { localStorage.removeItem(AUTOSAVE_KEY); } catch { /* noop */ } setSavedExam(null); };
   const start = (resume = null) => {
@@ -246,7 +252,7 @@ export default function ExamRunner() {
         </ul>
         {savedExam && savedExam.trackId === trackId && (
           <p className="muted-sm" style={{ marginTop: 10 }}>
-            You have an unfinished exam saved ({Object.keys(savedExam.answers || {}).length} answered).{' '}
+            You have an unfinished exam saved ({Object.keys(savedExam.answers || {}).length} answered{savedExam.left != null ? ` · ${fmt(savedExam.left)} remaining — timer paused while away` : ''}).{' '}
             <button type="button" className="btn btn-sm" onClick={() => start(savedExam)}>Resume</button>{' '}
             <button type="button" className="btn btn-sm" onClick={abandon}>Discard</button>
           </p>
@@ -362,8 +368,7 @@ export default function ExamRunner() {
           ? <button type="button" className="btn btn-sm" onClick={() => toggleAssetsDrawer(true, 'calculator')}>Calculator/GDC</button>
           : (
             <>
-              <button type="button" className="btn btn-sm" disabled aria-describedby="calc-lock-note">Calculator locked</button>
-              <span id="calc-lock-note" className="muted-sm">Locked — no-calculator section</span>
+              <button type="button" className="btn btn-sm" disabled>Calculator locked</button>
             </>
           )}
         <button type="button" className="btn btn-sm" style={{ marginLeft: 'auto' }} onClick={() => setPhase('leaveconfirm')}>Leave exam</button>
@@ -372,7 +377,7 @@ export default function ExamRunner() {
       {phase === 'confirm' && (
         <dialog ref={(el) => { if (el && !el.open) el.showModal(); }} onCancel={(e) => { e.preventDefault(); setPhase('exam'); }} className="card exam-confirm-dialog" style={{ borderColor: 'var(--accent)' }} aria-label="Confirm exam submission">
           <h3 style={{ marginTop: 0 }}>Submit this exam?</h3>
-          <p className="muted-sm" style={{ marginTop: 0 }}>⏱ Timer still running · {fmt(left)} left</p>
+          <p style={{ marginTop: 0, fontWeight: 700 }}>⏱ Timer still running · {fmt(left)} left</p>
           <p>
             <strong>{answeredCount} answered</strong> · {skippedCount} skipped (0 pts)
             {isTolc && <> · wrong answers −0.25 each</>}. You can’t change answers after submitting.
@@ -383,8 +388,8 @@ export default function ExamRunner() {
                 Review skipped ({skippedCount})
               </button>
             )}
-            <button type="button" className="btn btn-sm" autoFocus onClick={() => setPhase('exam')}>Back to exam</button>
-            <button type="button" className="btn btn-primary btn-sm" onClick={() => finish(false)}>Submit exam</button>
+            <button type="button" className="btn btn-sm btn-primary" autoFocus onClick={() => setPhase('exam')}>Back to exam</button>
+            <button type="button" className="btn btn-sm" onClick={() => finish(false)}>Submit exam</button>
           </div>
         </dialog>
       )}
@@ -392,13 +397,13 @@ export default function ExamRunner() {
       {phase === 'leaveconfirm' && (
         <dialog ref={(el) => { if (el && !el.open) el.showModal(); }} onCancel={(e) => { e.preventDefault(); setPhase('exam'); }} className="card exam-confirm-dialog" style={{ borderColor: 'var(--danger)' }} aria-label="Leave this exam">
           <h3 style={{ marginTop: 0 }}>Leave this exam?</h3>
-          <p className="muted-sm" style={{ marginTop: 0 }}>⏱ Timer still running · {fmt(left)} left — saving and resuming later keeps the clock based on saved time.</p>
+          <p style={{ marginTop: 0, fontWeight: 700 }}>Timer paused while you're away · {fmt(left)} remaining when you resume.</p>
           <p className="muted-sm">
             <strong>Save and resume later</strong> keeps your {answeredCount} answered questions on this device.
             <strong> Discard exam</strong> permanently deletes them. This exam will not be submitted either way.
           </p>
           <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-            <button type="button" className="btn btn-sm" autoFocus onClick={() => setPhase('exam')}>Back to exam</button>
+            <button type="button" className="btn btn-sm btn-primary" autoFocus onClick={() => setPhase('exam')}>Back to exam</button>
             <button type="button" className="btn btn-sm" onClick={() => {
               try { localStorage.setItem(AUTOSAVE_KEY, JSON.stringify({ trackId, sectionMode, answers, qIndex, left, savedAt: Date.now() })); setSavedExam(JSON.parse(localStorage.getItem(AUTOSAVE_KEY))); } catch { /* noop */ }
               setPhase('brief');

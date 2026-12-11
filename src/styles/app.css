@@ -6708,6 +6708,10 @@ body[data-device="mobile"] .sanctuary-stage-frame {
   padding: 3px;
   gap: 0;
 }
+.exam-mode-toggle:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
 .mode-seg {
   padding: 5px 12px;
   border-radius: 999px;
@@ -6745,4 +6749,21 @@ body[data-device="mobile"] .sanctuary-stage-frame {
   font-weight: 700;
   font-size: 0.88rem;
   padding: 4px 0 10px;
+}
+.onboard-group-label {
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin: 16px 0 6px;
+}
+.onboard-group-label:first-child {
+  margin-top: 4px;
+}
+.furniture-nudge {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  vertical-align: middle;
 }
