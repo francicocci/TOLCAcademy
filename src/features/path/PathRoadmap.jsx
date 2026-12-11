@@ -42,10 +42,10 @@ export default function PathRoadmap() {
   const bannerSkill = recommended || skills[0];
   const bannerUnit = bannerSkill.moduleTitle;
   const masteredCount = skills.filter((s) => state.mastery[s.id]?.level === 'mastered').length;
-  // Flat offsets for every skill; each connector runs current-center -> next-center.
+  // Node offsets along the winding path (the artwork's stone trail is the
+  // connector — no drawn segments needed).
   const flat = groups.flatMap(([, unitSkills]) => unitSkills);
   const offsetById = new Map(flat.map((s, i) => [s.id, OFFSETS[i % OFFSETS.length]]));
-  const nextOffsetById = new Map(flat.map((s, i) => [s.id, i + 1 < flat.length && groups.some(([, us]) => us.includes(s)) && flat[i + 1] && flat[i + 1].moduleTitle === s.moduleTitle ? OFFSETS[(i + 1) % OFFSETS.length] : null]));
 
   return (
     <section className="path-roadmap" aria-label="Learning path" style={{ backgroundImage: 'url(./assets/roadmap-background.png)' }}>
@@ -69,17 +69,8 @@ export default function PathRoadmap() {
               const level = state.mastery[s.id]?.level || 'new';
               const isCurrent = recommended?.id === s.id;
               const off = offsetById.get(s.id) ?? 0;
-              const nextOff = nextOffsetById.get(s.id);
-              let link = null;
-              if (nextOff != null) {
-                const dx = nextOff - off;
-                const len = Math.hypot(dx, ROW_H);
-                const angle = Math.atan2(ROW_H, dx) * (180 / Math.PI);
-                link = <span className="path-link" aria-hidden="true" style={{ left: `calc(50% + ${off}px)`, top: 32, width: len, transform: `rotate(${angle}deg)` }} />;
-              }
               return (
                 <li key={s.id} className="path-item">
-                  {link}
                   <div className="path-node-wrap" style={{ transform: `translateX(${off}px)` }}>
                     {isCurrent && <span className="path-start-bubble">START</span>}
                     {!serious && isCurrent && <img className="path-mascot" src="./assets/sprites/icon-dragon-head-cut.png?v=1" alt="" aria-hidden="true" />}

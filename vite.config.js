@@ -43,7 +43,7 @@ export default defineConfig({
         runtimeCaching: [
           {
             // Dragon sprites, scenes, decor and any future audio: immutable-ish art, cache-first.
-            urlPattern: ({ url }) => url.pathname.includes('/assets/sprites/') || url.pathname.includes('/assets/scenes/'),
+            urlPattern: ({ url }) => url.pathname.includes('/assets/sprites/') || url.pathname.includes('/assets/scenes/') || url.pathname.includes('roadmap-background'),
             handler: 'CacheFirst',
             options: {
               cacheName: 'prepdragon-artwork',
