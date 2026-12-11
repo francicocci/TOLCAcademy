@@ -5,37 +5,76 @@ import MathText from '../../components/MathText.jsx';
 import usePrepStore from '../../state/usePrepStore.js';
 
 const LETTERS = ['A', 'B', 'C', 'D', 'E', 'F'];
+const AUTOSAVE_KEY = 'prepdragon_exam_autosave_v1';
 
 /**
- * Serious Exam Mode runner: section timers (sum of estSeconds), +1 / −0.25 / 0
- * CISIA scoring for TOLC tracks (IB tracks score +1/0), then hands the summary
- * to store.completeExam() — the exact legacy grading/reward path.
+ * Serious Exam Mode runner (distilled): pre-exam brief → one question per screen
+ * with a navigator and sticky timer/answered-count → confirmation with skipped
+ * counts and −0.25 exposure → result breakdown. Answers autosave to
+ * localStorage so a refresh or app-switch never destroys a timed exam.
  */
 export default function ExamRunner() {
   const state = usePrepStore((s) => s.state);
   const completeExam = usePrepStore((s) => s.completeExam);
   const navigate = usePrepStore((s) => s.navigate);
   const [trackId, setTrackId] = useState(state.selectedTrackId);
+  const [phase, setPhase] = useState('brief'); // brief | exam | confirm | result
+  const [qIndex, setQIndex] = useState(0);
   const [answers, setAnswers] = useState({});
-  const [started, setStarted] = useState(false);
   const [finished, setFinished] = useState(null);
-  const startRef = useRef(null);
+  const [announce, setAnnounce] = useState('');
+  const [savedExam, setSavedExam] = useState(() => {
+    try { return JSON.parse(localStorage.getItem(AUTOSAVE_KEY) || 'null'); } catch { return null; }
+  });
 
   const track = getTrackById(trackId);
   const questions = useMemo(() => QUESTION_BANK.filter((q) => q.trackId === trackId).slice(0, 10), [trackId]);
   const budget = questions.reduce((sum, q) => sum + (q.estSeconds || 60), 0);
   const [left, setLeft] = useState(budget);
+  const warnedRef = useRef(new Set());
+  const answeredCount = Object.keys(answers).length;
+  const skippedCount = questions.length - answeredCount;
+  const isTolc = trackId.startsWith('tolc');
 
   useEffect(() => { setLeft(budget); }, [budget]);
+
+  // Timer + warnings (5:00 / 1:00) + auto-submit at zero.
   useEffect(() => {
-    if (!started || finished) return undefined;
+    if (phase !== 'exam') return undefined;
     const t = setInterval(() => setLeft((v) => Math.max(0, v - 1)), 1000);
     return () => clearInterval(t);
-  }, [started, finished]);
-  useEffect(() => { if (started && left === 0 && !finished) finish(); /* auto-submit at zero */ }, [left]);
+  }, [phase]);
+  useEffect(() => {
+    if (phase !== 'exam') return;
+    for (const mark of [300, 60]) {
+      if (left === mark && !warnedRef.current.has(mark)) {
+        warnedRef.current.add(mark);
+        setAnnounce(mark === 300 ? '5 minutes remaining.' : '1 minute remaining.');
+      }
+    }
+    if (left === 0) finish(true);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [left, phase]);
 
-  const finish = () => {
-    const wrongPenalty = trackId.startsWith('tolc') ? 0.25 : 0;
+  // Autosave in-progress exam.
+  useEffect(() => {
+    if (phase !== 'exam' && phase !== 'confirm') return;
+    try { localStorage.setItem(AUTOSAVE_KEY, JSON.stringify({ trackId, answers, qIndex, left, savedAt: Date.now() })); } catch { /* full/blocked */ }
+  }, [phase, trackId, answers, qIndex, left]);
+
+  const clearAutosave = () => { try { localStorage.removeItem(AUTOSAVE_KEY); } catch { /* noop */ } setSavedExam(null); };
+  const start = (resume = null) => {
+    setAnswers(resume?.answers || {});
+    setQIndex(resume?.qIndex || 0);
+    setLeft(resume?.left ?? budget);
+    setFinished(null);
+    warnedRef.current = new Set();
+    setPhase('exam');
+  };
+  const abandon = () => { clearAutosave(); setAnswers({}); setQIndex(0); setLeft(budget); setPhase('brief'); };
+
+  const finish = (timedOut = false) => {
+    const wrongPenalty = isTolc ? 0.25 : 0;
     const items = questions.map((q, i) => ({
       skillId: q.skillId,
       difficulty: q.difficulty,
@@ -43,68 +82,149 @@ export default function ExamRunner() {
     }));
     const correctCount = items.filter((i) => i.status === 'correct').length;
     const wrongCount = items.filter((i) => i.status === 'wrong').length;
-    const skippedCount = items.length - correctCount - wrongCount;
+    const skipped = items.length - correctCount - wrongCount;
     const netScore = Number((correctCount - wrongCount * wrongPenalty).toFixed(2));
-    const elapsedSec = budget - left;
+    const elapsedSec = Math.max(0, budget - left);
+    const pct = questions.length ? netScore / questions.length : 0;
     const summary = {
       trackId, trackName: track?.shortName || trackId, totalQuestions: questions.length,
-      maxScore: questions.length, netScore, correctCount, wrongCount, skippedCount,
+      maxScore: questions.length, netScore, correctCount, wrongCount, skippedCount: skipped,
       attemptedAccuracy: correctCount + wrongCount ? correctCount / (correctCount + wrongCount) : 0,
-      ibGrade: trackId.startsWith('ib') ? (netScore / Math.max(1, questions.length) >= 0.85 ? 7 : netScore / Math.max(1, questions.length) >= 0.6 ? 5 : 3) : undefined,
+      ibGrade: trackId.startsWith('ib') ? (pct >= 0.85 ? 7 : pct >= 0.72 ? 6 : pct >= 0.6 ? 5 : pct >= 0.48 ? 4 : pct >= 0.35 ? 3 : pct >= 0.22 ? 2 : 1) : undefined,
       durationText: `${String(Math.floor(elapsedSec / 60)).padStart(2, '0')}:${String(elapsedSec % 60).padStart(2, '0')}`,
       elapsedSec, timestamp: Date.now(), dateLabel: new Date().toLocaleDateString(), items,
-      strategyNote: wrongCount > 0 && trackId.startsWith('tolc') ? 'Review −0.25 skips: guessing only when you can eliminate options.' : 'Solid risk discipline.',
+      strategyNote: timedOut
+        ? "Time ran out — next time, move on after ~90 seconds on a stuck question."
+        : wrongCount > 0 && isTolc
+          ? 'Review the −0.25 items in Learn: guess only when you can eliminate options.'
+          : 'Solid risk discipline — skipped questions protected your score.',
     };
     completeExam(summary);
-    setFinished(summary);
+    clearAutosave();
+    setFinished({ ...summary, timedOut });
+    setPhase('result');
   };
 
-  if (!started) {
+  const fmt = (s) => `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
+  const firstSkipped = questions.findIndex((_, i) => answers[i] === undefined);
+
+  if (phase === 'brief') {
     return (
       <article className="card">
         <span className="card-tag">Serious Exam Mode</span>
-        <h3 style={{ marginTop: 0 }}>Timed simulation</h3>
+        <h3 style={{ marginTop: 0 }}>Before the timer starts</h3>
         <label className="muted-sm">Track{' '}
           <select className="lp-select" style={{ width: 'auto' }} value={trackId} onChange={(e) => setTrackId(e.target.value)}>
-            {EXAM_TRACKS.map((t) => <option key={t.id} value={t.id}>{t.name} — {t.scoring.label}</option>)}
+            {EXAM_TRACKS.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
           </select>
         </label>
-        <p className="muted-sm">{questions.length} seeded questions · {Math.round(budget / 60)} min budget · timers auto-submit.</p>
-        <button type="button" className="btn btn-primary" onClick={() => { startRef.current = Date.now(); setStarted(true); setAnswers({}); setFinished(null); }}>Start exam →</button>
+        <ul className="clean-list">
+          <li><strong>{questions.length} questions</strong> · about {Math.round(budget / 60)} minutes · one question at a time</li>
+          <li><strong>Scoring:</strong> {track?.scoring.label}. {isTolc ? 'Skip = 0 pts — a guess risks −0.25, so guess only when you can eliminate options.' : 'Skipped answers score 0.'}</li>
+          <li><strong>Tools:</strong> {track?.calculatorAllowed ? 'Calculator / GDC allowed for this track.' : 'No calculator — mental-math speed rules apply.'} Scratchpad &amp; formula booklet stay available.</li>
+          <li>Your answers autosave on this device — a refresh won’t lose your exam.</li>
+        </ul>
+        {savedExam && savedExam.trackId === trackId && (
+          <p className="muted-sm" style={{ marginTop: 10 }}>
+            You have an unfinished exam saved ({Object.keys(savedExam.answers || {}).length} answered).{' '}
+            <button type="button" className="btn btn-sm" onClick={() => start(savedExam)}>Resume</button>{' '}
+            <button type="button" className="btn btn-sm" onClick={abandon}>Discard</button>
+          </p>
+        )}
+        <button type="button" className="btn btn-primary" style={{ marginTop: 12 }} onClick={() => start()}>Start exam →</button>
       </article>
     );
   }
-  if (finished) {
+
+  if (phase === 'result' && finished) {
+    const total = Math.max(1, finished.totalQuestions);
+    const bar = (label, n, color) => (
+      <div className="progress-row" key={label}>
+        <div className="progress-meta"><span>{label}</span><strong>{n}</strong></div>
+        <div className="progress-track"><div className="progress-fill" style={{ width: `${(n / total) * 100}%`, background: color }} /></div>
+      </div>
+    );
     return (
       <article className="card">
-        <span className="card-tag">Result · {finished.trackName}</span>
-        <h3 style={{ marginTop: 0 }}>Net score {finished.netScore} / {finished.maxScore}</h3>
-        <p>✓ {finished.correctCount} correct · ✕ {finished.wrongCount} wrong · ○ {finished.skippedCount} skipped · {finished.durationText}</p>
-        <p className="muted-sm">{finished.strategyNote} Dragon XP/Starberries already awarded by the engine.</p>
-        <div style={{ display: 'flex', gap: 8 }}>
-          <button type="button" className="btn btn-primary btn-sm" onClick={() => { setStarted(false); setFinished(null); }}>Retake</button>
+        <span className="card-tag">Result · {finished.trackName}{finished.timedOut ? ' · time expired' : ''}</span>
+        <h3 style={{ marginTop: 0, fontSize: '2rem' }}>{finished.netScore} <span className="muted-sm">/ {finished.maxScore}</span></h3>
+        {finished.ibGrade && <p className="muted-sm">Estimated IB band {finished.ibGrade}/7 (provisional — based on this short set)</p>}
+        {bar('Correct', finished.correctCount, 'var(--success)')}
+        {bar('Wrong', finished.wrongCount, 'var(--danger)')}
+        {bar('Skipped', finished.skippedCount, 'var(--accent)')}
+        <p className="muted-sm">{finished.strategyNote} Results saved to your Stats.</p>
+        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+          <button type="button" className="btn btn-sm" onClick={() => navigate('learn', { trackId })}>Review in Learn</button>
           <button type="button" className="btn btn-sm" onClick={() => navigate('stats')}>View stats</button>
+          <button type="button" className="btn btn-primary btn-sm" onClick={() => { setPhase('brief'); setAnswers({}); setFinished(null); }}>Retake</button>
         </div>
       </article>
     );
   }
+
+  const q = questions[qIndex];
+  if (!q) return <p className="muted-sm">No questions for this track yet.</p>;
+
   return (
     <div>
-      <p className="muted-sm"><strong>{track?.shortName}</strong> · ⏱ {String(Math.floor(left / 60)).padStart(2, '0')}:{String(left % 60).padStart(2, '0')} · {track?.scoring.label}</p>
-      {questions.map((q, qi) => (
-        <article key={q.id} className="card" style={{ marginBottom: 12 }}>
-          <MathText as="p"><strong>Q{qi + 1}.</strong> {q.prompt}</MathText>
-          <div className="options-grid">
-            {q.options.map((opt, oi) => (
-              <button key={oi} type="button" className={`opt-chip ${answers[qi] === oi ? 'selected' : ''}`}
-                onClick={() => setAnswers((a) => ({ ...a, [qi]: oi }))}>
-                {LETTERS[oi]}. <MathText>{opt}</MathText>
+      <div aria-live="polite" style={{ position: 'absolute', width: 1, height: 1, overflow: 'hidden' }}>{announce}</div>
+      {/* Sticky exam header: timer + progress */}
+      <div style={{ position: 'sticky', top: 8, zIndex: 5, background: 'var(--bg-card)', border: '1px solid var(--border)', borderRadius: 12, padding: '10px 14px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, flexWrap: 'wrap', marginBottom: 12 }}>
+        <strong>{track?.shortName}</strong>
+        <span className="muted-sm">Question {qIndex + 1} of {questions.length} · {answeredCount}/{questions.length} answered</span>
+        <span aria-label={`${Math.floor(left / 60)} minutes ${left % 60} seconds remaining`} style={{ fontWeight: 800, color: left < 60 ? 'var(--danger)' : 'inherit', fontFamily: 'var(--font-mono)' }}>⏱ {fmt(left)}</span>
+      </div>
+
+      <article className="card" style={{ marginBottom: 12 }}>
+        <MathText as="p" style={{ fontSize: '1.05rem' }}><strong>Q{qIndex + 1}.</strong> {q.prompt}</MathText>
+        <div className="options-grid" style={{ marginTop: 10 }}>
+          {q.options.map((opt, oi) => (
+            <button key={oi} type="button" className={`opt-chip ${answers[qIndex] === oi ? 'selected' : ''}`}
+              aria-pressed={answers[qIndex] === oi}
+              onClick={() => setAnswers((a) => ({ ...a, [qIndex]: oi }))}>
+              {LETTERS[oi]}. <MathText>{opt}</MathText>
+            </button>
+          ))}
+        </div>
+        {/* Question navigator */}
+        <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginTop: 12 }} aria-label="Question navigator">
+          {questions.map((_, i) => (
+            <button key={i} type="button" className={`btn btn-sm ${i === qIndex ? 'btn-primary' : ''}`}
+              style={answers[i] !== undefined && i !== qIndex ? { borderColor: 'var(--success)' } : undefined}
+              aria-label={`Question ${i + 1}${answers[i] !== undefined ? ', answered' : ', skipped'}`}
+              onClick={() => setQIndex(i)}>{i + 1}</button>
+          ))}
+        </div>
+      </article>
+
+      {/* Sticky bottom action bar */}
+      <div style={{ position: 'sticky', bottom: 76, zIndex: 5, display: 'flex', gap: 8, flexWrap: 'wrap', background: 'var(--bg-card)', border: '1px solid var(--border)', borderRadius: 12, padding: 10 }}>
+        <button type="button" className="btn btn-sm" disabled={qIndex === 0} onClick={() => setQIndex((i) => i - 1)}>← Previous</button>
+        {qIndex < questions.length - 1
+          ? <button type="button" className="btn btn-sm" onClick={() => setQIndex((i) => i + 1)}>Next →</button>
+          : <button type="button" className="btn btn-sm btn-primary" onClick={() => setPhase('confirm')}>Review &amp; submit</button>}
+        <span className="muted-sm" style={{ alignSelf: 'center' }}>{answeredCount}/{questions.length} answered · autosaved</span>
+        <button type="button" className="btn btn-sm" style={{ marginLeft: 'auto' }} onClick={abandon}>Leave exam</button>
+      </div>
+
+      {phase === 'confirm' && (
+        <article className="card" style={{ marginTop: 12, borderColor: 'var(--accent)' }} role="alertdialog" aria-label="Confirm exam submission">
+          <h3 style={{ marginTop: 0 }}>Submit this exam?</h3>
+          <p>
+            <strong>{answeredCount} answered</strong> · {skippedCount} skipped (0 pts)
+            {isTolc && <> · wrong answers −0.25 each</>}. You can’t change answers after submitting.
+          </p>
+          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+            {firstSkipped >= 0 && (
+              <button type="button" className="btn btn-sm" onClick={() => { setQIndex(firstSkipped); setPhase('exam'); }}>
+                Review skipped ({skippedCount})
               </button>
-            ))}
+            )}
+            <button type="button" className="btn btn-sm" onClick={() => setPhase('exam')}>Back to exam</button>
+            <button type="button" className="btn btn-primary btn-sm" onClick={() => finish(false)}>Submit exam</button>
           </div>
         </article>
-      ))}
-      <button type="button" className="btn btn-primary" onClick={finish}>Submit exam</button>
+      )}
     </div>
   );
 }

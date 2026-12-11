@@ -37,13 +37,45 @@ function QotdCard() {
       <span className="card-tag">Question of the Day {done ? `· +${state.qotd?.xpAwarded || 0} XP earned` : '+25 XP if correct'}</span>
       <MathText as="p">{qotd.question}</MathText>
       <div className="options-grid">
-        {qotd.options.map((opt, i) => (
-          <button key={i} type="button" className={`opt-chip ${picked === i ? 'selected' : ''}`} disabled={done || picked !== null} onClick={() => choose(i)}>
-            <MathText>{String(opt)}</MathText>
-          </button>
-        ))}
+        {qotd.options.map((opt, i) => {
+          const revealed = done || picked !== null;
+          const isRight = revealed && i === qotd.answerIdx;
+          const isWrongPick = revealed && picked === i && i !== qotd.answerIdx;
+          return (
+            <button key={i} type="button" className={`opt-chip ${isRight || (picked === i && !revealed) ? 'selected' : ''}`}
+              style={isWrongPick ? { borderColor: 'var(--danger)' } : undefined}
+              disabled={done || picked !== null} onClick={() => choose(i)}>
+              <MathText>{String(opt)}</MathText>
+              {isRight && <strong> ✓ Correct</strong>}
+              {isWrongPick && <span> — your answer</span>}
+            </button>
+          );
+        })}
       </div>
       {(done || picked !== null) && <MathText as="p" className="muted-sm">{qotd.explanation}</MathText>}
+    </article>
+  );
+}
+
+/** Slim dragon glance for Overview (distilled F17): status only — care/shop live in Sanctuary. */
+function DragonGlance() {
+  const state = usePrepStore((s) => s.state);
+  const { careForDragon, navigate } = usePrepStore.getState();
+  const d = state.dragon;
+  const lvl = computeLevelInfo(d.xp, d.species);
+  return (
+    <article className="card">
+      <span className="card-tag">Your dragon</span>
+      <div className="xp-row"><span>{d.name} · Lv {lvl.level} {lvl.stage.name}</span><strong>{d.xp} XP</strong></div>
+      <div className="xp-bar"><div className="xp-fill" style={{ width: `${lvl.pct}%` }} /></div>
+      <p className="muted-sm" style={{ margin: '0 0 10px' }}>
+        Bond {Math.round(d.bond)}% · Energy {Math.round(d.energy)}% · {d.starberries} berries · {d.essence} essence ·
+        Daily quest {d.daily?.solved ?? 0}/{d.daily?.goal ?? 5}
+      </p>
+      <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+        <button type="button" className="btn btn-sm" onClick={() => careForDragon('pet')}>Pet {d.name}</button>
+        <button type="button" className="btn btn-sm btn-primary" onClick={() => navigate('sanctuary')}>Visit Sanctuary →</button>
+      </div>
     </article>
   );
 }
@@ -177,7 +209,7 @@ export default function AppPage({ goLanding, goAbout }) {
             <>
               <QotdCard />
               {!serious && <div style={{ marginBottom: 16 }}><DragonStage dragon={state.dragon} mode={state.mode} /></div>}
-              <DragonCarePanel showShop={false} />
+              {!serious && <DragonGlance />}
             </>
           )}
           {effectiveView === 'learn' && <LearnView />}

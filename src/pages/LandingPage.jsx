@@ -99,32 +99,22 @@ export default function LandingPage({ goApp, goAbout }) {
         <section className="hero">
           <div className="container hero-grid">
             <div>
-              <div className="hero-brand-lockup" aria-label="PrepDragon STEM Exam Prep">
-                <img className="hero-brand-emblem" src="./assets/brand/prepdragon-logo.png" alt="PrepDragon emblem" width="76" height="76" />
-                <div>
-                  <div className="hero-text-logo">Prep<span>Dragon</span></div>
-                  <div className="hero-logo-rule" aria-hidden="true" />
-                  <div className="hero-stem-tag">STEM EXAM PREP · ∑ · Δ · π</div>
-                </div>
-              </div>
               <span className="eyebrow">Safe · Tutor-Built · CISIA TOLC &amp; IB Math / Physics</span>
               <h1>A calm, safe place to learn. <span className="accent-text">Real exam rigor when it counts.</span></h1>
               <p className="hero-sub">Built by an active STEM tutor and learner: PrepDragon pairs a pressure-free daily dragon habit—where mistakes earn Effort XP and never bring shame—with authentic CISIA TOLC &amp; IB exam simulations and optional human tutoring.</p>
               <div className="hero-ctas">
                 <button type="button" className="btn btn-primary" onClick={goApp}>Start Practicing Free →</button>
                 <a className="btn" href="#tutoring">Webinars &amp; 1-to-1 Tutors</a>
-                <button type="button" className="btn" onClick={goAbout}>Our Story</button>
               </div>
               <div className="hero-metrics" aria-label="Platform highlights">
                 <div className="metric-box"><strong>5 Exam Tracks</strong><span>TOLC-I/S/MED + IB AA/AI/Phys</span></div>
                 <div className="metric-box"><strong>Safe &amp; Ad-Free</strong><span>Zero trackers · Effort XP on tries</span></div>
                 <div className="metric-box"><strong>Animated Switch</strong><span>Dragon Habit ↔ Serious Exam</span></div>
               </div>
-              <div className="trust-strip"><span>Free in browser</span><span>· Built by real tutors</span><span>· Built-in LaTeX, Periodic Table &amp; IB GDC</span></div>
             </div>
 
             <aside className="preview-card" aria-label="Live Dual-Mode App Preview">
-              <div className="preview-topbar"><span className="preview-label">Interactive Preview</span><ExamModeSwitch /></div>
+              <div className="preview-topbar"><span className="preview-label">Interactive Preview</span><span className="muted-sm" title="Use the Exam Mode switch in the header to change the whole page">Demo — switch at top of page</span></div>
               <div className="preview-body">
                 {!serious ? (
                   <div id="preview-dragon">
@@ -214,19 +204,15 @@ export default function LandingPage({ goApp, goAbout }) {
                       </div>
                       <h3 style={{ margin: '0 0 6px', fontSize: '1.35rem' }}>{slide.name}</h3>
                       <p className="muted-sm" style={{ margin: '0 0 14px', fontSize: '0.94rem' }}>{slide.desc}</p>
-                      <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
-                        <button type="button" className="btn btn-sm" onClick={petCarousel}><img src="./assets/sprites/icon-pet.png?v=1" alt="" width="18" height="18" /><span>Pet Companion</span></button>
+                      <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center' }}>
                         <button type="button" className="btn btn-sm btn-primary" onClick={goApp}>Raise in Sanctuary →</button>
+                        <span className="muted-sm" aria-live="polite">{carIdx + 1} / {SLIDES.length}</span>
                       </div>
                     </div>
                   </div>
                   <button type="button" className="lp-carousel-nav" aria-label="Next dragon" onClick={() => renderSlide(carIdx + 1)}>›</button>
                 </div>
-                <div className="lp-carousel-dots" aria-label="Choose companion slide">
-                  {SLIDES.map((s, i) => (
-                    <button key={s.name} type="button" className={`lp-carousel-dot${i === carIdx ? ' active' : ''}`} aria-label={`Show ${s.name}`} aria-current={i === carIdx} onClick={() => renderSlide(i)} />
-                  ))}
-                </div>
+                <p className="muted-sm" style={{ marginTop: 8 }}>Use ‹ › or arrow keys to browse companions.</p>
               </div>
             )}
           </div>
@@ -253,11 +239,6 @@ export default function LandingPage({ goApp, goAbout }) {
                 <div className="math-snippet" style={{ marginTop: 14 }}><span>Priority review: <strong>Logarithms &amp; Stoichiometry</strong></span></div>
                 <p className="muted-sm" style={{ margin: '12px 0 0' }}>Illustrative preview · Share diagnostics directly with a PrepDragon tutor in 1-to-1 lessons.</p>
               </div>
-            </div>
-            <div className="cost-strip" aria-label="PrepDragon Academic Pillars">
-              <div className="cost-box"><div className="muted-sm">Pillar 1</div><div className="cost-price">Safe &amp; Ad-Free Space</div><div className="muted-sm">Effort XP rewards trying—no harsh streak shaming</div></div>
-              <div className="cost-box"><div className="muted-sm">Pillar 2</div><div className="cost-price">Built by Active Tutors</div><div className="muted-sm">Authentic CISIA −0.25 &amp; IB Paper 1/2 markschemes</div></div>
-              <div className="cost-box highlight"><div className="muted-sm">Pillar 3</div><div className="cost-price">Habit + Human Mentors</div><div className="muted-sm">Daily drills paired with webinars &amp; 1-to-1 guidance</div></div>
             </div>
           </div>
         </section>
@@ -343,7 +324,9 @@ export default function LandingPage({ goApp, goAbout }) {
               ].map(([tag, name, price, desc, cls, cta]) => (
                 <article key={name} className={`price-card ${cls}`}>
                   <div><span className="card-tag">{tag}</span><h3>{name}</h3><div className="price-num">{price}</div><p className="muted-sm">{desc}</p></div>
-                  <button type="button" className={`btn ${cls ? 'btn-primary' : ''}`} onClick={goApp}>{cta}</button>
+                  {name === 'Free Preview'
+                    ? <button type="button" className="btn" onClick={goApp}>{cta}</button>
+                    : <button type="button" className="btn" disabled title="Paid plans are not live yet — the free preview has the full daily practice">Plans coming soon</button>}
                 </article>
               ))}
             </div>

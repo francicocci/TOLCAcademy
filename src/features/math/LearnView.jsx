@@ -65,7 +65,7 @@ export default function LearnView() {
           {questions.length > 0 ? (
             <MathQuestionCard key={questions[qIdx % questions.length].id} question={questions[qIdx % questions.length]} onNext={() => setQIdx((n) => n + 1)} />
           ) : (
-            <p className="muted-sm">No seeded questions for this skill yet — see Module Builder parity note in docs/MIGRATION.md.</p>
+            <p className="muted-sm">New questions for this skill are on the way — try another skill in the meantime.</p>
           )}
         </>
       )}
