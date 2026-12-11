@@ -195,7 +195,7 @@ export default function AppPage({ goLanding, goAbout }) {
             <img className="brand-mark" src="./assets/brand/prepdragon-logo.png" alt="PrepDragon logo" style={{ objectFit: 'cover', padding: 0 }} />
             <div>
               <div className="brand-title">PrepDragon</div>
-              <div className="brand-sub">{serious ? 'Exam Mode' : `Lv ${lvl.level} ${state.dragon.name} · ${state.dragon.xp} XP`}</div>
+              <div className="brand-sub">{serious ? 'Serious Mode' : `Lv ${lvl.level} ${state.dragon.name} · ${state.dragon.xp} XP`}</div>
             </div>
           </div>
           <nav className="nav-pills" aria-label="Main Navigation">
@@ -250,7 +250,7 @@ export default function AppPage({ goLanding, goAbout }) {
           {effectiveView === 'stats' && <StatsView />}
           {effectiveView === 'league' && <LegacyLeague />}
           {['billing', 'builder'].includes(effectiveView) && (
-            <article className="card"><h3>Coming from the vanilla app</h3><p className="muted-sm">Plans/Billing and the Module Builder are ported in phase 2 — logic already lives in <code>src/utils/billing.js</code> and <code>src/components/ModuleBuilder.js</code>. See docs/MIGRATION.md.</p></article>
+            <article className="card"><h3>Plans &amp; Question Builder — coming soon</h3><p className="muted-sm">Paid plans and the custom question builder are on the way. The free preview already includes daily practice, both modes, and the full exam tools — no account or card needed.</p></article>
           )}
         </div>
         <AssetsDrawer />

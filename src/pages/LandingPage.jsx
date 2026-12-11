@@ -28,12 +28,14 @@ export function ExamModeSwitch({ compact = false }) {
 
 export default function LandingPage({ goApp, goAbout }) {
   const mode = usePrepStore((s) => s.state.mode);
+  const toggleMode = usePrepStore((s) => s.toggleMode);
   const serious = mode === 'serious';
   const [carIdx, setCarIdx] = useState(0);
   const [carPet, setCarPet] = useState(false);
   const [inqOpen, setInqOpen] = useState(false);
   const [inqService, setInqService] = useState('1-to-1 Private Lesson');
   const [inqDone, setInqDone] = useState(null);
+  const [inqCopied, setInqCopied] = useState(false);
   const [heroPet, setHeroPet] = useState(false);
   const [installable, setInstallable] = useState(false);
   const carTimer = useRef(null);
@@ -74,6 +76,7 @@ export default function LandingPage({ goApp, goAbout }) {
     const payload = { service: fd.get('service'), track: fd.get('track'), name: fd.get('name'), email: fd.get('email'), goal: fd.get('goal'), ts: Date.now() };
     try { localStorage.setItem('prepdragon_tutor_inquiry_v1', JSON.stringify(payload)); } catch { /* private mode */ }
     const body = encodeURIComponent(`Session: ${payload.service}\nTrack: ${payload.track}\nName: ${payload.name}\nEmail: ${payload.email}\nGoal: ${payload.goal || 'Not specified'}`);
+    setInqCopied(false);
     setInqDone({ ...payload, mailBody: body });
   };
 
@@ -184,11 +187,11 @@ export default function LandingPage({ goApp, goAbout }) {
 
         <section id="companions" className="band reveal">
           <div className="container">
-            <div className="section-head"><h2>Meet your study companions</h2><p>Cycle through Fire &amp; Electro evolutions unlocked through steady mastery—pet them right here to preview their Sanctuary animations, or switch Exam Mode ON to hide them cleanly.</p></div>
+            <div className="section-head"><h2>Meet your study companions</h2><p>Cycle through Fire &amp; Electro evolutions unlocked through steady mastery—pet them right here to preview their Sanctuary animations, or switch to Serious mode to hide them cleanly.</p></div>
             {serious ? (
               <div className="serious-companions-note" style={{ display: 'flex' }}>
-                <span><strong>Exam Mode is ON:</strong> Dragon companion previews are hidden so the interface stays distraction-free.</span>
-                <ExamModeSwitch />
+                <span><strong>Serious mode is on:</strong> Dragon companion previews are hidden so the interface stays distraction-free.</span>
+                <button type="button" className="btn btn-sm" onClick={() => toggleMode()}>Turn Serious mode OFF</button>
               </div>
             ) : (
               <div id="companions-interactive">
@@ -303,13 +306,27 @@ export default function LandingPage({ goApp, goAbout }) {
                     <div className="lp-field"><label htmlFor="inq-email">Contact Email</label><input id="inq-email" name="email" className="lp-input" type="email" required placeholder="you@example.com" /></div>
                   </div>
                   <div className="lp-field" style={{ marginTop: 12 }}><label htmlFor="inq-goal">Target Exam Date &amp; Topics to Focus On</label><textarea id="inq-goal" name="goal" className="lp-textarea" rows="2" placeholder="e.g. Politecnico di Milano TOLC-I in April — logarithms & geometry" /></div>
-                  <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', marginTop: 14 }}><button type="submit" className="btn btn-primary btn-sm">Save &amp; Prepare Request</button></div>
+                  <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', marginTop: 14, alignItems: 'center' }}>
+                    <button type="submit" className="btn btn-primary btn-sm">Prepare Email Request</button>
+                    <span className="muted-sm">Nothing is sent yet — you’ll review a draft email next.</span>
+                  </div>
                 </form>
                 {inqDone && (
                   <div className="inquiry-confirm">
-                    <strong>Request prepared for {inqDone.service} ({inqDone.track}).</strong>{' '}
-                    Saved locally—email summary to our tutoring team or start practicing right away:{' '}
-                    <a style={{ textDecoration: 'underline', fontWeight: 700 }} href={`mailto:tutoring@prepdragon.app?subject=${encodeURIComponent(`PrepDragon ${inqDone.service} - ${inqDone.track}`)}&body=${inqDone.mailBody}`}>Open Email Draft →</a>
+                    <strong>Your {inqDone.service} request ({inqDone.track}) is saved on this device — nothing has been sent yet.</strong>
+                    <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', marginTop: 10, alignItems: 'center' }}>
+                      <a className="btn btn-primary btn-sm" href={`mailto:tutoring@prepdragon.app?subject=${encodeURIComponent(`PrepDragon ${inqDone.service} - ${inqDone.track}`)}&body=${inqDone.mailBody}`}>
+                        Email this to the tutoring team →
+                      </a>
+                      <button type="button" className="btn btn-sm" onClick={async () => {
+                        const text = `Session: ${inqDone.service}\nTrack: ${inqDone.track}\nName: ${inqDone.name}\nEmail: ${inqDone.email}\nGoal: ${inqDone.goal || 'Not specified'}`;
+                        try { await navigator.clipboard.writeText(text); setInqCopied(true); }
+                        catch { setInqCopied(false); }
+                      }}>
+                        {inqCopied ? 'Copied ✓' : 'Copy request details'}
+                      </button>
+                      <span className="muted-sm">No mail app? Copy the details and paste them into any email to tutoring@prepdragon.app.</span>
+                    </div>
                   </div>
                 )}
               </div>
