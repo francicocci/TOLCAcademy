@@ -168,7 +168,7 @@ export default function StatsView() {
                     </button>
                   </div>
                   <div style={{ fontWeight: 700, marginTop: 6 }}>{rec.title}</div>
-                  <div className="muted-sm" style={{ marginTop: 2 }}>{rec.detail}</div>
+                  <div className="muted-sm clamp-2" style={{ marginTop: 2 }} title={rec.detail}>{rec.detail}</div>
                 </div>
               ))}
             </div>

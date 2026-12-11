@@ -6,7 +6,7 @@ const TRACK_COUNTS = QUESTION_BANK.reduce((m, q) => ({ ...m, [q.trackId]: (m[q.t
 import usePrepStore from '../state/usePrepStore.js';
 
 // Ported 1:1 from the legacy inline <script> in index.html (see docs/legacy/index-vanilla.html).
-const SLIDES = [
+export const SLIDES = [
   { name: 'Flame Hatchling', lineage: 'Fire Lineage', unlock: 'Starter · Lv 1', desc: 'Your first curious study partner—gains Effort XP on every try and celebrates daily study streaks.', idle: './assets/sprites/hatchling-idle.png', blink: './assets/sprites/hatchling-blink.png' },
   { name: 'Solar Wyvern', lineage: 'Fire Lineage', unlock: 'Evolves at Lv 6', desc: 'Spreads its wings as algebra, logarithms, and geometry skills progress to Proficient and Mastered.', idle: './assets/sprites/wyvern-idle.png', blink: './assets/sprites/wyvern-blink.png' },
   { name: 'Inferno Drake', lineage: 'Fire Lineage', unlock: 'Evolves at Lv 10', desc: 'Exam Vanguard form unlocked through persistent unit tests and disciplined CISIA mock performance.', idle: './assets/sprites/drake-idle.png', blink: './assets/sprites/drake-blink.png' },

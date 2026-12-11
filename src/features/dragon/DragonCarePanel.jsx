@@ -82,7 +82,7 @@ export default function DragonCarePanel({ showShop = true, showCare = true }) {
 
       {showShop && (
         <>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 10, margin: '14px 0 6px', flexWrap: 'wrap' }}>
+          <div id="sanctuary-shop" style={{ display: 'flex', alignItems: 'center', gap: 10, margin: '14px 0 6px', flexWrap: 'wrap', scrollMarginTop: 90 }}>
             <h4 style={{ margin: 0 }}>Room shop</h4>
             <span role="group" aria-label="Shop filter" style={{ display: 'flex', gap: 6 }}>
               <button type="button" className={`btn btn-sm ${shopTab === 'buy' ? 'btn-primary' : ''}`} aria-pressed={shopTab === 'buy'} onClick={() => setShopTab('buy')}>Buy</button>
@@ -97,7 +97,7 @@ export default function DragonCarePanel({ showShop = true, showCare = true }) {
                 <div key={item.id} className="card" style={{ padding: 12, display: 'flex', flexDirection: 'column', gap: 6 }}>
                   <img src={item.sprite} alt="" width="56" height="56" style={{ objectFit: 'contain' }} />
                   <strong style={{ fontSize: '0.92rem' }}>{item.name}</strong>
-                  <span className="muted-sm">{item.desc}</span>
+                  <span className="muted-sm clamp-2" title={item.desc}>{item.desc}</span>
                   <span className="muted-sm">
                     {owned ? (placed ? 'Placed in room' : 'Owned — tucked away')
                       : `Price: ${item.costBerries} berries${item.costEssence ? ` + ${item.costEssence} essence` : ''}`}

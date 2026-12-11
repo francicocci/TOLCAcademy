@@ -20,6 +20,7 @@ import { shuffleOptions } from '../utils/shuffleOptions.js';
 import OnboardingWizard from '../features/onboarding/OnboardingWizard.jsx';
 import PathRoadmap from '../features/path/PathRoadmap.jsx';
 import StatsView from '../features/stats/StatsView.jsx';
+import { SLIDES as DRAGON_SLIDES } from './LandingPage.jsx';
 
 const TABS = [
   ['dashboard', 'Overview', './assets/sprites/icon-dragon-head-cut.png?v=1', 'home'],
@@ -102,10 +103,59 @@ const CARE_ICONS = {
   heart: <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z" />,
   moon: <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />,
   gem: <><path d="M6 3h12l4 6-10 12L2 9Z" /><path d="M2 9h20M12 21 8 9l1.5-6M12 21l4-12L14.5 3M8 9l4 12 4-12" /></>,
+  bag: <><path d="M6 8h12l1 12H5L6 8Z" /><path d="M9 8V6a3 3 0 0 1 6 0v2" /></>,
+  move: <><path d="M12 3v18M3 12h18M12 3l-2.5 2.5M12 3l2.5 2.5M12 21l-2.5-2.5M12 21l2.5-2.5M3 12l2.5-2.5M3 12l2.5 2.5M21 12l-2.5-2.5M21 12l2.5 2.5" /></>,
 };
 function CareIcon({ name }) {
   return (
     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ flex: 'none' }}>{CARE_ICONS[name]}</svg>
+  );
+}
+
+/** Interactive dragon evolution carousel (Sanctuary): tap a form to preview
+ *  it in the room above; species switches go through the engine's unlock gate. */
+function DragonCarousel() {
+  const state = usePrepStore((s) => s.state);
+  const { setPreviewStage, updateDragonProfile } = usePrepStore.getState();
+  const d = state.dragon;
+  const lvl = computeLevelInfo(d.xp, d.species, d.everstoneEquipped ? d.everstoneStageId : null);
+  const [hoverIdx, setHoverIdx] = useState(null);
+  const preview = (species, stage) => {
+    updateDragonProfile({ species });
+    setPreviewStage(stage);
+    document.querySelector('.sanctuary-stage-frame')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
+  return (
+    <section className="dragon-carousel" aria-label="Dragon evolution preview">
+      <div className="dragon-carousel-row">
+        {DRAGON_SLIDES.map((s, i) => {
+          const species = s.lineage.includes('Electro') ? 'volt' : 'ember';
+          const stage = s.name.includes('Wyvern') ? 'wyvern' : s.name.includes('Drake') ? 'drake' : 'hatchling';
+          const isCurrent = d.species === species && lvl.stage.id === stage;
+          const isPreview = d.species === species && (d.previewStage || lvl.stage.id) === stage;
+          return (
+            <button
+              key={s.name}
+              type="button"
+              className={`dragon-carousel-card${isCurrent ? ' is-current' : ''}`}
+              aria-pressed={isPreview}
+              aria-label={`${s.name} — ${s.unlock}${isCurrent ? ' (current form)' : ''}. Tap to preview in the room.`}
+              onMouseEnter={() => setHoverIdx(i)}
+              onMouseLeave={() => setHoverIdx(null)}
+              onFocus={() => setHoverIdx(i)}
+              onBlur={() => setHoverIdx(null)}
+              onClick={() => preview(species, stage)}
+            >
+              <img src={hoverIdx === i ? s.blink : s.idle} alt="" />
+              <strong>{s.name}</strong>
+              <span className="muted-sm">{s.unlock}</span>
+              {isCurrent && <span className="chip">Current form</span>}
+            </button>
+          );
+        })}
+      </div>
+      <p className="muted-sm" style={{ margin: '2px 0 0' }}>Tap a form to preview it in the room — your dragon keeps its level and XP.</p>
+    </section>
   );
 }
 
@@ -174,6 +224,14 @@ function SanctuarySection() {
               </p>
             )}
             <div className="sanctuary-dock-row">
+              <button type="button" className="sanctuary-cta" onClick={() => document.getElementById('sanctuary-shop')?.scrollIntoView({ behavior: 'smooth', block: 'start' })}>
+                <CareIcon name="bag" />
+                <span className="sanctuary-cta-text"><strong>Shop</strong><small>Decor</small></span>
+              </button>
+              <button type="button" className="sanctuary-cta" aria-pressed={editMode} onClick={() => { setEditMode((v) => !v); setSelectedId(null); }}>
+                <CareIcon name="move" />
+                <span className="sanctuary-cta-text"><strong>{editMode ? 'Done' : 'Arrange'}</strong><small>Furniture</small></span>
+              </button>
               {careBtns.map((b, i) => (
                 <button key={b.action} type="button" className={`sanctuary-cta ${i === 3 ? 'sanctuary-cta--primary' : ''}`} disabled={b.disabled} title={b.disabled ? `${b.label} unavailable — ${b.action === 'train' ? 'needs 1 Essence' : b.action === 'treat' ? 'needs 2 Starberries' : 'needs 1 Starberry'}` : undefined} onClick={() => handleCare(b.action)}>
                   <CareIcon name={b.icon} />
@@ -184,6 +242,8 @@ function SanctuarySection() {
           </div>
         )}
       </div>
+
+      <DragonCarousel />
 
       <div className="sanctuary-arrange-bar" style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap', marginBottom: 10 }}>
         <button type="button" className={`btn btn-sm ${editMode ? 'btn-primary' : ''}`} aria-pressed={editMode}
@@ -489,6 +549,7 @@ export default function AppPage({ goLanding, goAbout }) {
                         <button type="button" className="profile-action" onClick={() => { setProfileOpen(false); navigate('sanctuary'); }}>Visit Sanctuary</button>
                         <button type="button" className="profile-action" onClick={() => { setProfileOpen(false); navigate('stats'); }}>View statistics</button>
                         <button type="button" className="profile-action" onClick={() => { setProfileOpen(false); navigate('exam'); }}>Take an exam</button>
+                        <button type="button" className="profile-action" onClick={() => { try { localStorage.removeItem('onboarding-completed:v1:prepdragon'); } catch { /* private mode */ } setProfileOpen(false); navigate('dashboard'); window.location.reload(); }}>Replay tutorial</button>
                       </div>
                     </>
                   )}
