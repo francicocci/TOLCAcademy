@@ -30,6 +30,7 @@ export const usePrepStore = create(() => ({
   markQotdChoice: (i) => store.markQotdChoice(i),
   setBannerTheme: (t) => store.setBannerTheme(t),
   setDailyGoal: (g) => store.setDailyGoal(g),
+  setExamCalcLocked: (l) => store.setExamCalcLocked(l),
   updateDragonProfile: (p) => store.updateDragonProfile(p),
   setRoomStyle: (s) => store.setRoomStyle(s),
   toggleEverstone: () => store.toggleEverstone(),

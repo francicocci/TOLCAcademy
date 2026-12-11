@@ -660,6 +660,13 @@ class Store {
     this._commit();
   }
 
+  setExamCalcLocked(locked) {
+    const next = !!locked;
+    if (this.state.examCalcLocked === next) return;
+    this.state = { ...this.state, examCalcLocked: next };
+    this._commit();
+  }
+
   setDailyGoal(goal) {
     const g = [5, 10, 15, 20].includes(goal) ? goal : 5;
     const today = new Date().toDateString();

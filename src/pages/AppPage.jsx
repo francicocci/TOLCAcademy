@@ -137,10 +137,10 @@ function SanctuarySection() {
         <div className="sanctuary-hud-top">
           <span className="sanctuary-pill"><strong>{d.name}</strong><span>Lv {lvl.level} · {lvl.stage.name}</span></span>
           <span className="sanctuary-hud-right">
-            <span className="sanctuary-pill"><CareIcon name="berry" />{d.starberries}</span>
-            <span className="sanctuary-pill sanctuary-hud-optional"><CareIcon name="gem" />{d.essence}</span>
-            <span className="sanctuary-pill sanctuary-hud-optional"><CareIcon name="flame" />{d.streak}</span>
-            <span className="sanctuary-pill"><CareIcon name="heart" />{Math.round(d.bond)}%</span>
+            <span className="sanctuary-pill"><CareIcon name="berry" />{d.starberries} berries</span>
+            <span className="sanctuary-pill sanctuary-hud-optional"><CareIcon name="gem" />{d.essence} essence</span>
+            <span className="sanctuary-pill sanctuary-hud-optional"><CareIcon name="flame" />{d.streak} streak</span>
+            <span className="sanctuary-pill"><CareIcon name="heart" />{Math.round(d.bond)}% bond</span>
           </span>
         </div>
         <DragonStage dragon={d} mode={state.mode} sanctuary editGrid={editMode} selectedItemId={selectedId}
@@ -229,7 +229,7 @@ function SanctuarySection() {
         </div>
       )}
 
-      <DragonCarePanel showShop />
+      <DragonCarePanel showShop showCare={false} />
     </>
   );
 }
@@ -256,17 +256,7 @@ function DragonGlance() {
           <span className="tool-pill">Daily {d.daily?.solved ?? 0}/{d.daily?.goal ?? 5}</span>
         </div>
       </div>
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 24, margin: '10px 0' }}>
-        {[['Bond', d.bond], ['Energy', d.energy]].map(([label, v]) => (
-          <div key={label}>
-            <div className="progress-meta"><span>{label}</span><strong>{Math.round(v)}%</strong></div>
-            <div className="progress-track" role="progressbar" aria-label={label} aria-valuemin="0" aria-valuemax="100" aria-valuenow={Math.round(v)}>
-              <div className="progress-fill" style={{ width: `${Math.min(100, v)}%` }} />
-            </div>
-          </div>
-        ))}
-      </div>
-      <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+      <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 10 }}>
         {next && (
           <button type="button" className="btn btn-sm btn-primary" onClick={() => navigate('learn', { trackId: state.selectedTrackId, skillId: next.id })}>
             Continue learning: {next.title} →
@@ -317,6 +307,7 @@ export default function AppPage({ goLanding, goAbout }) {
   const nextSkill = getAllSkills(state.selectedTrackId).find((sk) => state.mastery[sk.id]?.level !== 'mastered');
   const [profileOpen, setProfileOpen] = useState(false);
   const [moreOpen, setMoreOpen] = useState(false);
+  const [wizardActive, setWizardActive] = useState(false);
   const profileRef = useRef(null);
   const moreRef = useRef(null);
   const profileBtnRef = useRef(null);
@@ -350,13 +341,16 @@ export default function AppPage({ goLanding, goAbout }) {
   const view = state.activeView;
   const effectiveView = view === 'sanctuary' && serious ? 'exam' : view;
   const visibleTabs = TABS.filter(([v]) => !(serious && v === 'sanctuary'));
+  const inExam = effectiveView === 'exam';
+  // Tester tools are QA-only: never render them on the production host (F25).
+  const testerEnabled = isTesterModeEnabled() && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1');
 
   return (
     <div className="app-shell">
       <header className="top-header">
         <div className="header-inner">
           <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-            <div className="profile-menu-wrap" ref={profileRef}>
+            {!inExam && <div className="profile-menu-wrap" ref={profileRef}>
               <button ref={profileBtnRef} type="button" className="profile-avatar-btn" aria-haspopup="menu" aria-expanded={profileOpen}
                 aria-label={serious ? 'Profile — Serious Exam Mode' : `Your dragon ${state.dragon.name}, level ${lvl.level} — open profile`}
                 onClick={() => { setProfileOpen((v) => !v); setMoreOpen(false); }}>
@@ -393,6 +387,16 @@ export default function AppPage({ goLanding, goAbout }) {
                         </div>
                       </div>
                       <div className="xp-bar" style={{ marginTop: 12 }} role="progressbar" aria-label="Level progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow={Math.round(lvl.pct)}><div className="xp-fill" style={{ width: `${lvl.pct}%` }} /></div>
+                      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16, marginTop: 10 }}>
+                        {[['Bond', state.dragon.bond], ['Energy', state.dragon.energy]].map(([label, v]) => (
+                          <div key={label}>
+                            <div className="progress-meta"><span>{label}</span><strong>{Math.round(v)}%</strong></div>
+                            <div className="progress-track" role="progressbar" aria-label={label} aria-valuemin="0" aria-valuemax="100" aria-valuenow={Math.round(v)} style={{ height: 8 }}>
+                              <div className="progress-fill" style={{ width: `${Math.min(100, v)}%` }} />
+                            </div>
+                          </div>
+                        ))}
+                      </div>
                       <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginTop: 10 }}>
                         <span className="tool-pill">{state.dragon.starberries} berries</span>
                         <span className="tool-pill">{state.dragon.essence} essence</span>
@@ -409,8 +413,8 @@ export default function AppPage({ goLanding, goAbout }) {
                   )}
                 </div>
               )}
-            </div>
-            {isTesterModeEnabled() && (
+            </div>}
+            {testerEnabled && !inExam && (
               <button type="button" className="tester-header-badge" title="Open Beta Tester Tools"
                 onClick={() => { toggleTesterBar(); setTesterTick((n) => n + 1); }}>BETA</button>
             )}
@@ -441,15 +445,18 @@ export default function AppPage({ goLanding, goAbout }) {
             </div>
           </nav>
           <div className="header-actions">
-            <button type="button" className={`asset-trigger-btn ${state.assetsDrawerOpen && state.activeAssetTab === 'formulas' ? 'active' : ''}`}
-              onClick={() => (state.assetsDrawerOpen && state.activeAssetTab === 'formulas' ? toggleAssetsDrawer(false) : toggleAssetsDrawer(true, 'formulas'))}>Formulas</button>
-            <button type="button" className={`asset-trigger-btn ${state.assetsDrawerOpen && state.activeAssetTab !== 'formulas' ? 'active' : ''}`}
-              title={isIb ? 'Graphing Calculator (GDC)' : 'Calculator'}
-              onClick={() => (state.assetsDrawerOpen && state.activeAssetTab !== 'formulas' ? toggleAssetsDrawer(false) : toggleAssetsDrawer(true, 'calculator'))}>Tools</button>
-            <button type="button" className={`exam-mode-toggle ${serious ? 'is-on' : ''}`} role="switch" aria-checked={serious} title="Toggle Serious Exam Mode (Alt+M)" onClick={() => toggleMode()}>
-              <span className="exam-toggle-label">{serious ? 'Serious' : 'Dragon'}</span>
-              <span className="exam-toggle-track" aria-hidden="true"><span className="exam-toggle-thumb" /></span>
-              <span className="exam-toggle-state">{serious ? 'ON' : 'OFF'}</span>
+            {!inExam && (
+              <>
+                <button type="button" className={`asset-trigger-btn ${state.assetsDrawerOpen && state.activeAssetTab === 'formulas' ? 'active' : ''}`}
+                  onClick={() => (state.assetsDrawerOpen && state.activeAssetTab === 'formulas' ? toggleAssetsDrawer(false) : toggleAssetsDrawer(true, 'formulas'))}>Formulas</button>
+                <button type="button" className={`asset-trigger-btn ${state.assetsDrawerOpen && state.activeAssetTab !== 'formulas' ? 'active' : ''}`}
+                  title={isIb ? 'Graphing Calculator (GDC)' : 'Calculator'}
+                  onClick={() => (state.assetsDrawerOpen && state.activeAssetTab !== 'formulas' ? toggleAssetsDrawer(false) : toggleAssetsDrawer(true, 'calculator'))}>Tools</button>
+              </>
+            )}
+            <button type="button" className="exam-mode-toggle mode-segmented" role="switch" aria-checked={serious} aria-label="Serious Exam Mode" title="Toggle Serious Exam Mode (Alt+M)" onClick={() => toggleMode()}>
+              <span className={`mode-seg${!serious ? ' is-active' : ''}`} aria-hidden="true">Dragon</span>
+              <span className={`mode-seg${serious ? ' is-active' : ''}`} aria-hidden="true">Serious</span>
             </button>
           </div>
         </div>
@@ -462,10 +469,12 @@ export default function AppPage({ goLanding, goAbout }) {
         <div>
           {effectiveView === 'dashboard' && (
             <>
-              {!serious && <div style={{ marginBottom: 16 }}><OnboardingWizard /></div>}
-              {!serious && <div style={{ marginBottom: 16 }}><DragonGlance /></div>}
-              <div style={{ marginBottom: 20 }}><PathRoadmap /></div>
-              <QotdCard />
+              {!serious && <OnboardingWizard onActiveChange={setWizardActive} />}
+              <div inert={wizardActive || undefined} aria-hidden={wizardActive || undefined}>
+                {!serious && <div style={{ marginBottom: 16 }}><DragonGlance /></div>}
+                <div style={{ marginBottom: 20 }}><PathRoadmap /></div>
+                <QotdCard />
+              </div>
             </>
           )}
           {effectiveView === 'learn' && <LearnView />}
@@ -478,7 +487,7 @@ export default function AppPage({ goLanding, goAbout }) {
         </div>
         <AssetsDrawer />
       </main>
-      {isTesterModeEnabled() && (
+      {testerEnabled && !inExam && (
         <LegacyMount emptyOk render={renderTesterBar} wire={(root) => wireTesterBarEvents(root, () => setTesterTick((n) => n + 1))} label="Beta tester tools" />
       )}
 

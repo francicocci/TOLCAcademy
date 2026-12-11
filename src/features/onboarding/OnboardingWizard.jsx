@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { EXAM_TRACKS, getAllSkills } from '../../data/curriculum.js';
 import usePrepStore from '../../state/usePrepStore.js';
 
@@ -33,7 +33,7 @@ function readDone() {
   try { return !!localStorage.getItem(DONE_KEY); } catch { return true; }
 }
 
-export default function OnboardingWizard() {
+export default function OnboardingWizard({ onActiveChange }) {
   const state = usePrepStore((s) => s.state);
   const navigate = usePrepStore((s) => s.navigate);
   const setDailyGoal = usePrepStore((s) => s.setDailyGoal);
@@ -44,6 +44,16 @@ export default function OnboardingWizard() {
   const [level, setLevel] = useState(null);
   const [goal, setGoal] = useState(10);
   const [startMode, setStartMode] = useState('recommended');
+  const modalRef = useRef(null);
+  const active = !done && state.mode !== 'serious';
+  useEffect(() => { onActiveChange?.(active); }, [active, onActiveChange]);
+  useEffect(() => {
+    if (!active) return undefined;
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => { document.body.style.overflow = prev; };
+  }, [active]);
+  useEffect(() => { if (active) modalRef.current?.focus({ preventScroll: true }); }, [active, step]);
 
   const skills = useMemo(() => getAllSkills(trackId), [trackId]);
   const startSkill = useMemo(() => {
@@ -139,7 +149,8 @@ export default function OnboardingWizard() {
   const last = step === steps.length - 1;
 
   return (
-    <article className="card onboard-card">
+    <div className="onboard-overlay">
+    <div ref={modalRef} tabIndex={-1} className="card onboard-modal" role="dialog" aria-modal="true" aria-label="Welcome to PrepDragon — set up your path">
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
         <span className="card-tag">Welcome to PrepDragon</span>
         <button type="button" className="btn btn-sm" onClick={() => finish(false)}>Skip for now</button>
@@ -161,6 +172,7 @@ export default function OnboardingWizard() {
           )}
         </span>
       </div>
-    </article>
+    </div>
+    </div>
   );
 }

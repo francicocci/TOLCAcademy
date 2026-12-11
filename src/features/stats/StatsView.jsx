@@ -65,30 +65,6 @@ export default function StatsView() {
 
   return (
     <div className="stats-page">
-      {/* Banner theme picker (legacy header, kept) */}
-      <div style={{ borderRadius: 14, padding: '18px 20px', background: `linear-gradient(135deg, ${activeTheme.sky.join(', ')})`, color: '#fff', border: `2px solid ${activeTheme.accent}` }}>
-        <div style={{ background: 'rgba(0,0,0,0.45)', borderRadius: 10, padding: '10px 14px', marginBottom: 10 }}>
-          <span className="card-tag" style={{ color: activeTheme.accent }}>{activeTheme.tagline}</span>
-          <h3 style={{ margin: '2px 0 0', color: '#fff' }}>{activeTheme.name}</h3>
-        </div>
-        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }} role="group" aria-label="Banner themes">
-          {BANNER_THEMES.map((t) => {
-            const unlocked = unlockedThemes.includes(t.id);
-            return (
-              <button key={t.id} type="button" disabled={!unlocked} aria-pressed={state.bannerTheme === t.id}
-                className="btn btn-sm" title={unlocked ? t.tagline : `Locked — ${t.unlockHint}`}
-                style={state.bannerTheme === t.id ? { borderColor: t.accent, color: t.accent } : undefined}
-                onClick={() => setBannerTheme(t.id)}>
-                {t.name}{unlocked ? '' : ' 🔒'}
-              </button>
-            );
-          })}
-        </div>
-        <p className="muted-sm" style={{ color: 'rgba(255,255,255,0.85)', margin: '8px 0 0' }}>
-          {activeTheme.unlockHint} · unlock more themes by climbing leagues and finishing exams.
-        </p>
-      </div>
-
       {/* Readiness headline + KPIs + CTAs */}
       <article className="card stats-overview-card">
         <div className="stats-overview-top">
@@ -133,6 +109,30 @@ export default function StatsView() {
           </button>
         </div>
       </article>
+
+      {/* Banner theme picker (legacy header, kept) */}
+      <div style={{ borderRadius: 14, padding: '18px 20px', background: `linear-gradient(135deg, ${activeTheme.sky.join(', ')})`, color: '#fff', border: `2px solid ${activeTheme.accent}` }}>
+        <div style={{ background: 'rgba(0,0,0,0.45)', borderRadius: 10, padding: '10px 14px', marginBottom: 10 }}>
+          <span className="card-tag" style={{ color: activeTheme.accent }}>{activeTheme.tagline}</span>
+          <h3 style={{ margin: '2px 0 0', color: '#fff' }}>{activeTheme.name}</h3>
+        </div>
+        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }} role="group" aria-label="Banner themes">
+          {BANNER_THEMES.map((t) => {
+            const unlocked = unlockedThemes.includes(t.id);
+            return (
+              <button key={t.id} type="button" disabled={!unlocked} aria-pressed={state.bannerTheme === t.id}
+                className="btn btn-sm" title={unlocked ? t.tagline : `Locked — ${t.unlockHint}`}
+                style={state.bannerTheme === t.id ? { borderColor: t.accent, color: t.accent } : undefined}
+                onClick={() => setBannerTheme(t.id)}>
+                {t.name}{unlocked ? '' : ' 🔒'}
+              </button>
+            );
+          })}
+        </div>
+        <p className="muted-sm" style={{ color: 'rgba(255,255,255,0.85)', margin: '8px 0 0' }}>
+          {activeTheme.unlockHint} · unlock more themes by climbing leagues and finishing exams.
+        </p>
+      </div>
 
       {/* Knowledge & Skills — 7-band rows */}
       <article className="card">
@@ -281,6 +281,7 @@ export default function StatsView() {
             <div className="muted-sm">Compare mastery, practice accuracy, and exam growth across all tracks</div>
           </div>
         </div>
+        <details className="stats-disclosure"><summary>Show comparison table</summary>
         <div style={{ overflowX: 'auto' }}>
           <table className="stats-table">
             <thead>
@@ -309,6 +310,7 @@ export default function StatsView() {
             </tbody>
           </table>
         </div>
+        </details>
       </article>
 
       {/* Exam score details */}
@@ -326,7 +328,8 @@ export default function StatsView() {
             <button type="button" className="btn btn-sm btn-primary" onClick={() => navigate('exam', { trackId: state.selectedTrackId })}>Start Exam →</button>
           </div>
         ) : (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+          <details className="stats-disclosure"><summary>Show recent exams ({snap.examsNewest.length})</summary>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 10, marginTop: 10 }}>
             {snap.examsNewest.slice(0, 5).map((ex, i) => (
               <div key={`${ex.dateLabel}-${ex.trackName}-${i}`} className="stats-exam-item">
                 <div className="stats-exam-row" style={{ cursor: 'default' }}>
@@ -346,6 +349,7 @@ export default function StatsView() {
               </div>
             ))}
           </div>
+          </details>
         )}
       </article>
     </div>

@@ -126,7 +126,9 @@ function renderPeriodicTab() {
 function renderCalculatorTab(state) {
   const track = getTrackById(state.selectedTrackId);
   const examActive = Boolean(state.activeExam);
-  const restricted = examActive && !state.activeExam.calculatorAllowed;
+  // React ExamRunner drives examCalcLocked from the current section (plan 004/F2);
+  // the legacy activeExam check remains as a fallback for the vanilla simulator.
+  const restricted = state.examCalcLocked === true || (examActive && !state.activeExam.calculatorAllowed);
   const ibMode = isIbTrack(track.id);
 
   return `

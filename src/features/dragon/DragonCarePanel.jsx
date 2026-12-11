@@ -15,7 +15,7 @@ function StatBar({ label, value, color }) {
 }
 
 /** Dragon Tamagotchi panel: stats, care actions, shop/inventory — all via legacy engine actions. */
-export default function DragonCarePanel({ showShop = true }) {
+export default function DragonCarePanel({ showShop = true, showCare = true }) {
   const state = usePrepStore((s) => s.state);
   const { careForDragon, buyOrToggleRoomItem, toggleEverstone, setRoomStyle, setRoomItemPalette, updateDragonProfile } = usePrepStore.getState();
   const d = state.dragon;
@@ -33,7 +33,7 @@ export default function DragonCarePanel({ showShop = true }) {
       <div className="xp-bar" role="progressbar" aria-label="Level progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow={lvl.pct}>
         <div className="xp-fill" style={{ width: `${lvl.pct}%` }} />
       </div>
-      <StatBar label="Bond" value={d.bond} color="#f43f5e" />
+      {showCare && <><StatBar label="Bond" value={d.bond} color="#f43f5e" />
       <StatBar label="Energy" value={d.energy} color="#f29f2e" />
       <p className="muted-sm" aria-label={`${d.starberries} Starberries, ${d.essence} Essence, ${d.streak} answer streak, ${day.days} day study streak, daily quest ${d.daily?.solved ?? 0} of ${d.daily?.goal ?? 5}`}>
         🍓 {d.starberries} Starberries · ◆ {d.essence} Essence · Answer streak {d.streak} (best {d.bestStreak}) · Studied {day.days} day{day.days === 1 ? '' : 's'} in a row ·
@@ -56,6 +56,8 @@ export default function DragonCarePanel({ showShop = true }) {
           {d.essence < 1 && 'Train needs 1 Essence — earn Essence from daily quests and streaks.'}
         </p>
       )}
+
+      </>}
 
       <label style={{ display: 'flex', gap: 8, alignItems: 'center', fontSize: '0.9rem' }}>
         <input type="checkbox" checked={d.everstoneOwned && d.everstoneEquipped} onChange={() => toggleEverstone()} />
