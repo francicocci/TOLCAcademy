@@ -5,7 +5,7 @@ import usePrepStore from '../../state/usePrepStore.js';
 const LEVEL_ORDER = { new: 0, familiar: 1, proficient: 2, mastered: 3 };
 // Duolingo-style winding offsets (px from center), repeating.
 const OFFSETS = [0, 32, 54, 32, 0, -32, -54, -32];
-const ROW_H = 92;
+const ROW_H = 84;
 
 function NodeIcon({ level, isCurrent }) {
   if (isCurrent) return <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l13-7.5Z" /></svg>;
@@ -60,9 +60,9 @@ export default function PathRoadmap() {
       </div>
 
       <ol className="path-list">
-        {groups.map(([unit, unitSkills]) => (
+        {groups.map(([unit, unitSkills], gi) => (
           <Fragment key={unit}>
-            <li className="path-divider" aria-hidden="true"><span>{unit}</span></li>
+            {gi > 0 && <li className="path-divider" aria-hidden="true"><span>{unit}</span></li>}
             {unitSkills.map((s) => {
               flatIndex += 1;
               const level = state.mastery[s.id]?.level || 'new';
@@ -100,6 +100,7 @@ export default function PathRoadmap() {
           </Fragment>
         ))}
       </ol>
+      {skills.length <= 2 && <p className="muted-sm path-more-note">More skills for this path are being added.</p>}
     </section>
   );
 }
