@@ -140,7 +140,7 @@ function StatsView() {
           <ul className="clean-list">
             {focusNext.map(({ skill, track, m, acc }) => (
               <li key={skill.id}>
-                <strong>{skill.title}</strong> ({track.shortName}) — {Math.round(acc * 100)}% · {m.level}{' '}
+                <strong>{skill.title}</strong> ({track.shortName}) — {Math.round(acc * 100)}% · {{ new: 'Not started', familiar: 'Learning', proficient: 'Confident', mastered: 'Mastered' }[m.level] || m.level}{' '}
                 <button type="button" className="btn btn-sm" onClick={() => navigate('learn', { trackId: track.id, skillId: skill.id })}>Practice →</button>
               </li>
             ))}
@@ -201,16 +201,16 @@ export default function AppPage({ goLanding, goAbout }) {
     <div className="app-shell">
       <header className="top-header">
         <div className="header-inner">
-          <div className="brand" onClick={() => navigate('dashboard')} style={{ cursor: 'pointer' }}>
+          <button type="button" className="brand" onClick={() => navigate('dashboard')} aria-label="PrepDragon home" style={{ background: 'none', border: 0, font: 'inherit', color: 'inherit', textAlign: 'left', cursor: 'pointer', padding: 0 }}>
             <img className="brand-mark" src="./assets/brand/prepdragon-logo.png" alt="PrepDragon logo" style={{ objectFit: 'cover', padding: 0 }} />
             <div>
               <div className="brand-title">PrepDragon</div>
               <div className="brand-sub">{serious ? 'Serious Mode' : `Lv ${lvl.level} ${state.dragon.name} · ${state.dragon.xp} XP`}</div>
             </div>
-          </div>
+          </button>
           <nav className="nav-pills" aria-label="Main Navigation">
             {visibleTabs.map(([v, label, icon]) => (
-              <button key={v} type="button" className={`nav-btn ${effectiveView === v ? 'active' : ''}`} onClick={() => navigate(v)}>
+              <button key={v} type="button" aria-current={effectiveView === v ? 'page' : undefined} className={`nav-btn ${effectiveView === v ? 'active' : ''}`} onClick={() => navigate(v)}>
                 <img className="ui-icon ui-icon-gamified" src={icon} alt="" aria-hidden="true" />
                 <span className="material-symbols-outlined ui-icon-symbol" aria-hidden="true">{TABS.find((t) => t[0] === v)[3]}</span>
                 {label}
@@ -241,6 +241,9 @@ export default function AppPage({ goLanding, goAbout }) {
       </header>
 
       <main className={`main-wrap ${state.assetsDrawerOpen ? 'with-drawer' : ''}`}>
+        <h1 style={{ position: 'absolute', width: 1, height: 1, overflow: 'hidden', clip: 'rect(0 0 0 0)', whiteSpace: 'nowrap' }}>
+          {{ dashboard: 'Overview', learn: 'Learn', sanctuary: 'Sanctuary', exam: 'Exam', stats: 'Stats', league: 'League', billing: 'Plans', builder: 'Question Builder' }[effectiveView] || 'PrepDragon'}
+        </h1>
         <div>
           {effectiveView === 'dashboard' && (
             <>
@@ -268,7 +271,7 @@ export default function AppPage({ goLanding, goAbout }) {
 
       <nav className="mobile-tabbar" style={{ gridTemplateColumns: `repeat(${visibleTabs.length}, 1fr)` }} aria-label="Quick navigation">
         {visibleTabs.map(([v, label, icon, symbol]) => (
-          <button key={v} type="button" className={`tab-item ${effectiveView === v ? 'active' : ''} ${v === 'learn' ? 'tab-item-learn-pill' : ''}`} onClick={() => navigate(v)}>
+          <button key={v} type="button" aria-current={effectiveView === v ? 'page' : undefined} className={`tab-item ${effectiveView === v ? 'active' : ''} ${v === 'learn' ? 'tab-item-learn-pill' : ''}`} onClick={() => navigate(v)}>
             {serious
               ? <span className="material-symbols-outlined tab-item-symbol" aria-hidden="true">{symbol}</span>
               : <img className="tab-item-icon" src={icon} alt="" aria-hidden="true" />}

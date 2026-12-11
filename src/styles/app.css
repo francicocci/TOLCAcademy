@@ -447,7 +447,7 @@ body[data-mode="serious"] .card {
 
 .btn-primary {
   background: var(--primary);
-  color: #ffffff;
+  color: var(--primary-on, #ffffff);
 }
 
 .btn-primary:hover:not(:disabled) {
@@ -5823,4 +5823,23 @@ body[data-mode="serious"] .stats2-chip-primary {
   .header-actions .asset-trigger-btn {
     display: none;
   }
+}
+
+/* Impeccable round 2: theme-driven answer chips everywhere (F13) + 44px touch targets (F20). */
+.opt-chip {
+  background: var(--bg-elevated);
+  color: var(--text);
+  border: 1px solid var(--border);
+  min-height: 44px;
+  text-align: left;
+}
+.opt-chip:hover:not(:disabled) {
+  border-color: var(--accent);
+}
+.opt-chip.selected {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+.btn-sm {
+  min-height: 40px;
 }

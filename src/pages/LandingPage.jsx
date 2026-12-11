@@ -92,7 +92,7 @@ export default function LandingPage({ goApp, goAbout }) {
             </div>
           </a>
           <nav className="nav-links" aria-label="Page navigation">
-            <a href="#modes">Two Modes</a><a href="#companions">Companions</a><a href="#tutoring">Tutoring</a><a href="#exams">Exams</a><a href="#pricing">Pricing</a>
+            <a href="#modes">Two Modes</a><a href="#companions">Companions</a><a href="#pricing">Pricing</a>
             <button type="button" className="brand-subtag" style={{ background: 'none', border: 0, cursor: 'pointer', fontSize: '0.9rem' }} onClick={goAbout}>About Us</button>
           </nav>
           <div className="header-controls">
@@ -142,7 +142,7 @@ export default function LandingPage({ goApp, goAbout }) {
                     <div className="math-snippet"><span className="math-expr">log<sub>2</sub>(x − 1) = 3 &nbsp;→&nbsp; x = 9</span><span className="xp-gain">+25 XP · 1 Starberry</span></div>
                   </div>
                 ) : (
-                  <div id="preview-serious" className="serious-panel">
+                  <div id="preview-serious" className="serious-panel" aria-hidden="true">
                     <div className="serious-head"><span>TOLC-I · Mathematics · 48:12</span><span className="score-chip">+1 · −0.25 · 0</span></div>
                     <div className="serious-q"><strong>Q4.</strong> Solve for <em>x</em>: &nbsp;<span className="math-expr">log<sub>2</sub>(x − 1) = 3</span></div>
                     <div className="options-grid"><div className="opt-chip">A. 7</div><div className="opt-chip selected">B. 9</div><div className="opt-chip">C. 10</div><div className="opt-chip">D. 11</div></div>
@@ -213,7 +213,7 @@ export default function LandingPage({ goApp, goAbout }) {
                       <h3 style={{ margin: '0 0 6px', fontSize: '1.35rem' }}>{slide.name}</h3>
                       <p className="muted-sm" style={{ margin: '0 0 14px', fontSize: '0.94rem' }}>{slide.desc}</p>
                       <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center' }}>
-                        <button type="button" className="btn btn-sm btn-primary" onClick={goApp}>Raise in Sanctuary →</button>
+                        <button type="button" className="btn btn-sm" onClick={goApp}>Raise in Sanctuary →</button>
                         <span className="muted-sm" aria-live="polite">{carIdx + 1} / {SLIDES.length}</span>
                       </div>
                     </div>
@@ -348,7 +348,13 @@ export default function LandingPage({ goApp, goAbout }) {
                   <div><span className="card-tag">{tag}</span><h3>{name}</h3><div className="price-num">{price}</div><p className="muted-sm">{desc}</p></div>
                   {name === 'Free Preview'
                     ? <button type="button" className="btn" onClick={goApp}>{cta}</button>
-                    : <button type="button" className="btn" disabled title="Paid plans are not live yet — the free preview has the full daily practice">Plans coming soon</button>}
+                    : (
+                      <>
+                        <span className="tool-pill" style={{ alignSelf: 'flex-start' }}>Coming soon</span>
+                        <button type="button" className="btn" disabled>Plans coming soon</button>
+                        <span className="muted-sm">Not purchasable yet — start free above.</span>
+                      </>
+                    )}
                 </article>
               ))}
             </div>

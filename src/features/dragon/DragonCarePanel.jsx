@@ -41,12 +41,19 @@ export default function DragonCarePanel({ showShop = true }) {
       <p className="muted-sm">{d.lastActionText}</p>
 
       <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', margin: '10px 0' }}>
-        <button type="button" className="btn btn-sm" onClick={() => care('feed')} disabled={d.starberries < 1} title="Costs 1 Starberry: +18% energy, +15 XP, +4% bond">Feed · −1 berry · +energy</button>
-        <button type="button" className="btn btn-sm" onClick={() => care('treat')} disabled={d.starberries < 2} title="Costs 2 Starberries: +35% energy, +25 XP, +10% bond">Honey Tea · −2 berries</button>
-        <button type="button" className="btn btn-sm" onClick={() => care('train')} disabled={d.essence < 1} title="Costs 1 Essence: +45 XP, +8% bond, −8% energy">Train · −1 essence · +45 XP</button>
-        <button type="button" className="btn btn-sm btn-primary" onClick={() => care('pet')} title="Free: +6% bond, +5 XP">Pet · free</button>
+        <button type="button" className="btn btn-sm" onClick={() => care('feed')} disabled={d.starberries < 1}>Feed · −1 berry · +18 energy · +15 XP</button>
+        <button type="button" className="btn btn-sm" onClick={() => care('treat')} disabled={d.starberries < 2}>Honey Tea · −2 berries · +35 energy</button>
+        <button type="button" className="btn btn-sm" onClick={() => care('train')} disabled={d.essence < 1}>Train · −1 essence · +45 XP · −8 energy</button>
+        <button type="button" className="btn btn-sm" onClick={() => care('pet')}>Pet · free · +bond</button>
         <button type="button" className="btn btn-sm" onClick={() => care('sleep')}>{d.isSleeping ? 'Wake up' : 'Sleep · +20% energy'}</button>
       </div>
+      {(d.starberries < 2 || d.essence < 1) && (
+        <p className="muted-sm" style={{ margin: '0 0 8px' }}>
+          {d.starberries < 1 && 'Feed needs 1 Starberry — earn berries by answering questions correctly. '}
+          {d.starberries === 1 && 'Honey Tea needs 2 Starberries. '}
+          {d.essence < 1 && 'Train needs 1 Essence — earn Essence from daily quests and streaks.'}
+        </p>
+      )}
 
       <label style={{ display: 'flex', gap: 8, alignItems: 'center', fontSize: '0.9rem' }}>
         <input type="checkbox" checked={d.everstoneOwned && d.everstoneEquipped} onChange={() => toggleEverstone()} />

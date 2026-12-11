@@ -164,7 +164,7 @@ export default function ExamRunner() {
           ))}
           <li><strong>Scoring:</strong> {track?.scoring.label}. {isTolc ? 'Skip = 0 pts — a guess risks −0.25, so guess only when you can eliminate options.' : 'Skipped answers score 0.'}</li>
           <li><strong>Tools:</strong> enforced per section — the calculator/GDC button locks automatically in no-calculator sections. Formula booklet &amp; scratchpad stay available.</li>
-          <li>Your answers autosave on this device — a refresh won’t lose your exam.</li>
+          <li>Your answers autosave on this device — a refresh won’t lose your exam. Keyboard: A–F answer on desktop.</li>
         </ul>
         {savedExam && savedExam.trackId === trackId && (
           <p className="muted-sm" style={{ marginTop: 10 }}>
@@ -222,7 +222,7 @@ export default function ExamRunner() {
         <div className="options-grid" style={{ marginTop: 10 }}>
           {q.options.map((opt, oi) => (
             <button key={oi} type="button" className={`opt-chip ${answers[qIndex] === oi ? 'selected' : ''}`}
-              aria-pressed={answers[qIndex] === oi}
+              aria-pressed={answers[qIndex] === oi} aria-keyshortcuts={LETTERS[oi]}
               onClick={() => setAnswers((a) => ({ ...a, [qIndex]: oi }))}>
               {LETTERS[oi]}. <MathText>{opt}</MathText>
             </button>

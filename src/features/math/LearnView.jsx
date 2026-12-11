@@ -7,6 +7,7 @@ import usePrepStore from '../../state/usePrepStore.js';
 
 const LEVEL_ORDER = { new: 0, familiar: 1, proficient: 2, mastered: 3 };
 const LEVEL_DOT = { new: '○', familiar: '◐', proficient: '●', mastered: '✓' };
+export const LEVEL_LABEL = { new: 'Not started', familiar: 'Learning', proficient: 'Confident', mastered: 'Mastered' };
 
 /**
  * Learn tab (distilled F11–F13): one "Recommended next" action, skills grouped
@@ -62,6 +63,8 @@ export default function LearnView() {
         )}
       </div>
 
+      <p className="muted-sm" style={{ margin: '0 0 10px' }}>Mastery: ○ Not started · ◐ Learning · ● Confident · ✓ Mastered</p>
+
       {groups.map(([unit, unitSkills]) => (
         <div key={unit} style={{ marginBottom: 10 }}>
           <h4 style={{ margin: '0 0 6px' }}>{unit}</h4>
@@ -81,7 +84,7 @@ export default function LearnView() {
       {skill && (
         <>
           <p className="muted-sm" style={{ margin: '14px 0 8px' }}>
-            <strong>{skill.title}</strong> · {mastery ? `${mastery.level} · ${mastery.correct}/${mastery.attempts} correct` : 'new skill'}
+            <strong>{skill.title}</strong> · {mastery ? `${LEVEL_LABEL[mastery.level] || mastery.level} · ${mastery.correct}/${mastery.attempts} correct` : 'Not started'}
             {questions.length > 0 && !setDone && <> · Question {Math.min(qIdx + 1, questions.length)} of {questions.length}</>}
           </p>
 
@@ -113,7 +116,7 @@ export default function LearnView() {
               <article className="card">
                 <span className="card-tag">Set complete</span>
                 <h3 style={{ marginTop: 0 }}>{setCorrect}/{questions.length} correct this set</h3>
-                <p className="muted-sm">Mastery Box for “{skill.title}” updated: {mastery?.level || 'familiar'}.</p>
+                <p className="muted-sm">Mastery Box for “{skill.title}” updated: {LEVEL_LABEL[mastery?.level] || 'Learning'}.</p>
                 <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
                   <button type="button" className="btn btn-primary btn-sm" onClick={() => { setQIdx(0); setSetCorrect(0); setSetDone(false); }}>Practice again</button>
                   {recommended && recommended.id !== skill.id && (

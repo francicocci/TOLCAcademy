@@ -72,7 +72,7 @@ export default function MathQuestionCard({ question, trackId, onNext, onAnswered
             ? { borderColor: 'var(--danger)', background: 'rgba(229,107,78,0.16)' }
             : picked !== null && i === question.correctIndex ? { borderColor: 'var(--success)' } : undefined;
           return (
-            <button key={i} type="button" className={cls} style={style} disabled={picked !== null} aria-pressed={picked === null && selected === i} onClick={() => choose(i)}>
+            <button key={i} type="button" className={cls} style={style} disabled={picked !== null} aria-pressed={picked === null && selected === i} aria-keyshortcuts={LETTERS[i]} onClick={() => choose(i)}>
               {LETTERS[i]}. <MathText>{opt}</MathText>
             </button>
           );
@@ -89,8 +89,9 @@ export default function MathQuestionCard({ question, trackId, onNext, onAnswered
         </button>
       )}
       {showHint && picked === null && <p className="muted-sm"><MathText>{question.hints[Math.min(hintsUsed - 1, question.hints.length - 1)]}</MathText></p>}
+      {picked === null && <p className="muted-sm" style={{ marginTop: 8 }}>Keys: A–F select · Enter checks your answer.</p>}
       {picked !== null && (
-        <div style={{ marginTop: 12 }}>
+        <div style={{ marginTop: 12 }} aria-live="polite">
           <p style={{ margin: 0, fontWeight: 700, color: correct ? 'var(--success)' : 'var(--accent)' }}>
             {correct ? 'Correct — great work!' : 'Not quite — Effort XP earned, no shame.'} {dragon.lastActionText}
           </p>
