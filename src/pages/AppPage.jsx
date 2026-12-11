@@ -550,6 +550,7 @@ export default function AppPage({ goLanding, goAbout }) {
                         <button type="button" className="profile-action" onClick={() => { setProfileOpen(false); navigate('stats'); }}>View statistics</button>
                         <button type="button" className="profile-action" onClick={() => { setProfileOpen(false); navigate('exam'); }}>Take an exam</button>
                         <button type="button" className="profile-action" onClick={() => { try { localStorage.removeItem('onboarding-completed:v1:prepdragon'); } catch { /* private mode */ } setProfileOpen(false); navigate('dashboard'); window.location.reload(); }}>Replay tutorial</button>
+                        <button type="button" className="profile-action" onClick={async () => { try { const r = await navigator.serviceWorker?.getRegistration(); if (r) await r.update(); } catch { /* offline */ } window.location.reload(); }}>Reload app (get latest version)</button>
                       </div>
                     </>
                   )}

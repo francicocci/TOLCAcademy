@@ -15,9 +15,13 @@ export function registerPWA() {
     onRegisteredSW(swUrl, registration) {
       if (registration) {
         // Check immediately on launch (installed PWAs otherwise sit on a stale
-        // precache for up to an hour), then hourly for long-lived sessions.
+        // precache for up to an hour), on every app resume (visibilitychange —
+        // installed apps are usually resumed, not relaunched), then hourly.
         registration.update().catch(() => {});
         setInterval(() => registration.update().catch(() => {}), 60 * 60 * 1000);
+        document.addEventListener('visibilitychange', () => {
+          if (document.visibilityState === 'visible') registration.update().catch(() => {});
+        });
       }
       void swUrl;
     },
