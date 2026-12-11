@@ -13,8 +13,12 @@ export function registerPWA() {
       // App shell + visited artwork are cached — the sanctuary works offline.
     },
     onRegisteredSW(swUrl, registration) {
-      // Re-check hourly so a long-lived installed PWA picks up new deploys.
-      if (registration) setInterval(() => registration.update().catch(() => {}), 60 * 60 * 1000);
+      if (registration) {
+        // Check immediately on launch (installed PWAs otherwise sit on a stale
+        // precache for up to an hour), then hourly for long-lived sessions.
+        registration.update().catch(() => {});
+        setInterval(() => registration.update().catch(() => {}), 60 * 60 * 1000);
+      }
       void swUrl;
     },
     onRegisterError() {
