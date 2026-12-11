@@ -4,6 +4,7 @@ import { computeLevelInfo, BADGE_DEFS } from '../state/store.js';
 import { EXAM_TRACKS, getAllSkills } from '../data/curriculum.js';
 import { getQuestionOfTheDay, qotdCompletedToday, BANNER_THEMES, getUnlockedBannerThemes } from '../data/qotd.js';
 import { ROOM_DECOR_ITEMS, OBJECT_PALETTES, OBJECT_ORIENTATIONS } from '../state/store.js';
+import { GRID_COLS, GRID_ROWS, CEILING_HOOKS, isFloorTileBlocked } from '../utils/roomGrid.js';
 import { computeStatsSnapshot } from '../utils/statsAnalytics.js';
 import { renderAssetsDrawer, wireAssetsEvents } from '../components/AssetsDrawer.js';
 import { renderLeagueView } from '../components/LeagueView.js';
@@ -45,7 +46,7 @@ function QotdCard() {
   };
   return (
     <article className="card" style={{ marginBottom: 16 }}>
-      <span className="card-tag">Question of the Day {done ? `· +${state.qotd?.xpAwarded || 0} XP earned` : '+25 XP if correct'}</span>
+      <span className="card-tag">Question of the Day {done ? (state.qotd?.correct ? `· +${state.qotd?.xpAwarded || 0} XP earned` : `· +${state.qotd?.xpAwarded || 5} Effort XP earned`) : 'Correct = +25 XP · Effort XP either way'}</span>
       <MathText as="p">{qotd.question}</MathText>
       <div className="options-grid">
         {qotd.options.map((opt, i) => {
@@ -57,9 +58,9 @@ function QotdCard() {
               style={isWrongPick ? { borderColor: 'var(--danger)' } : undefined}
               aria-pressed={!revealed && sel === i}
               disabled={done || picked !== null} onClick={() => choose(i)}>
-              <MathText>{String(opt)}</MathText>
+              {'ABCD'[i]}. <MathText>{String(opt)}</MathText>
               {isRight && <strong> ✓ Correct</strong>}
-              {isWrongPick && <span> — your answer</span>}
+              {isWrongPick && <span> — Wrong, your answer</span>}
             </button>
           );
         })}
@@ -78,6 +79,7 @@ function SanctuarySection() {
   const { moveRoomItem, setRoomItemOrientation, setRoomItemPalette } = usePrepStore.getState();
   const [editMode, setEditMode] = useState(false);
   const [selectedId, setSelectedId] = useState(null);
+  const [moveTarget, setMoveTarget] = useState(''); // "col,row" floor tile or ceiling hook id
   const d = state.dragon;
   const selectedDef = ROOM_DECOR_ITEMS.find((i) => i.id === selectedId);
   const placedItems = ROOM_DECOR_ITEMS.filter((i) => d.room.placedItems?.includes(i.id));
@@ -121,13 +123,39 @@ function SanctuarySection() {
               {OBJECT_PALETTES.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
             </select>
           </label>
+          {/* Keyboard/SR path (F4): explicit move controls mirroring the SVG tiles */}
+          <form style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap', marginTop: 10 }}
+            onSubmit={(e) => {
+              e.preventDefault();
+              if (!moveTarget) return;
+              if (selectedDef.zone === 'ceiling') moveRoomItem(selectedDef.id, { zone: 'ceiling', hook: moveTarget });
+              else { const [col, row] = moveTarget.split(',').map(Number); moveRoomItem(selectedDef.id, { zone: 'floor', col, row }); }
+            }}>
+            <label className="muted-sm">Move {selectedDef.name} to{' '}
+              <select className="lp-select" style={{ width: 'auto' }} value={moveTarget} onChange={(e) => setMoveTarget(e.target.value)} required>
+                <option value="" disabled>Choose destination…</option>
+                {selectedDef.zone === 'ceiling'
+                  ? CEILING_HOOKS.map((h) => <option key={h.id} value={h.id}>Ceiling hook {h.id}</option>)
+                  : Array.from({ length: GRID_COLS }, (_, c) => Array.from({ length: GRID_ROWS }, (_, r) => [c, r]))
+                      .flat().filter(([c, r]) => !isFloorTileBlocked(c, r))
+                      .map(([c, r]) => <option key={`${c},${r}`} value={`${c},${r}`}>Floor tile column {c + 1}, row {r + 1}</option>)}
+              </select>
+            </label>
+            <button type="submit" className="btn btn-sm btn-primary" disabled={!moveTarget}>Move</button>
+          </form>
         </article>
       )}
 
       {editMode && !selectedDef && (
-        <p className="muted-sm" style={{ marginTop: 8 }}>
-          Placed items: {placedItems.map((i) => i.name).join(' · ') || 'none yet — buy decor below.'}
-        </p>
+        <div style={{ marginTop: 8 }}>
+          <p className="muted-sm" style={{ margin: '0 0 6px' }}>Placed items — select one to move or restyle it with keyboard:</p>
+          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+            {placedItems.length === 0 && <span className="muted-sm">None yet — buy decor in the shop below.</span>}
+            {placedItems.map((i) => (
+              <button key={i.id} type="button" className="btn btn-sm" onClick={() => setSelectedId(i.id)}>{i.name}</button>
+            ))}
+          </div>
+        </div>
       )}
 
       <DragonCarePanel showShop />
@@ -146,9 +174,20 @@ function DragonGlance() {
       <span className="card-tag">Your dragon</span>
       <div className="xp-row"><span>{d.name} · Lv {lvl.level} {lvl.stage.name}</span><strong>{d.xp} XP</strong></div>
       <div className="xp-bar"><div className="xp-fill" style={{ width: `${lvl.pct}%` }} /></div>
-      <p className="muted-sm" style={{ margin: '0 0 10px' }}>
-        Bond {Math.round(d.bond)}% · Energy {Math.round(d.energy)}% · {d.starberries} berries · {d.essence} essence ·
-        Daily quest {d.daily?.solved ?? 0}/{d.daily?.goal ?? 5}
+      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12, marginBottom: 8 }}>
+        {[['Bond', d.bond], ['Energy', d.energy]].map(([label, v]) => (
+          <div key={label}>
+            <div className="progress-meta"><span>{label}</span><strong>{Math.round(v)}%</strong></div>
+            <div className="progress-track" role="progressbar" aria-label={label} aria-valuemin="0" aria-valuemax="100" aria-valuenow={Math.round(v)}>
+              <div className="progress-fill" style={{ width: `${Math.min(100, v)}%` }} />
+            </div>
+          </div>
+        ))}
+      </div>
+      <p style={{ display: 'flex', gap: 8, flexWrap: 'wrap', margin: '0 0 10px' }}>
+        <span className="tool-pill">{d.starberries} berries</span>
+        <span className="tool-pill">{d.essence} essence</span>
+        <span className="tool-pill">Daily quest {d.daily?.solved ?? 0}/{d.daily?.goal ?? 5}</span>
       </p>
       <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
         {(() => {
@@ -159,8 +198,8 @@ function DragonGlance() {
             </button>
           ) : null;
         })()}
-        <button type="button" className="btn btn-sm" onClick={() => careForDragon('pet')}>Pet {d.name}</button>
         <button type="button" className="btn btn-sm" onClick={() => navigate('sanctuary')}>Visit Sanctuary →</button>
+        <button type="button" className="btn btn-sm" onClick={() => careForDragon('pet')}>Pet {d.name}</button>
       </div>
     </article>
   );
@@ -193,8 +232,10 @@ function StatsView() {
     <div>
       {/* Banner theme picker (legacy StatsView header) */}
       <div style={{ borderRadius: 14, padding: '18px 20px', marginBottom: 16, background: `linear-gradient(135deg, ${activeTheme.sky.join(', ')})`, color: '#fff', border: `2px solid ${activeTheme.accent}` }}>
-        <span className="card-tag" style={{ color: activeTheme.accent }}>{activeTheme.tagline}</span>
-        <h3 style={{ margin: '2px 0 8px', color: '#fff' }}>{activeTheme.name}</h3>
+        <div style={{ background: 'rgba(0,0,0,0.45)', borderRadius: 10, padding: '10px 14px', marginBottom: 10 }}>
+          <span className="card-tag" style={{ color: activeTheme.accent }}>{activeTheme.tagline}</span>
+          <h3 style={{ margin: '2px 0 0', color: '#fff' }}>{activeTheme.name}</h3>
+        </div>
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }} role="group" aria-label="Banner themes">
           {BANNER_THEMES.map((t) => {
             const unlocked = unlockedThemes.includes(t.id);
@@ -314,16 +355,19 @@ export default function AppPage({ goLanding, goAbout }) {
     <div className="app-shell">
       <header className="top-header">
         <div className="header-inner">
-          <button type="button" className="brand" onClick={() => navigate('dashboard')} aria-label="PrepDragon home" style={{ background: 'none', border: 0, font: 'inherit', color: 'inherit', textAlign: 'left', cursor: 'pointer', padding: 0 }}>
-            <img className="brand-mark" src="./assets/brand/prepdragon-logo.png" alt="PrepDragon logo" style={{ objectFit: 'cover', padding: 0 }} />
-            <div>
-              <div className="brand-title">PrepDragon {isTesterModeEnabled() && (
-                <button type="button" className="tester-header-badge" title="Open Beta Tester Tools"
-                  onClick={(e) => { e.stopPropagation(); toggleTesterBar(); setTesterTick((n) => n + 1); }}>BETA</button>
-              )}</div>
-              <div className="brand-sub">{serious ? 'Serious Mode' : `Lv ${lvl.level} ${state.dragon.name} · ${state.dragon.xp} XP`}</div>
-            </div>
-          </button>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+            <button type="button" className="brand" onClick={() => navigate('dashboard')} aria-label="PrepDragon home" style={{ background: 'none', border: 0, font: 'inherit', color: 'inherit', textAlign: 'left', cursor: 'pointer', padding: 0 }}>
+              <img className="brand-mark" src="./assets/brand/prepdragon-logo.png" alt="PrepDragon logo" style={{ objectFit: 'cover', padding: 0 }} />
+              <div>
+                <div className="brand-title">PrepDragon</div>
+                <div className="brand-sub">{serious ? 'Serious Mode' : `Lv ${lvl.level} ${state.dragon.name} · ${state.dragon.xp} XP`}</div>
+              </div>
+            </button>
+            {isTesterModeEnabled() && (
+              <button type="button" className="tester-header-badge" title="Open Beta Tester Tools"
+                onClick={() => { toggleTesterBar(); setTesterTick((n) => n + 1); }}>BETA</button>
+            )}
+          </div>
           <nav className="nav-pills" aria-label="Main Navigation">
             {visibleTabs.map(([v, label, icon]) => (
               <button key={v} type="button" aria-current={effectiveView === v ? 'page' : undefined} className={`nav-btn ${effectiveView === v ? 'active' : ''}`} onClick={() => navigate(v)}>
@@ -366,8 +410,8 @@ export default function AppPage({ goLanding, goAbout }) {
           {effectiveView === 'dashboard' && (
             <>
               <QotdCard />
-              {!serious && <div style={{ marginBottom: 16 }}><DragonStage dragon={state.dragon} mode={state.mode} /></div>}
               {!serious && <DragonGlance />}
+              {!serious && <div style={{ marginTop: 16 }}><DragonStage dragon={state.dragon} mode={state.mode} /></div>}
             </>
           )}
           {effectiveView === 'learn' && <LearnView />}

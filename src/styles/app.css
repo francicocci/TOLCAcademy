@@ -45,11 +45,11 @@ body[data-mode="serious"] {
   --text: #0f172a;
   --text-muted: #475569;
   --border: #cbd5e1;
-  --accent: #0f172a;
+  --accent: #0369a1;
   --accent-2: #0369a1;
   --accent-soft: #dbeafe;
-  --primary: #1d4ed8;
-  --primary-hover: #1e40af;
+  --primary: #0f172a;
+  --primary-hover: #1e293b;
   --danger: #b91c1c;
   --success: #15803d;
   --header-bg: #ffffff;

@@ -1,5 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { onInstallAvailability, promptInstall } from '../pwa/registerPWA.js';
+import { QUESTION_BANK } from '../data/questions.js';
+
+const TRACK_COUNTS = QUESTION_BANK.reduce((m, q) => ({ ...m, [q.trackId]: (m[q.trackId] || 0) + 1 }), {});
 import usePrepStore from '../state/usePrepStore.js';
 
 // Ported 1:1 from the legacy inline <script> in index.html (see docs/legacy/index-vanilla.html).
@@ -95,6 +98,15 @@ export default function LandingPage({ goApp, goAbout }) {
             <a href="#modes">Two Modes</a><a href="#companions">Companions</a><a href="#pricing">Pricing</a>
             <button type="button" className="brand-subtag" style={{ background: 'none', border: 0, cursor: 'pointer', fontSize: '0.9rem' }} onClick={goAbout}>About Us</button>
           </nav>
+          <details className="lp-mobile-menu">
+            <summary className="btn btn-sm" aria-label="Open navigation menu">Menu</summary>
+            <div className="lp-mobile-menu-list">
+              <a href="#modes">Two Modes</a>
+              <a href="#companions">Companions</a>
+              <a href="#pricing">Pricing</a>
+              <button type="button" onClick={goAbout}>About Us</button>
+            </div>
+          </details>
           <div className="header-controls">
             <ExamModeSwitch />
             {installable && <button type="button" className="btn btn-sm" onClick={() => promptInstall()}>Install App</button>}
@@ -109,7 +121,7 @@ export default function LandingPage({ goApp, goAbout }) {
             <div>
               <span className="eyebrow">Safe · Tutor-Built · CISIA TOLC &amp; IB Math / Physics</span>
               <h1>A calm, safe place to learn. <span className="accent-text">Real exam rigor when it counts.</span></h1>
-              <p className="hero-sub">Built by an active STEM tutor and learner: PrepDragon pairs a pressure-free daily dragon habit—where mistakes earn Effort XP and never bring shame—with authentic CISIA TOLC &amp; IB exam simulations and optional human tutoring.</p>
+              <p className="hero-sub">Built by an active STEM tutor and learner: PrepDragon pairs a pressure-free daily dragon habit—where mistakes earn Effort XP and never bring shame—with CISIA-style timed practice sets, IB section papers, and optional human tutoring.</p>
               <div className="hero-ctas">
                 <button type="button" className="btn btn-primary" onClick={goApp}>Start Practicing Free →</button>
                 <a className="btn" href="#tutoring">Webinars &amp; 1-to-1 Tutors</a>
@@ -255,12 +267,13 @@ export default function LandingPage({ goApp, goAbout }) {
           <div className="container">
             <div className="section-head"><h2>Exam tracks &amp; built-in study tools</h2><p>Designed for Italian university admission tests and International Baccalaureate STEM exams.</p></div>
             <div className="tracks-grid">
-              <div className="track-card"><strong>TOLC-I</strong><span>Engineering · Math, Logic &amp; Sciences (+1 / −0.25)</span></div>
-              <div className="track-card"><strong>TOLC-S</strong><span>Sciences · Basic Math &amp; Reasoning</span></div>
-              <div className="track-card"><strong>TOLC-MED</strong><span>Medicine · Chemistry, Stoichiometry &amp; Physics</span></div>
-              <div className="track-card"><strong>IB Math AA &amp; AI</strong><span>SL / HL · Paper 1 (No-Calc) &amp; Paper 2 (GDC)</span></div>
-              <div className="track-card"><strong>IB Physics</strong><span>SL / HL · Mechanics, Waves &amp; Data Booklet</span></div>
+              <div className="track-card"><strong>TOLC-I</strong><span>Engineering · Math, Logic &amp; Sciences (+1 / −0.25) · {TRACK_COUNTS['tolc-i'] || 0}-question practice set</span></div>
+              <div className="track-card"><strong>TOLC-S</strong><span>Sciences · Basic Math &amp; Reasoning · {TRACK_COUNTS['tolc-s'] || 0}-question practice set</span></div>
+              <div className="track-card"><strong>TOLC-MED</strong><span>Medicine · Chemistry, Stoichiometry &amp; Physics · {TRACK_COUNTS['tolc-med'] || 0}-question practice set</span></div>
+              <div className="track-card"><strong>IB Math AA &amp; AI</strong><span>SL / HL · Paper 1 (No-Calc) &amp; Paper 2 (GDC) · {(TRACK_COUNTS['ib-math-aa'] || 0) + (TRACK_COUNTS['ib-math-ai'] || 0)}-question practice sets</span></div>
+              <div className="track-card"><strong>IB Physics</strong><span>SL / HL · Mechanics, Waves &amp; Data Booklet · {TRACK_COUNTS['ib-physics'] || 0}-question practice set</span></div>
             </div>
+            <p className="muted-sm" style={{ marginTop: 10 }}>Practice sets grow section by section — the exam brief always shows exactly how many questions are available per section.</p>
             <div className="tool-strip"><span className="tool-pill">LaTeX Math &amp; Formula Booklet</span><span className="tool-pill">Interactive Periodic Table</span><span className="tool-pill">IB Graphing Calculator (GDC)</span><span className="tool-pill">Scratchpad &amp; Custom Question Builder</span></div>
           </div>
         </section>
@@ -344,9 +357,9 @@ export default function LandingPage({ goApp, goAbout }) {
             <div className="pricing-grid">
               {[
                 ['Explore', 'Free Preview', '€0', 'Try lessons, both modes, and built-in exam tools right in your browser.', '', 'Try Free Now'],
-                ['CISIA', 'TOLC Pass', '€19 / mo', '€149/yr · TOLC-I, TOLC-S & TOLC-MED timed exams + CISIA scoring analytics.', '', 'Open App'],
-                ['IB Diploma', 'IB Pass', '€24 / mo', '€189/yr · IB Math AA, Math AI & Physics + Exam GDC + Band 1–7 insights.', '', 'Open App'],
-                ['Best Value', 'Dual Pass (IB + TOLC)', '€29 / mo', '€229/yr · Full access to every IB & TOLC track, GDC, and cross-exam stats.', 'featured', 'Launch Free Preview'],
+                ['CISIA', 'TOLC Pass', 'Coming soon', 'TOLC-I, TOLC-S & TOLC-MED timed practice sets + CISIA scoring analytics.', '', 'Notify me'],
+                ['IB Diploma', 'IB Pass', 'Coming soon', 'IB Math AA, Math AI & Physics section papers + Exam GDC + Band 1–7 insights.', '', 'Notify me'],
+                ['Best Value', 'Dual Pass (IB + TOLC)', 'Coming soon', 'Full access to every IB & TOLC track, GDC, and cross-exam stats.', 'featured', 'Notify me'],
               ].map(([tag, name, price, desc, cls, cta]) => (
                 <article key={name} className={`price-card ${cls}`}>
                   <div><span className="card-tag">{tag}</span><h3>{name}</h3><div className="price-num">{price}</div><p className="muted-sm">{desc}</p></div>
@@ -355,8 +368,10 @@ export default function LandingPage({ goApp, goAbout }) {
                     : (
                       <>
                         <span className="tool-pill" style={{ alignSelf: 'flex-start' }}>Coming soon</span>
-                        <button type="button" className="btn" disabled>Plans coming soon</button>
-                        <span className="muted-sm">Not purchasable yet — start free above.</span>
+                        <button type="button" className="btn" onClick={() => { setInqService('Diagnostic Consultation'); setInqOpen(true); document.getElementById('tutoring')?.scrollIntoView({ behavior: 'smooth' }); }}>
+                          Notify me at launch →
+                        </button>
+                        <span className="muted-sm">No payment yet — tell us your track below and we’ll email you at launch.</span>
                       </>
                     )}
                 </article>

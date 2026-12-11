@@ -44,7 +44,7 @@ export default function AboutPage({ goLanding, goApp }) {
         <section className="band">
           <div className="container">
             <span className="card-tag">Our Principles</span><h2>A safe environment with real academic standards</h2>
-            <div className="pricing-grid" style={{ marginTop: 16, gridTemplateColumns: 'repeat(3, 1fr)' }}>
+            <div className="pricing-grid about-principles-grid" style={{ marginTop: 16 }}>
               <article className="card"><h3>Zero Shame on Mistakes</h3><p className="muted-sm" style={{ marginBottom: 0 }}>Effort XP rewards showing up, reading worked steps, and retrying until you truly earn Proficiency or Mastery—never mocking wrong answers.</p></article>
               <article className="card"><h3>Pro-Tutor Philosophy</h3><p className="muted-sm" style={{ marginBottom: 0 }}>Built by a tutor, PrepDragon respects teaching. Pair daily self-paced practice with our live strategy webinars and 1-to-1 lessons whenever you want human depth.</p></article>
               <article className="card"><h3>Safe, Ad-Free Space</h3><p className="muted-sm" style={{ marginBottom: 0 }}>Zero third-party ads, zero predatory mechanics, and a 1-click Serious mode toggle so younger learners practice in peace and test with discipline.</p></article>

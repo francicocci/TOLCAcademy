@@ -333,7 +333,263 @@ export const QUESTION_BANK = [
     correctIndex: 0,
     hints: ['Apply $eV_s = E_{k,\\max} = h(f - f_c)$ and divide Joules by $e$ to obtain Volts.'],
     explanation: '✓ $\\phi = hf_c$; $E_{k,\\max} = h(f - f_c) = 6.63\\times 10^{-34}(2.30\\times 10^{14}) = 1.525\\times 10^{-19}\\text{ J}$ («allow ECF from $\\phi$»).\n✓ $V_s = \\frac{1.525\\times 10^{-19}}{1.60\\times 10^{-19}} = 0.953\\text{ V} \\approx 0.95\\text{ V}$.'
-  }
+  },
+  {
+    id: 'ti-math-q3', trackId: 'tolc-i', moduleId: 'ti-mod-algebra', skillId: 'ti-algebra-logs', sectionId: 'ti-math',
+    difficulty: 'Easy', estSeconds: 60,
+    prompt: 'Solve for real $x$: $2^x = 32$.',
+    options: ['$x = 4$', '$x = 5$', '$x = 6$', '$x = 16$'], correctIndex: 1,
+    hints: ['Write 32 as a power of 2.'],
+    explanation: '$32 = 2^5$, so $x = 5$.'
+  },
+  {
+    id: 'ti-math-q4', trackId: 'tolc-i', moduleId: 'ti-mod-algebra', skillId: 'ti-algebra-logs', sectionId: 'ti-math',
+    difficulty: 'Easy', estSeconds: 60,
+    prompt: 'Evaluate $\\log_3(27)$.',
+    options: ['$3$', '$9$', '$2$', '$81$'], correctIndex: 0,
+    hints: ['$\\log_b(a)$ asks: b raised to what gives a?'],
+    explanation: '$3^3 = 27$, so $\\log_3(27) = 3$.'
+  },
+  {
+    id: 'ti-math-q5', trackId: 'tolc-i', moduleId: 'ti-mod-algebra', skillId: 'ti-algebra-logs', sectionId: 'ti-math',
+    difficulty: 'Medium', estSeconds: 90,
+    prompt: 'Solve the inequality $x^2 - 9 > 0$ for real $x$.',
+    options: ['$x > 3$', '$-3 < x < 3$', '$x > 3$ or $x < -3$', '$x < -3$'], correctIndex: 2,
+    hints: ['Factor as a difference of squares, then test signs.'],
+    explanation: '$x^2 - 9 = (x-3)(x+3) > 0$ holds outside the roots: $x > 3$ or $x < -3$.'
+  },
+  {
+    id: 'ti-math-q6', trackId: 'tolc-i', moduleId: 'ti-mod-algebra', skillId: 'ti-algebra-logs', sectionId: 'ti-math',
+    difficulty: 'Easy', estSeconds: 60,
+    prompt: 'Solve $5^{x+1} = 125$ for real $x$.',
+    options: ['$3$', '$1$', '$2$', '$4$'], correctIndex: 2,
+    hints: ['Write 125 as a power of 5.'],
+    explanation: '$125 = 5^3$, so $x + 1 = 3$ and $x = 2$.'
+  },
+  {
+    id: 'ti-math-q7', trackId: 'tolc-i', moduleId: 'ti-mod-algebra', skillId: 'ti-algebra-logs', sectionId: 'ti-math',
+    difficulty: 'Easy', estSeconds: 45,
+    prompt: 'Evaluate $\\ln(e^4)$.',
+    options: ['$4$', '$e$', '$\\ln 4$', '$1$'], correctIndex: 0,
+    hints: ['Natural log undoes the exponential.'],
+    explanation: '$\\ln(e^4) = 4 \\cdot \\ln(e) = 4$.'
+  },
+  {
+    id: 'ti-math-q8', trackId: 'tolc-i', moduleId: 'ti-mod-algebra', skillId: 'ti-algebra-logs', sectionId: 'ti-math',
+    difficulty: 'Medium', estSeconds: 90,
+    prompt: 'If $\\log_2 x = 5$ and $\\log_2 y = 3$, find $\\log_2(x/y)$.',
+    options: ['$5/3$', '$8$', '$2$', '$15$'], correctIndex: 2,
+    hints: ['Use the quotient rule for logarithms.'],
+    explanation: '$\\log_2(x/y) = \\log_2 x - \\log_2 y = 5 - 3 = 2$.'
+  },
+  {
+    id: 'ti-logic-q1', trackId: 'tolc-i', moduleId: 'ti-mod-logic', skillId: 'ti-logic-deduction', sectionId: 'ti-logic',
+    difficulty: 'Medium', estSeconds: 90,
+    prompt: 'All Philoids are Zorps. Some Zorps are Tams. Which conclusion necessarily follows?',
+    options: ['All Tams are Philoids.', 'Some Philoids are definitely Tams.', 'Nothing about Philoids and Tams follows necessarily.', 'No Zorps are Tams.'], correctIndex: 2,
+    hints: ['The Tam-Zorps might be exactly the Zorps that are not Philoids.'],
+    explanation: 'An existential overlap between Zorps and Tams tells us nothing forced about Philoids and Tams; no necessary conclusion follows.'
+  },
+  {
+    id: 'ti-logic-q2', trackId: 'tolc-i', moduleId: 'ti-mod-logic', skillId: 'ti-logic-deduction', sectionId: 'ti-logic',
+    difficulty: 'Easy', estSeconds: 60,
+    prompt: 'What is the next term of the sequence $2, 6, 12, 20, 30, \\dots$?',
+    options: ['$36$', '$42$', '$44$', '$40$'], correctIndex: 1,
+    hints: ['Differences are 4, 6, 8, 10 — keep going.'],
+    explanation: 'Differences increase by 2 each time; next difference is 12, giving $30 + 12 = 42$.'
+  },
+  {
+    id: 'ti-logic-q3', trackId: 'tolc-i', moduleId: 'ti-mod-logic', skillId: 'ti-logic-deduction', sectionId: 'ti-logic',
+    difficulty: 'Easy', estSeconds: 60,
+    prompt: 'Today is Wednesday. What day of the week will it be in exactly 100 days?',
+    options: ['Monday', 'Thursday', 'Friday', 'Sunday'], correctIndex: 2,
+    hints: ['Only the remainder modulo 7 matters.'],
+    explanation: '$100 = 14 \\cdot 7 + 2$, so 100 days after Wednesday is Friday.'
+  },
+  {
+    id: 'ti-logic-q4', trackId: 'tolc-i', moduleId: 'ti-mod-logic', skillId: 'ti-logic-deduction', sectionId: 'ti-logic',
+    difficulty: 'Medium', estSeconds: 90,
+    prompt: 'Which statement is the contrapositive of: "If it rains, then the ground is wet"?',
+    options: ['If the ground is not wet, then it did not rain.', 'If the ground is wet, then it rained.', 'If it does not rain, then the ground is not wet.', 'It rains only if the ground is wet.'], correctIndex: 0,
+    hints: ['Negate both parts and swap them.'],
+    explanation: 'Contrapositive: negate and swap — "If the ground is not wet, then it did not rain." It is logically equivalent to the original.'
+  },
+  {
+    id: 'ti-logic-q5', trackId: 'tolc-i', moduleId: 'ti-mod-logic', skillId: 'ti-logic-deduction', sectionId: 'ti-logic',
+    difficulty: 'Medium', estSeconds: 90,
+    prompt: 'A price rises by 20% and then falls by 20%. Compared with the original price, the final price is:',
+    options: ['the same', '2% higher', '4% lower', '4% higher'], correctIndex: 2,
+    hints: ['Track a concrete starting price such as 100.'],
+    explanation: '$100 \\to 120 \\to 96$. The final price is 4% lower than the original.'
+  },
+  {
+    id: 'ti-logic-q6', trackId: 'tolc-i', moduleId: 'ti-mod-logic', skillId: 'ti-logic-deduction', sectionId: 'ti-logic',
+    difficulty: 'Medium', estSeconds: 90,
+    prompt: 'In a class of 30 students, 18 play football, 12 play basketball, and 5 play both. How many play at least one of the two sports?',
+    options: ['30', '28', '25', '23'], correctIndex: 2,
+    hints: ['Add both groups, then subtract the overlap counted twice.'],
+    explanation: '$18 + 12 - 5 = 25$ students play at least one sport (inclusion-exclusion).'
+  },
+  {
+    id: 'ti-sci-q1', trackId: 'tolc-i', moduleId: 'ti-mod-sciences', skillId: 'ti-sciences-basics', sectionId: 'ti-sciences',
+    difficulty: 'Easy', estSeconds: 60,
+    prompt: 'What is the pH of a $0.1\\text{ M}$ NaOH solution at 25 °C? (Assume complete dissociation.)',
+    options: ['$1$', '$7$', '$10$', '$13$'], correctIndex: 3,
+    hints: ['Compute pOH first, then use pH + pOH = 14.'],
+    explanation: '$[OH^-] = 0.1$, so $pOH = 1$ and $pH = 14 - 1 = 13$.'
+  },
+  {
+    id: 'ti-sci-q2', trackId: 'tolc-i', moduleId: 'ti-mod-sciences', skillId: 'ti-sciences-basics', sectionId: 'ti-sciences',
+    difficulty: 'Easy', estSeconds: 45,
+    prompt: 'Which of the following is the SI unit of energy?',
+    options: ['Watt', 'Pascal', 'Joule', 'Newton'], correctIndex: 2,
+    hints: ['Work and energy share the same unit.'],
+    explanation: 'Energy is measured in joules (J); watt is power, pascal is pressure, newton is force.'
+  },
+  {
+    id: 'ti-sci-q3', trackId: 'tolc-i', moduleId: 'ti-mod-sciences', skillId: 'ti-sciences-basics', sectionId: 'ti-sciences',
+    difficulty: 'Easy', estSeconds: 45,
+    prompt: 'At sea level, pure water boils at approximately:',
+    options: ['$90\\ ^\\circ\\text{C}$', '$100\\ ^\\circ\\text{C}$', '$80\\ ^\\circ\\text{C}$', '$120\\ ^\\circ\\text{C}$'], correctIndex: 1,
+    hints: ['Standard pressure reference point.'],
+    explanation: 'At 1 atm, water boils at 100 °C.'
+  },
+  {
+    id: 'ti-sci-q4', trackId: 'tolc-i', moduleId: 'ti-mod-sciences', skillId: 'ti-sciences-basics', sectionId: 'ti-sciences',
+    difficulty: 'Easy', estSeconds: 60,
+    prompt: 'A sample has mass $50\\text{ g}$ and volume $25\\text{ cm}^3$. Its density is:',
+    options: ['$0.5\\text{ g/cm}^3$', '$1\\text{ g/cm}^3$', '$2.5\\text{ g/cm}^3$', '$2\\text{ g/cm}^3$'], correctIndex: 3,
+    hints: ['Density = mass / volume.'],
+    explanation: '$\\rho = 50 / 25 = 2\\text{ g/cm}^3$.'
+  },
+  {
+    id: 'ti-sci-q5', trackId: 'tolc-i', moduleId: 'ti-mod-sciences', skillId: 'ti-sciences-basics', sectionId: 'ti-sciences',
+    difficulty: 'Easy', estSeconds: 45,
+    prompt: 'Which gas is released into the air during photosynthesis?',
+    options: ['Carbon dioxide', 'Nitrogen', 'Oxygen', 'Hydrogen'], correctIndex: 2,
+    hints: ['Plants take in CO2 and release the other product.'],
+    explanation: 'Photosynthesis releases oxygen as a by-product while fixing carbon into glucose.'
+  },
+  {
+    id: 'ti-sci-q6', trackId: 'tolc-i', moduleId: 'ti-mod-sciences', skillId: 'ti-sciences-basics', sectionId: 'ti-sciences',
+    difficulty: 'Easy', estSeconds: 45,
+    prompt: 'What is the atomic number of carbon?',
+    options: ['$12$', '$6$', '$14$', '$8$'], correctIndex: 1,
+    hints: ['Atomic number counts protons, not mass.'],
+    explanation: 'Carbon has 6 protons, so its atomic number is 6 (mass number is about 12).'
+  },
+  {
+    id: 'ts-math-q2', trackId: 'tolc-s', moduleId: 'ts-mod-functions', skillId: 'ts-quadratics', sectionId: 'ts-math',
+    difficulty: 'Easy', estSeconds: 60,
+    prompt: 'What is the product of the roots of $x^2 - 5x + 6 = 0$?',
+    options: ['$5$', '$-6$', '$6$', '$-5$'], correctIndex: 2,
+    hints: ['For $ax^2+bx+c$, product of roots is $c/a$.'],
+    explanation: 'Product $= c/a = 6/1 = 6$ (roots are 2 and 3).'
+  },
+  {
+    id: 'ts-math-q3', trackId: 'tolc-s', moduleId: 'ts-mod-functions', skillId: 'ts-quadratics', sectionId: 'ts-math',
+    difficulty: 'Easy', estSeconds: 60,
+    prompt: 'At which $x$-value does the parabola $y = x^2 - 8x + 15$ reach its vertex?',
+    options: ['$8$', '$4$', '$-4$', '$15$'], correctIndex: 1,
+    hints: ['Vertex x-coordinate is $-b/(2a)$.'],
+    explanation: '$x_V = -(-8)/2 = 4$.'
+  },
+  {
+    id: 'ts-math-q4', trackId: 'tolc-s', moduleId: 'ts-mod-functions', skillId: 'ts-quadratics', sectionId: 'ts-math',
+    difficulty: 'Medium', estSeconds: 75,
+    prompt: 'The equation $x^2 + 2x + 5 = 0$ has:',
+    options: ['two distinct real roots', 'one double real root', 'infinitely many roots', 'no real roots'], correctIndex: 3,
+    hints: ['Check the discriminant sign.'],
+    explanation: '$\\Delta = 4 - 20 = -16 < 0$, so there are no real roots.'
+  },
+  {
+    id: 'ts-reas-q1', trackId: 'tolc-s', moduleId: 'ts-mod-functions', skillId: 'ts-reasoning-problems', sectionId: 'ts-reasoning',
+    difficulty: 'Easy', estSeconds: 60,
+    prompt: 'A train travels at $60\\text{ km/h}$ for $2.5$ hours. How far does it travel?',
+    options: ['$120\\text{ km}$', '$135\\text{ km}$', '$150\\text{ km}$', '$180\\text{ km}$'], correctIndex: 2,
+    hints: ['Distance = speed × time.'],
+    explanation: '$60 \\times 2.5 = 150\\text{ km}$.'
+  },
+  {
+    id: 'ts-reas-q2', trackId: 'tolc-s', moduleId: 'ts-mod-functions', skillId: 'ts-reasoning-problems', sectionId: 'ts-reasoning',
+    difficulty: 'Medium', estSeconds: 90,
+    prompt: 'Worker A completes a job in 6 hours, worker B in 3 hours. Working together, how long do they take?',
+    options: ['$2$ hours', '$4.5$ hours', '$3$ hours', '$1$ hour'], correctIndex: 0,
+    hints: ['Add their rates: jobs per hour.'],
+    explanation: 'Rate $= 1/6 + 1/3 = 1/2$ job per hour, so time $= 2$ hours.'
+  },
+  {
+    id: 'ts-reas-q3', trackId: 'tolc-s', moduleId: 'ts-mod-functions', skillId: 'ts-reasoning-problems', sectionId: 'ts-reasoning',
+    difficulty: 'Easy', estSeconds: 60,
+    prompt: 'What is the next term of the sequence $1, 1, 2, 3, 5, 8, \\dots$?',
+    options: ['$10$', '$11$', '$12$', '$13$'], correctIndex: 3,
+    hints: ['Each term is the sum of the two before it.'],
+    explanation: 'Fibonacci pattern: $5 + 8 = 13$.'
+  },
+  {
+    id: 'ts-reas-q4', trackId: 'tolc-s', moduleId: 'ts-mod-functions', skillId: 'ts-reasoning-problems', sectionId: 'ts-reasoning',
+    difficulty: 'Easy', estSeconds: 75,
+    prompt: 'Three workers build a wall in 6 days at the same individual rate. Six workers would take:',
+    options: ['$12$ days', '$3$ days', '$6$ days', '$2$ days'], correctIndex: 1,
+    hints: ['Total work is fixed — count worker-days.'],
+    explanation: 'Work = $3 \\times 6 = 18$ worker-days; with 6 workers, $18/6 = 3$ days.'
+  },
+  {
+    id: 'tm-chem-q2', trackId: 'tolc-med', moduleId: 'tm-mod-stoich', skillId: 'tm-ph-moles', sectionId: 'tm-chem',
+    difficulty: 'Easy', estSeconds: 60,
+    prompt: 'How many moles are in $36\\text{ g}$ of water? ($M(\\text{H}_2\\text{O}) = 18\\text{ g/mol}$)',
+    options: ['$0.5$', '$1$', '$2$', '$3$'], correctIndex: 2,
+    hints: ['Moles = mass / molar mass.'],
+    explanation: '$36 / 18 = 2$ mol.'
+  },
+  {
+    id: 'tm-chem-q3', trackId: 'tolc-med', moduleId: 'tm-mod-stoich', skillId: 'tm-ph-moles', sectionId: 'tm-chem',
+    difficulty: 'Easy', estSeconds: 45,
+    prompt: 'What is the molar mass of carbon dioxide, $\\text{CO}_2$? ($C=12$, $O=16$)',
+    options: ['$44\\text{ g/mol}$', '$28\\text{ g/mol}$', '$32\\text{ g/mol}$', '$12\\text{ g/mol}$'], correctIndex: 0,
+    hints: ['Add the atoms: one carbon, two oxygens.'],
+    explanation: '$12 + 2(16) = 44\\text{ g/mol}$.'
+  },
+  {
+    id: 'tm-chem-q4', trackId: 'tolc-med', moduleId: 'tm-mod-stoich', skillId: 'tm-ph-moles', sectionId: 'tm-chem',
+    difficulty: 'Easy', estSeconds: 60,
+    prompt: 'A solution contains $0.5$ mol of solute in $0.25\\text{ L}$. Its molar concentration is:',
+    options: ['$0.125\\text{ M}$', '$2\\text{ M}$', '$0.5\\text{ M}$', '$4\\text{ M}$'], correctIndex: 1,
+    hints: ['Concentration = moles / litres.'],
+    explanation: '$0.5 / 0.25 = 2\\text{ M}$.'
+  },
+  {
+    id: 'tm-phys-q1', trackId: 'tolc-med', moduleId: 'tm-mod-stoich', skillId: 'tm-physics-basics', sectionId: 'tm-phys',
+    difficulty: 'Easy', estSeconds: 60,
+    prompt: 'A $5\\text{ kg}$ object accelerates at $4\\text{ m/s}^2$. The net force is:',
+    options: ['$1.25\\text{ N}$', '$9\\text{ N}$', '$20\\text{ N}$', '$40\\text{ N}$'], correctIndex: 2,
+    hints: ['Newton second law: $F = ma$.'],
+    explanation: '$F = 5 \\times 4 = 20\\text{ N}$.'
+  },
+  {
+    id: 'tm-phys-q2', trackId: 'tolc-med', moduleId: 'tm-mod-stoich', skillId: 'tm-physics-basics', sectionId: 'tm-phys',
+    difficulty: 'Medium', estSeconds: 75,
+    prompt: 'What is the kinetic energy of a $2\\text{ kg}$ object moving at $3\\text{ m/s}$?',
+    options: ['$9\\text{ J}$', '$12\\text{ J}$', '$18\\text{ J}$', '$6\\text{ J}$'], correctIndex: 0,
+    hints: ['Use $E_k = \\tfrac{1}{2}mv^2$.'],
+    explanation: '$E_k = \\tfrac{1}{2}(2)(3^2) = 9\\text{ J}$.'
+  },
+  {
+    id: 'tm-phys-q3', trackId: 'tolc-med', moduleId: 'tm-mod-stoich', skillId: 'tm-physics-basics', sectionId: 'tm-phys',
+    difficulty: 'Easy', estSeconds: 60,
+    prompt: 'A $12\\text{ V}$ source drives current through a $3\\text{ }\\Omega$ resistor. The current is:',
+    options: ['$36\\text{ A}$', '$15\\text{ A}$', '$9\\text{ A}$', '$4\\text{ A}$'], correctIndex: 3,
+    hints: ['Ohm law: $V = IR$.'],
+    explanation: '$I = V/R = 12/3 = 4\\text{ A}$.'
+  },
+  {
+    id: 'tm-phys-q4', trackId: 'tolc-med', moduleId: 'tm-mod-stoich', skillId: 'tm-physics-basics', sectionId: 'tm-phys',
+    difficulty: 'Easy', estSeconds: 45,
+    prompt: 'A runner covers $100\\text{ m}$ in $20\\text{ s}$. Her average speed is:',
+    options: ['$2\\text{ m/s}$', '$5\\text{ m/s}$', '$10\\text{ m/s}$', '$20\\text{ m/s}$'], correctIndex: 1,
+    hints: ['Speed = distance / time.'],
+    explanation: '$100 / 20 = 5\\text{ m/s}$.'
+  },
 ];
 
 export function getQuestionsForSkill(skillId, customQuestions = []) {

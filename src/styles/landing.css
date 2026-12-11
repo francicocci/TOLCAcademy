@@ -1337,3 +1337,15 @@
           height: 132px;
         }
       }
+
+/* Impeccable round 3: mobile menu (F20) + 44px targets (F24) */
+.lp-mobile-menu { display: none; }
+.lp-mobile-menu-list { display: flex; flex-direction: column; gap: 4px; padding: 8px 0; }
+.lp-mobile-menu-list a, .lp-mobile-menu-list button { padding: 10px 12px; border-radius: 8px; background: var(--bg-elevated); border: 1px solid var(--border); text-align: left; font-weight: 600; }
+.btn-sm, .stage-pet-btn { min-height: 44px; }
+@media (max-width: 640px) {
+  .lp-mobile-menu { display: block; }
+}
+.about-principles-grid { grid-template-columns: repeat(3, 1fr); }
+@media (max-width: 960px) { .about-principles-grid { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 640px) { .about-principles-grid { grid-template-columns: 1fr; } }

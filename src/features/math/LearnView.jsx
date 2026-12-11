@@ -26,7 +26,7 @@ export default function LearnView() {
 
   const skills = useMemo(() => getAllSkills(state.selectedTrackId), [state.selectedTrackId]);
   const skill = skills.find((s) => s.id === skillId) || skills[0];
-  const questions = useMemo(() => QUESTION_BANK.filter((q) => q.skillId === skill?.id), [skill?.id]);
+  const questions = useMemo(() => [...QUESTION_BANK, ...(state.customQuestions || [])].filter((q) => q.skillId === skill?.id), [skill?.id, state.customQuestions]);
   const mastery = skill ? state.mastery[skill.id] : null;
 
   const recommended = useMemo(() => {
@@ -53,7 +53,11 @@ export default function LearnView() {
       <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center', marginBottom: 14 }}>
         <label className="muted-sm">Track{' '}
           <select className="lp-select" style={{ width: 'auto' }} value={state.selectedTrackId}
-            onChange={(e) => { navigate('learn', { trackId: e.target.value }); setQIdx(0); setSetCorrect(0); setSetDone(false); }}>
+            onChange={(e) => {
+              const nextSkills = getAllSkills(e.target.value);
+              navigate('learn', { trackId: e.target.value, skillId: nextSkills[0]?.id });
+              setSkillId(nextSkills[0]?.id); setShowLesson(false); setQIdx(0); setSetCorrect(0); setSetDone(false);
+            }}>
             {EXAM_TRACKS.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
           </select>
         </label>
@@ -73,7 +77,7 @@ export default function LearnView() {
             {unitSkills.map((s) => {
               const m = state.mastery[s.id];
               return (
-                <button key={s.id} type="button" className={`btn btn-sm ${skill?.id === s.id ? 'btn-primary' : ''}`} onClick={() => pickSkill(s.id)}>
+                <button key={s.id} type="button" aria-label={`${s.title}, ${LEVEL_LABEL[state.mastery[s.id]?.level || 'new']}`} className={`btn btn-sm ${skill?.id === s.id ? 'btn-primary' : ''}`} onClick={() => pickSkill(s.id)}>
                   {s.title} <span aria-label={`Level ${m?.level || 'new'}`}>{LEVEL_DOT[m?.level || 'new']}</span>
                 </button>
               );
@@ -101,7 +105,7 @@ export default function LearnView() {
                 {(skill.lesson?.keyPoints || []).map((kp, i) => <li key={i}><MathText>{kp}</MathText></li>)}
               </ul>
               {skill.lesson?.diagramType && (
-                <div style={{ marginTop: 12 }} dangerouslySetInnerHTML={{ __html: renderConceptPlayer(skill.lesson.diagramType) }} />
+                <div style={{ marginTop: 12 }} role="img" aria-label={`${skill.title} diagram — see the worked example below for the same steps in text`} dangerouslySetInnerHTML={{ __html: renderConceptPlayer(skill.lesson.diagramType) }} />
               )}
               {skill.lesson?.workedExample && (
                 <div className="math-snippet" style={{ marginTop: 12, display: 'block' }}>

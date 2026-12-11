@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import MathText from '../../components/MathText.jsx';
 import usePrepStore from '../../state/usePrepStore.js';
 
@@ -27,9 +27,11 @@ export default function MathQuestionCard({ question, trackId, onNext, onAnswered
     if (picked !== null) return;
     setSelected(idx);
   };
+  const feedbackRef = useRef(null);
   const checkAnswer = () => {
     if (picked !== null || selected === null) return;
     setPicked(selected);
+    setTimeout(() => feedbackRef.current?.focus({ preventScroll: true }), 0); // F8: keep keyboard focus in the card
     recordPracticeAttempt({
       skillId: question.skillId,
       questionId: question.id,
@@ -44,6 +46,7 @@ export default function MathQuestionCard({ question, trackId, onNext, onAnswered
   useEffect(() => {
     const onKey = (e) => {
       if (e.target?.tagName === 'INPUT' || e.target?.tagName === 'SELECT' || e.target?.tagName === 'TEXTAREA') return;
+      if (e.key === 'Enter' && e.target?.closest?.('button, a')) return; // F8: don't double-fire focused controls
       const k = e.key.toUpperCase();
       if (picked === null && k >= 'A' && k <= 'F') {
         const idx = k.charCodeAt(0) - 65;
@@ -88,10 +91,14 @@ export default function MathQuestionCard({ question, trackId, onNext, onAnswered
           Hint {hintsUsed + 1} of {totalHints} · −5 XP
         </button>
       )}
-      {showHint && picked === null && <p className="muted-sm"><MathText>{question.hints[Math.min(hintsUsed - 1, question.hints.length - 1)]}</MathText></p>}
+      {showHint && picked === null && (
+        <ul className="clean-list" style={{ marginTop: 8 }}>
+          {question.hints.slice(0, hintsUsed).map((h, i) => <li key={i}><MathText>{h}</MathText></li>)}
+        </ul>
+      )}
       {picked === null && <p className="muted-sm" style={{ marginTop: 8 }}>Keys: A–F select · Enter checks your answer.</p>}
       {picked !== null && (
-        <div style={{ marginTop: 12 }} aria-live="polite">
+        <div style={{ marginTop: 12 }} aria-live="polite" ref={feedbackRef} tabIndex={-1}>
           <p style={{ margin: 0, fontWeight: 700, color: correct ? 'var(--success)' : 'var(--accent)' }}>
             {correct ? 'Correct — great work!' : 'Not quite — Effort XP earned, no shame.'} {dragon.lastActionText}
           </p>

@@ -27,12 +27,13 @@ export default function ExamRunner() {
   const [finished, setFinished] = useState(null);
   const [announce, setAnnounce] = useState('');
   const [flash, setFlash] = useState(null); // { idx, left, done, correct }
-  const flashQs = useMemo(() => QUESTION_BANK.filter((q) => q.trackId === trackId).slice(0, 5), [trackId]);
+  const allQs = useMemo(() => [...QUESTION_BANK, ...((state.customQuestions || []))], [state.customQuestions]);
+  const flashQs = useMemo(() => allQs.filter((q) => q.trackId === trackId).slice(0, 5), [allQs, trackId]);
   useEffect(() => {
-    if (!flash || flash.done) return undefined;
+    if (phase !== 'flash' || !flash || flash.done) return undefined;
     const t = setInterval(() => setFlash((f) => (f.left <= 1 ? { ...f, left: 0, done: true } : { ...f, left: f.left - 1 })), 1000);
     return () => clearInterval(t);
-  }, [flash?.done]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [phase, flash?.done]); // eslint-disable-line react-hooks/exhaustive-deps
   const [savedExam, setSavedExam] = useState(() => {
     try { return JSON.parse(localStorage.getItem(AUTOSAVE_KEY) || 'null'); } catch { return null; }
   });
@@ -43,14 +44,14 @@ export default function ExamRunner() {
   // question sets are still growing contribute 0 and are labelled as such.
   const sectionCounts = useMemo(() => (track?.examSections || []).map((s) => ({
     ...s,
-    available: QUESTION_BANK.filter((q) => q.trackId === trackId && q.sectionId === s.id).length,
-  })), [track, trackId]);
+    available: allQs.filter((q) => q.trackId === trackId && q.sectionId === s.id).length,
+  })), [track, trackId, allQs]);
   const questions = useMemo(() => {
     const sections = sectionMode === 'all' ? (track?.examSections || []) : (track?.examSections || []).filter((s) => s.id === sectionMode);
-    return sections.flatMap((s) => QUESTION_BANK
+    return sections.flatMap((s) => allQs
       .filter((q) => q.trackId === trackId && q.sectionId === s.id)
       .map((q) => ({ ...q, sectionName: s.name, sectionCalc: s.calculator })));
-  }, [track, trackId, sectionMode]);
+  }, [track, trackId, sectionMode, allQs]);
   const budget = questions.reduce((sum, q) => sum + (q.estSeconds || 60), 0);
   const [left, setLeft] = useState(budget);
   const warnedRef = useRef(new Set());
@@ -61,22 +62,31 @@ export default function ExamRunner() {
   useEffect(() => { setLeft(budget); }, [budget]);
 
   // Timer + warnings (5:00 / 1:00) + auto-submit at zero.
+  // F1: clock keeps running through confirm/leave dialogs — no free thinking time.
   useEffect(() => {
-    if (phase !== 'exam') return undefined;
+    if (!['exam', 'confirm', 'leaveconfirm'].includes(phase)) return undefined;
     const t = setInterval(() => setLeft((v) => Math.max(0, v - 1)), 1000);
     return () => clearInterval(t);
   }, [phase]);
+  const [toast, setToast] = useState('');
   useEffect(() => {
-    if (phase !== 'exam') return;
+    if (!['exam', 'confirm', 'leaveconfirm'].includes(phase)) return;
     for (const mark of [300, 60]) {
       if (left === mark && !warnedRef.current.has(mark)) {
         warnedRef.current.add(mark);
-        setAnnounce(mark === 300 ? '5 minutes remaining.' : '1 minute remaining.');
+        const msg = mark === 300 ? '5 minutes remaining.' : '1 minute remaining.';
+        setAnnounce(msg);
+        setToast(msg); // F7: visible for sighted users too
       }
     }
     if (left === 0) finish(true);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [left, phase]);
+  useEffect(() => {
+    if (!toast) return undefined;
+    const t = setTimeout(() => setToast(''), 6000);
+    return () => clearTimeout(t);
+  }, [toast]);
 
   // Autosave in-progress exam.
   useEffect(() => {
@@ -130,6 +140,24 @@ export default function ExamRunner() {
 
   const fmt = (s) => `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
 
+  // F7/F12: focus the question on navigation; banner when the section changes.
+  const questionRef = useRef(null);
+  const prevSectionRef = useRef(null);
+  const [sectionBanner, setSectionBanner] = useState('');
+  useEffect(() => {
+    if (!['exam', 'confirm', 'leaveconfirm'].includes(phase)) return;
+    questionRef.current?.focus({ preventScroll: true });
+    const sn = questions[qIndex]?.sectionName;
+    if (prevSectionRef.current && sn && prevSectionRef.current !== sn) {
+      setSectionBanner(sn);
+      const t = setTimeout(() => setSectionBanner(''), 4000);
+      prevSectionRef.current = sn;
+      return () => clearTimeout(t);
+    }
+    prevSectionRef.current = sn;
+    return undefined;
+  }, [qIndex, phase]); // eslint-disable-line react-hooks/exhaustive-deps
+
   // Keyboard: A–F to answer the current question (F24).
   useEffect(() => {
     if (phase !== 'exam') return undefined;
@@ -164,7 +192,7 @@ export default function ExamRunner() {
         ) : (
           <MathQuestionCard key={fq.id} question={fq} skillTitle={fq.sectionName}
             onAnswered={(c) => { if (c) setFlash((f) => ({ ...f, correct: f.correct + 1 })); }}
-            onNext={() => setFlash((f) => (f.idx + 1 >= flashQs.length ? { ...f, done: true } : { ...f, idx: f.idx + 1 }))} />
+            onNext={() => { if (flash.left <= 0) return; setFlash((f) => (f.idx + 1 >= flashQs.length ? { ...f, done: true } : { ...f, idx: f.idx + 1 })); }} />
         )}
         <button type="button" className="btn btn-sm" style={{ marginTop: 10 }} onClick={() => setPhase('brief')}>Stop flash</button>
       </div>
@@ -227,7 +255,9 @@ export default function ExamRunner() {
       <article className="card">
         <span className="card-tag">Result · {finished.trackName}{finished.timedOut ? ' · time expired' : ''}</span>
         <h3 style={{ marginTop: 0, fontSize: '2rem' }}>{finished.netScore} <span className="muted-sm">/ {finished.maxScore}</span></h3>
-        {finished.ibGrade && <p className="muted-sm">Estimated IB band {finished.ibGrade}/7 (provisional — based on this short set)</p>}
+        {finished.ibGrade && finished.totalQuestions >= 10
+          ? <p className="muted-sm">Estimated IB band {finished.ibGrade}/7 (provisional — based on this set of {finished.totalQuestions})</p>
+          : <p className="muted-sm">Score {finished.maxScore ? Math.round((Math.max(0, finished.netScore) / finished.maxScore) * 100) : 0}% on this {finished.totalQuestions}-question set — complete a full section (10+ questions) for a band estimate.</p>}
         {bar('Correct', finished.correctCount, 'var(--success)')}
         {bar('Wrong', finished.wrongCount, 'var(--danger)')}
         {bar('Skipped', finished.skippedCount, 'var(--accent)')}
@@ -247,6 +277,16 @@ export default function ExamRunner() {
   return (
     <div>
       <div aria-live="polite" style={{ position: 'absolute', width: 1, height: 1, overflow: 'hidden' }}>{announce}</div>
+      {toast && (
+        <p role="status" style={{ background: 'var(--bg-card)', border: '1px solid var(--accent)', borderRadius: 10, padding: '8px 12px', fontWeight: 700 }}>
+          ⏱ {toast}
+        </p>
+      )}
+      {sectionBanner && (
+        <p role="status" style={{ background: 'var(--accent-soft)', border: '1px solid var(--border)', borderRadius: 10, padding: '8px 12px', fontWeight: 700 }}>
+          Section: {sectionBanner}{questions[qIndex]?.sectionCalc ? ' · calculator allowed' : ' · no calculator in this section'}
+        </p>
+      )}
       {/* Sticky exam header: timer + progress */}
       <div style={{ position: 'sticky', top: 8, zIndex: 5, background: 'var(--bg-card)', border: '1px solid var(--border)', borderRadius: 12, padding: '10px 14px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, flexWrap: 'wrap', marginBottom: 12 }}>
         <strong>{track?.shortName}</strong>
@@ -255,7 +295,10 @@ export default function ExamRunner() {
       </div>
 
       <article className="card" style={{ marginBottom: 12 }}>
-        <MathText as="p" style={{ fontSize: '1.05rem' }}><strong>Q{qIndex + 1}.</strong> {q.prompt}</MathText>
+        <div ref={questionRef} tabIndex={-1} style={{ outline: 'none' }}>
+          <MathText as="p" style={{ fontSize: '1.05rem' }}><strong>Q{qIndex + 1}.</strong> {q.prompt}</MathText>
+        </div>
+        {qIndex === 0 && <p className="muted-sm" style={{ margin: '0 0 4px' }}>Taps record instantly in the exam — tap another option to change your answer before time runs out.</p>}
         <div className="options-grid" style={{ marginTop: 10 }}>
           {q.options.map((opt, oi) => (
             <button key={oi} type="button" className={`opt-chip ${answers[qIndex] === oi ? 'selected' : ''}`}
@@ -265,13 +308,24 @@ export default function ExamRunner() {
             </button>
           ))}
         </div>
-        {/* Question navigator */}
-        <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginTop: 12 }} aria-label="Question navigator">
-          {questions.map((_, i) => (
-            <button key={i} type="button" className={`btn btn-sm ${i === qIndex ? 'btn-primary' : ''}`}
-              style={answers[i] !== undefined && i !== qIndex ? { borderColor: 'var(--success)' } : undefined}
-              aria-label={`Question ${i + 1}${answers[i] !== undefined ? ', answered' : ', skipped'}`}
-              onClick={() => setQIndex(i)}>{i + 1}</button>
+        {/* Question navigator, grouped by section (F11) */}
+        <div style={{ marginTop: 12 }} aria-label="Question navigator">
+          {questions.reduce((groups, cur, i) => {
+            const last = groups[groups.length - 1];
+            if (!last || last.name !== cur.sectionName) groups.push({ name: cur.sectionName, items: [i] });
+            else last.items.push(i);
+            return groups;
+          }, []).map((g) => (
+            <div key={g.name} style={{ display: 'flex', gap: 6, flexWrap: 'wrap', alignItems: 'center', marginBottom: 6 }}>
+              <span className="muted-sm" style={{ minWidth: 110 }}>{g.name}</span>
+              {g.items.map((i) => (
+                <button key={i} type="button" className={`btn btn-sm ${i === qIndex ? 'btn-primary' : ''}`}
+                  style={answers[i] !== undefined && i !== qIndex ? { borderColor: 'var(--success)' } : undefined}
+                  aria-label={`Question ${i + 1}${answers[i] !== undefined ? ', answered' : ', skipped'}`}
+                  aria-current={i === qIndex ? 'true' : undefined}
+                  onClick={() => setQIndex(i)}>{i + 1}</button>
+              ))}
+            </div>
           ))}
         </div>
       </article>
@@ -286,13 +340,19 @@ export default function ExamRunner() {
         <button type="button" className="btn btn-sm" onClick={() => toggleAssetsDrawer(true, 'formulas')}>Formulas</button>
         {q.sectionCalc
           ? <button type="button" className="btn btn-sm" onClick={() => toggleAssetsDrawer(true, 'calculator')}>Calculator/GDC</button>
-          : <button type="button" className="btn btn-sm" disabled title="Calculator is locked in this section — it only opens in calculator-allowed sections">Calculator locked</button>}
+          : (
+            <>
+              <button type="button" className="btn btn-sm" disabled aria-describedby="calc-lock-note">Calculator locked</button>
+              <span id="calc-lock-note" className="muted-sm">Locked — no-calculator section</span>
+            </>
+          )}
         <button type="button" className="btn btn-sm" style={{ marginLeft: 'auto' }} onClick={() => setPhase('leaveconfirm')}>Leave exam</button>
       </div>
 
       {phase === 'confirm' && (
         <article className="card" style={{ marginTop: 12, borderColor: 'var(--accent)' }} role="alertdialog" aria-label="Confirm exam submission">
           <h3 style={{ marginTop: 0 }}>Submit this exam?</h3>
+          <p className="muted-sm" style={{ marginTop: 0 }}>⏱ Timer still running · {fmt(left)} left</p>
           <p>
             <strong>{answeredCount} answered</strong> · {skippedCount} skipped (0 pts)
             {isTolc && <> · wrong answers −0.25 each</>}. You can’t change answers after submitting.
@@ -312,6 +372,7 @@ export default function ExamRunner() {
       {phase === 'leaveconfirm' && (
         <article className="card" style={{ marginTop: 12, borderColor: 'var(--danger)' }} role="alertdialog" aria-label="Leave this exam">
           <h3 style={{ marginTop: 0 }}>Leave this exam?</h3>
+          <p className="muted-sm" style={{ marginTop: 0 }}>⏱ Timer still running · {fmt(left)} left — saving and resuming later keeps the clock based on saved time.</p>
           <p className="muted-sm">
             <strong>Save and resume later</strong> keeps your {answeredCount} answered questions on this device.
             <strong> Discard exam</strong> permanently deletes them. This exam will not be submitted either way.
