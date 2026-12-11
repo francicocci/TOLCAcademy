@@ -29,7 +29,7 @@ export default function DragonCarePanel({ showShop = true, showCare = true }) {
   return (
     <div className="card">
       <span className="card-tag">Dragon Companion · {d.species === 'volt' ? 'Volt Dragon' : 'Ember Dragon'}</span>
-      <h3 style={{ marginTop: 0 }}>{d.name} — Lv {lvl.level} {lvl.stage.name}</h3>
+      <h2 style={{ marginTop: 0 }}>{d.name} — Lv {lvl.level} {lvl.stage.name}</h2>
       <div className="xp-row"><span>Level progress</span><strong>{lvl.currentInLevel} / {lvl.nextStep} XP</strong></div>
       <div className="xp-bar" role="progressbar" aria-label="Level progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow={lvl.pct}>
         <div className="xp-fill" style={{ width: `${lvl.pct}%` }} />
@@ -83,7 +83,7 @@ export default function DragonCarePanel({ showShop = true, showCare = true }) {
       {showShop && (
         <>
           <div id="sanctuary-shop" style={{ display: 'flex', alignItems: 'center', gap: 10, margin: '14px 0 6px', flexWrap: 'wrap', scrollMarginTop: 90 }}>
-            <h4 style={{ margin: 0 }}>Room shop</h4>
+            <h3 style={{ margin: 0 }}>Room shop</h3>
             <span role="group" aria-label="Shop filter" style={{ display: 'flex', gap: 6 }}>
               <button type="button" className={`btn btn-sm ${shopTab === 'buy' ? 'btn-primary' : ''}`} aria-pressed={shopTab === 'buy'} onClick={() => setShopTab('buy')}>Buy</button>
               <button type="button" className={`btn btn-sm ${shopTab === 'owned' ? 'btn-primary' : ''}`} aria-pressed={shopTab === 'owned'} onClick={() => setShopTab('owned')}>Owned</button>

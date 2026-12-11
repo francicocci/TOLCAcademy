@@ -45,6 +45,7 @@ export default function OnboardingWizard({ onActiveChange }) {
   const [goal, setGoal] = useState(10);
   const [startMode, setStartMode] = useState('recommended');
   const modalRef = useRef(null);
+  const headingRef = useRef(null);
   const [skipped, setSkipped] = useState(false); // Esc soft-skip: resumable, not permanently done
   const active = !done && !skipped && state.mode !== 'serious';
   useEffect(() => { onActiveChange?.(active); }, [active, onActiveChange]);
@@ -54,7 +55,7 @@ export default function OnboardingWizard({ onActiveChange }) {
     document.body.style.overflow = 'hidden';
     return () => { document.body.style.overflow = prev; };
   }, [active]);
-  useEffect(() => { if (active) modalRef.current?.focus({ preventScroll: true }); }, [active, step]);
+  useEffect(() => { if (active) headingRef.current?.focus({ preventScroll: true }); }, [active, step]);
   useEffect(() => {
     if (!active) return undefined;
     const onKey = (e) => { if (e.key === 'Escape') setSkipped(true); };
@@ -186,7 +187,7 @@ export default function OnboardingWizard({ onActiveChange }) {
       <div className="mq-progress-track" style={{ marginTop: 10 }} role="progressbar" aria-label="Onboarding progress" aria-valuemin="0" aria-valuemax={steps.length} aria-valuenow={step + 1}>
         <div className="mq-progress-fill" style={{ width: `${((step + 1) / steps.length) * 100}%` }} />
       </div>
-      <h3 style={{ margin: '14px 0 4px' }}>{current.title}</h3>
+      <h2 ref={headingRef} tabIndex={-1} style={{ margin: '14px 0 4px', outline: 'none' }}>{current.title}</h2>
       <p className="muted-sm" style={{ margin: '0 0 4px' }}>{current.body}</p>
       {current.content}
       <div className="onboard-actions">

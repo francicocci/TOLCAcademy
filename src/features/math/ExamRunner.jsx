@@ -213,7 +213,7 @@ export default function ExamRunner() {
         {flash.done || !fq ? (
           <article className="card">
             <span className="card-tag">Flash complete</span>
-            <h3 style={{ marginTop: 0 }}>{flash.correct}/{flashQs.length} correct</h3>
+            <h2 style={{ marginTop: 0 }}>{flash.correct}/{flashQs.length} correct</h2>
             <p className="muted-sm">XP and berries are already on your dragon. Keep the streak going in Learn.</p>
             <button type="button" className="btn btn-primary btn-sm" onClick={() => setPhase('brief')}>Back to exam brief</button>
           </article>
@@ -231,7 +231,7 @@ export default function ExamRunner() {
     return (
       <article className="card">
         <span className="card-tag">Serious Exam Mode</span>
-        <h3 style={{ marginTop: 0 }}>Before the timer starts</h3>
+        <h2 style={{ marginTop: 0 }}>Before the timer starts</h2>
         <label className="muted-sm">Track{' '}
           <select className="lp-select" style={{ width: 'auto' }} value={trackId} onChange={(e) => { setTrackId(e.target.value); setSectionMode('all'); }}>
             {EXAM_TRACKS.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
@@ -282,7 +282,7 @@ export default function ExamRunner() {
     return (
       <article className="card">
         <span className="card-tag">Result · {finished.trackName}{finished.timedOut ? ' · time expired' : ''}</span>
-        <h3 style={{ marginTop: 0, fontSize: '2rem' }}>{finished.netScore} <span className="muted-sm">/ {finished.maxScore}</span></h3>
+        <h2 style={{ marginTop: 0, fontSize: '2rem' }}>{finished.netScore} <span className="muted-sm">/ {finished.maxScore}</span></h2>
         {finished.ibGrade && finished.totalQuestions >= 10
           ? <p className="muted-sm">Estimated IB band {finished.ibGrade}/7 (provisional — based on this set of {finished.totalQuestions})</p>
           : <p className="muted-sm">Score {finished.maxScore ? Math.round((Math.max(0, finished.netScore) / finished.maxScore) * 100) : 0}% on this {finished.totalQuestions}-question set — complete a full section (10+ questions) for a band estimate.</p>}
@@ -312,7 +312,7 @@ export default function ExamRunner() {
       )}
       {sectionBanner && (
         <p role="status" style={{ background: 'var(--accent-soft)', border: '1px solid var(--border)', borderRadius: 10, padding: '8px 12px', fontWeight: 700 }}>
-          Section: {sectionBanner}{questions[qIndex]?.sectionCalc ? ' · calculator allowed' : ' · no calculator in this section'}
+          Section: {sectionBanner}
         </p>
       )}
       {/* Sticky exam header: timer + progress */}
@@ -346,6 +346,20 @@ export default function ExamRunner() {
         <details className="exam-nav-details" open={navOpen} onToggle={(e) => setNavOpen(e.currentTarget.open)}>
           <summary>Questions · {answeredCount}/{questions.length} answered</summary>
           <p className="muted-sm" style={{ margin: '8px 0' }}>✓ answered · orange = current question · A–F answer · ←/→ move</p>
+          <form
+            className="exam-jump"
+            onSubmit={(e) => {
+              e.preventDefault();
+              const v = Number(new FormData(e.currentTarget).get('jump'));
+              if (!Number.isFinite(v)) return;
+              setQIndex(Math.max(0, Math.min(questions.length - 1, Math.round(v) - 1)));
+            }}
+          >
+            <label className="muted-sm">Go to question{' '}
+              <input name="jump" type="number" min="1" max={questions.length} inputMode="numeric" aria-label="Question number" style={{ width: 72 }} />
+            </label>
+            <button type="submit" className="btn btn-sm">Go</button>
+          </form>
           {questions.reduce((groups, cur, i) => {
             const last = groups[groups.length - 1];
             if (!last || last.name !== cur.sectionName) groups.push({ name: cur.sectionName, items: [i] });
@@ -367,10 +381,11 @@ export default function ExamRunner() {
 
       {/* Sticky bottom action bar */}
       <div className="exam-bottom-bar" style={{ position: 'sticky', bottom: 76, zIndex: 5, display: 'flex', gap: 8, flexWrap: 'wrap', background: 'var(--bg-card)', border: '1px solid var(--border)', borderRadius: 12, padding: 10 }}>
-        <button type="button" className="btn btn-sm" disabled={qIndex === 0} onClick={() => setQIndex((i) => i - 1)}>← Previous</button>
-        {qIndex < questions.length - 1
-          ? <button type="button" className="btn btn-sm" onClick={() => setQIndex((i) => i + 1)}>Next →</button>
-          : <button type="button" className="btn btn-sm btn-primary" onClick={() => setPhase('confirm')}>Review &amp; submit</button>}
+        <button type="button" className="btn btn-sm" disabled={qIndex === 0} onClick={() => setQIndex((i) => i - 1)}>←<span className="exam-bar-label"> Previous</span></button>
+        {qIndex < questions.length - 1 && <button type="button" className="btn btn-sm" onClick={() => setQIndex((i) => i + 1)}>Next →</button>}
+        <button type="button" className={`btn btn-sm ${qIndex === questions.length - 1 ? 'btn-primary' : ''}`} onClick={() => setPhase('confirm')}>
+          Review<span className="exam-bar-label"> &amp; submit</span>
+        </button>
         <span className="muted-sm exam-bar-count" style={{ alignSelf: 'center' }}>{answeredCount}/{questions.length} answered · autosaved · A–F answer · ←/→ move</span>
         <button
           type="button"
@@ -387,7 +402,7 @@ export default function ExamRunner() {
 
       {phase === 'confirm' && (
         <dialog ref={(el) => { if (el && !el.open) el.showModal(); }} onCancel={(e) => { e.preventDefault(); setPhase('exam'); }} className="card exam-confirm-dialog" style={{ borderColor: 'var(--accent)' }} aria-label="Confirm exam submission">
-          <h3 style={{ marginTop: 0 }}>Submit this exam?</h3>
+          <h2 style={{ marginTop: 0 }}>Submit this exam?</h2>
           <p style={{ marginTop: 0, fontWeight: 700 }}>⏱ Timer still running · {fmt(left)} left</p>
           <p>
             <strong>{answeredCount} answered</strong> · {skippedCount} skipped (0 pts)
@@ -407,7 +422,7 @@ export default function ExamRunner() {
 
       {phase === 'leaveconfirm' && (
         <dialog ref={(el) => { if (el && !el.open) el.showModal(); }} onCancel={(e) => { e.preventDefault(); setPhase('exam'); }} className="card exam-confirm-dialog" style={{ borderColor: 'var(--danger)' }} aria-label="Leave this exam">
-          <h3 style={{ marginTop: 0 }}>Leave this exam?</h3>
+          <h2 style={{ marginTop: 0 }}>Leave this exam?</h2>
           <p style={{ marginTop: 0, fontWeight: 700 }}>⏱ Timer still running · {fmt(left)} left — saving and resuming later keeps the clock based on saved time.</p>
           <p className="muted-sm">
             <strong>Save and resume later</strong> keeps your {answeredCount} answered questions on this device.

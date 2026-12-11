@@ -92,7 +92,7 @@ export default function LearnView() {
 
       {groups.map(([unit, unitSkills]) => (
         <div key={unit} style={{ marginBottom: 10 }}>
-          <h4 style={{ margin: '0 0 6px' }}>{unit}</h4>
+          <h2 style={{ margin: '0 0 6px', fontSize: '1rem' }}>{unit}</h2>
           <div className="learn-chips" style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
             {unitSkills.map((s) => {
               const m = state.mastery[s.id];
@@ -144,7 +144,7 @@ export default function LearnView() {
             setDone ? (
               <article className="card">
                 <span className="card-tag">Set complete</span>
-                <h3 style={{ marginTop: 0 }}>{setCorrect}/{questions.length} correct this set</h3>
+                <h2 style={{ marginTop: 0 }}>{setCorrect}/{questions.length} correct this set</h2>
                 <div className="set-stat-chips">
                   <span className="tool-pill">Correct <strong>{setCorrect}/{questions.length}</strong></span>
                   <span className="tool-pill">Accuracy <strong>{questions.length ? Math.round((setCorrect / questions.length) * 100) : 0}%</strong></span>

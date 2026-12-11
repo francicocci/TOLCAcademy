@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import usePrepStore from '../state/usePrepStore.js';
-import { computeLevelInfo, BADGE_DEFS } from '../state/store.js';
+import { computeLevelInfo, BADGE_DEFS, getDragonSpecies, isSpeciesUnlocked } from '../state/store.js';
 import { EXAM_TRACKS, getAllSkills } from '../data/curriculum.js';
 import { getQuestionOfTheDay, qotdCompletedToday, BANNER_THEMES, getUnlockedBannerThemes } from '../data/qotd.js';
 import { ROOM_DECOR_ITEMS, OBJECT_PALETTES, OBJECT_ORIENTATIONS } from '../state/store.js';
@@ -23,9 +23,9 @@ import StatsView from '../features/stats/StatsView.jsx';
 import { SLIDES as DRAGON_SLIDES } from './LandingPage.jsx';
 
 const TABS = [
-  ['dashboard', 'Overview', './assets/sprites/icon-dragon-head-cut.png?v=1', 'home'],
+  ['dashboard', 'Home', './assets/sprites/icon-dragon-head-cut.png?v=1', 'home'],
   ['learn', 'Learn', './assets/sprites/icon-books-pi.png?v=3', 'menu_book'],
-  ['sanctuary', 'Sanctuary', './assets/sprites/icon-sanctuary.png?v=3', 'pets'],
+  ['sanctuary', 'Room', './assets/sprites/icon-sanctuary.png?v=3', 'pets'],
   ['exam', 'Exam', './assets/sprites/icon-exam.png?v=3', 'hourglass'],
   ['stats', 'Stats', './assets/sprites/icon-abacus.png?v=3', 'bar_chart'],
 ];
@@ -114,47 +114,71 @@ function CareIcon({ name }) {
 
 /** Interactive dragon evolution carousel (Sanctuary): tap a form to preview
  *  it in the room above; species switches go through the engine's unlock gate. */
-function DragonCarousel() {
+function DragonCarousel({ previewForm, onPreview, onSwitchSpecies }) {
   const state = usePrepStore((s) => s.state);
-  const { setPreviewStage, updateDragonProfile } = usePrepStore.getState();
   const d = state.dragon;
   const lvl = computeLevelInfo(d.xp, d.species, d.everstoneEquipped ? d.everstoneStageId : null);
   const [hoverIdx, setHoverIdx] = useState(null);
-  const preview = (species, stage) => {
-    updateDragonProfile({ species });
-    setPreviewStage(stage);
+  const [confirming, setConfirming] = useState(false);
+  const tap = (species, stage) => {
+    setConfirming(false);
+    onPreview(previewForm?.species === species && previewForm.stage === stage ? null : { species, stage });
     document.querySelector('.sanctuary-stage-frame')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
+  const previewSpecies = previewForm?.species;
+  const speciesUnlocked = previewSpecies ? isSpeciesUnlocked(previewSpecies, d.xp) : false;
   return (
     <section className="dragon-carousel" aria-label="Dragon evolution preview">
       <div className="dragon-carousel-row">
         {DRAGON_SLIDES.map((s, i) => {
           const species = s.lineage.includes('Electro') ? 'volt' : 'ember';
           const stage = s.name.includes('Wyvern') ? 'wyvern' : s.name.includes('Drake') ? 'drake' : 'hatchling';
+          const stageDef = getDragonSpecies(species).stages.find((st) => st.id === stage);
+          const locked = lvl.level < (stageDef?.minLevel ?? 0);
           const isCurrent = d.species === species && lvl.stage.id === stage;
-          const isPreview = d.species === species && (d.previewStage || lvl.stage.id) === stage;
+          const isPreview = previewForm ? (previewForm.species === species && previewForm.stage === stage) : isCurrent;
           return (
             <button
               key={s.name}
               type="button"
               className={`dragon-carousel-card${isCurrent ? ' is-current' : ''}`}
               aria-pressed={isPreview}
-              aria-label={`${s.name} — ${s.unlock}${isCurrent ? ' (current form)' : ''}. Tap to preview in the room.`}
+              aria-label={`${s.name} — ${s.unlock}${isCurrent ? ' (current form)' : locked ? ' (preview only)' : ''}. Tap to preview in the room.`}
               onMouseEnter={() => setHoverIdx(i)}
               onMouseLeave={() => setHoverIdx(null)}
               onFocus={() => setHoverIdx(i)}
               onBlur={() => setHoverIdx(null)}
-              onClick={() => preview(species, stage)}
+              onClick={() => tap(species, stage)}
             >
               <img src={hoverIdx === i ? s.blink : s.idle} alt="" />
               <strong>{s.name}</strong>
               <span className="muted-sm">{s.unlock}</span>
               {isCurrent && <span className="chip">Current form</span>}
+              {!isCurrent && locked && <span className="chip">Preview only · Lv {stageDef.minLevel}</span>}
             </button>
           );
         })}
       </div>
-      <p className="muted-sm" style={{ margin: '2px 0 0' }}>Tap a form to preview it in the room — your dragon keeps its level and XP.</p>
+      {previewForm && previewSpecies !== d.species ? (
+        <p className="muted-sm" style={{ margin: '2px 0 0' }}>
+          Previewing a {previewSpecies === 'volt' ? 'Volt' : 'Ember'} form — your dragon is unchanged.{' '}
+          {speciesUnlocked ? (
+            confirming ? (
+              <>
+                Switch lineage to {previewSpecies === 'volt' ? 'Volt' : 'Ember'}?{' '}
+                <button type="button" className="btn btn-sm btn-primary" onClick={() => { onSwitchSpecies(previewSpecies); setConfirming(false); }}>Switch</button>{' '}
+                <button type="button" className="btn btn-sm" onClick={() => setConfirming(false)}>Cancel</button>
+              </>
+            ) : (
+              <button type="button" className="btn btn-sm" onClick={() => setConfirming(true)}>Switch lineage</button>
+            )
+          ) : (
+            <span>Unlocks with more XP.</span>
+          )}
+        </p>
+      ) : (
+        <p className="muted-sm" style={{ margin: '2px 0 0' }}>Tap a form to preview it in the room — your dragon keeps its level and XP.</p>
+      )}
     </section>
   );
 }
@@ -162,7 +186,8 @@ function DragonCarousel() {
 /** Sanctuary with native edit-grid (legacy SanctuaryView interaction, React-owned state). */
 function SanctuarySection() {
   const state = usePrepStore((s) => s.state);
-  const { moveRoomItem, setRoomItemOrientation, setRoomItemPalette, careForDragon, undoCare, setBannerTheme } = usePrepStore.getState();
+  const { moveRoomItem, setRoomItemOrientation, setRoomItemPalette, careForDragon, undoCare, setBannerTheme, updateDragonProfile } = usePrepStore.getState();
+  const [previewForm, setPreviewForm] = useState(null); // render-only carousel preview (never writes profile)
   const unlockedThemes = getUnlockedBannerThemes(state);
   const activeTheme = BANNER_THEMES.find((t) => t.id === state.bannerTheme) || BANNER_THEMES[0];
   const [showUndo, setShowUndo] = useState(false);
@@ -201,10 +226,9 @@ function SanctuarySection() {
             <span className="sanctuary-pill sanctuary-hud-optional"><CareIcon name="gem" />{d.essence} essence</span>
             <span className="sanctuary-pill sanctuary-hud-optional"><CareIcon name="flame" />{d.streak} streak</span>
             <span className="sanctuary-pill"><CareIcon name="heart" />{Math.round(d.bond)}% bond</span>
-            <button type="button" className="sanctuary-pill sanctuary-hud-arrange" aria-pressed={editMode} style={editMode ? { background: 'var(--accent)', color: 'var(--primary-on, #24110a)' } : undefined} onClick={() => { setEditMode((v) => !v); setSelectedId(null); }}>{editMode ? 'Done arranging' : 'Arrange'}</button>
           </span>
         </div>
-        <DragonStage dragon={d} mode={state.mode} sanctuary editGrid={editMode} selectedItemId={selectedId}
+        <DragonStage dragon={previewForm ? { ...d, species: previewForm.species, previewStage: previewForm.stage } : d} mode={state.mode} sanctuary editGrid={editMode} selectedItemId={selectedId}
           onSelectItem={(id) => setSelectedId(id)}
           onMoveFloor={(col, row) => { if (selectedId) moveRoomItem(selectedId, { zone: 'floor', col, row }); }}
           onMoveCeiling={(hook) => { if (selectedId) moveRoomItem(selectedId, { zone: 'ceiling', hook }); }} />
@@ -243,7 +267,7 @@ function SanctuarySection() {
         )}
       </div>
 
-      <DragonCarousel />
+      <DragonCarousel previewForm={previewForm} onPreview={setPreviewForm} onSwitchSpecies={(species) => updateDragonProfile({ species })} />
 
       <div className="sanctuary-arrange-bar" style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap', marginBottom: 10 }}>
         <button type="button" className={`btn btn-sm ${editMode ? 'btn-primary' : ''}`} aria-pressed={editMode}
@@ -260,7 +284,7 @@ function SanctuarySection() {
       {editMode && selectedDef && (
         <article className="card" style={{ marginTop: 12 }}>
           <span className="card-tag">Selected furniture</span>
-          <h3 style={{ marginTop: 0 }}>{selectedDef.name}</h3>
+          <h2 style={{ marginTop: 0 }}>{selectedDef.name}</h2>
           <p className="muted-sm">{selectedDef.desc}</p>
           {selectedDef.wallHugging && (
             <p style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
@@ -369,13 +393,8 @@ function DragonGlance() {
       <div className="overview-status-top">
         <div style={{ minWidth: 0 }}>
           <span className="card-tag">Your dragon</span>
-          <h3 style={{ margin: '2px 0 6px' }}>{d.name} · Lv {lvl.level} {lvl.stage.name}</h3>
+          <h2 style={{ margin: '2px 0 6px' }}>{d.name} · Lv {lvl.level} {lvl.stage.name}</h2>
           <div className="xp-bar" style={{ maxWidth: 280 }} role="progressbar" aria-label="Level progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow={Math.round(lvl.pct)}><div className="xp-fill" style={{ width: `${lvl.pct}%` }} /></div>
-        </div>
-        <div className="overview-status-pills">
-          <span className="tool-pill">{d.starberries} Starberries</span>
-          <span className="tool-pill">{d.essence} essence</span>
-          <span className="tool-pill">Daily {d.daily?.solved ?? 0}/{d.daily?.goal ?? 5}</span>
         </div>
       </div>
       <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 10 }}>
@@ -584,6 +603,7 @@ export default function AppPage({ goLanding, goAbout }) {
                   <button type="button" className="nav-more-item" onClick={() => { setMoreOpen(false); navigate('qotd'); }}>Question of the Day</button>
                   <button type="button" className="nav-more-item" onClick={() => { setMoreOpen(false); navigate('billing'); }}>Plans &amp; Tracks</button>
                   <button type="button" className="nav-more-item" onClick={() => { setMoreOpen(false); navigate('builder'); }}>Add Questions</button>
+                  <span className="nav-more-item" style={{ cursor: 'default' }}>A–F answer · Enter check · Alt+M mode</span>
                 </div>
               )}
             </div>

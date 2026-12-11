@@ -73,7 +73,7 @@ export default function StatsView() {
         <div className="stats-overview-top">
           <div>
             <span className="card-tag">Readiness</span>
-            <div className="stats-headline">{ov.readinessPct}% overall</div>
+            <div className="stats-headline">{isZeroData ? 'Your stats start here' : `${ov.readinessPct}% overall`}</div>
             <p className="muted-sm" style={{ margin: 0 }}>
               {ov.examsTaken} exams finished · {Object.keys(state.mastery).length} skills attempted · {earnedBadges.length}/{BADGE_DEFS.length} badges · {dayStreak.days}-day study streak
             </p>
@@ -110,6 +110,7 @@ export default function StatsView() {
           <button type="button" className="btn btn-sm" onClick={() => navigate('learn', { trackId: state.selectedTrackId, skillId: state.activeSkillId })}>
             <Icon d={ICON_PLAY} /> Open Learn
           </button>
+          <button type="button" className="btn btn-sm" onClick={() => navigate('league')}><Icon d={ICON_TARGET} /> League</button>
         </div>
       </article>
 
@@ -128,7 +129,7 @@ export default function StatsView() {
                 <span className="stats2-skill-track"><span className="stats-track-dot" style={{ background: sk.trackColor }} />{sk.trackName}</span>
                 <strong className="stats2-skill-title">{sk.title}</strong>
                 <span className="stats2-skill-meta">
-                  {sk.totalAttempts > 0 ? `${sk.totalAttempts} attempt${sk.totalAttempts === 1 ? '' : 's'} · ${sk.bandLabel} · ${sk.accuracyPct}%` : '0 attempts · Not started'}
+                  {sk.totalAttempts >= 3 ? `${sk.totalAttempts} attempts · ${sk.bandLabel} · ${sk.accuracyPct}%` : sk.totalAttempts > 0 ? 'Not enough data yet — keep going' : '0 attempts · Not started'}
                 </span>
                 <div className="cb-seg-bar stats2-seg" role="img" aria-label={`Band ${sk.band} of 7 (${sk.bandLabel})`}>
                   {[1, 2, 3, 4, 5, 6, 7].map((n) => <span key={`${sk.id}-seg-${n}`} className={`cb-seg ${n <= sk.band ? `on ${sk.tier}` : ''}`} />)}
@@ -178,7 +179,7 @@ export default function StatsView() {
         {!isZeroData && (<>
         {/* Accuracy by difficulty */}
         <article className="card">
-          <h3 className="h3" style={{ marginTop: 0 }}>Accuracy by Difficulty (Exams)</h3>
+          <h2 className="h3" style={{ marginTop: 0 }}>Accuracy by Difficulty (Exams)</h2>
           {['Easy', 'Medium', 'Hard'].every((k) => diffs[k].total === 0) ? (
             <div>
               <p className="muted-sm">Complete a timed exam to see Easy / Medium / Hard accuracy.</p>
@@ -202,7 +203,7 @@ export default function StatsView() {
               })}
             </div>
           )}
-          <h4 style={{ margin: '18px 0 8px' }}>Badges</h4>
+          <h3 style={{ margin: '18px 0 8px' }}>Badges</h3>
           <p className="muted-sm" style={{ marginTop: 0 }}>{earnedBadges.length}/{BADGE_DEFS.length} earned</p>
           <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
             {BADGE_DEFS.map((b) => (
