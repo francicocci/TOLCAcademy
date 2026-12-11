@@ -187,8 +187,10 @@ export default function ExamRunner() {
     if (phase !== 'exam') return undefined;
     const onKey = (e) => {
       if (e.target?.tagName === 'INPUT' || e.target?.tagName === 'SELECT' || e.target?.tagName === 'TEXTAREA') return;
+      if (e.key === 'ArrowRight') { setQIndex((i) => Math.min(questions.length - 1, i + 1)); return; }
+      if (e.key === 'ArrowLeft') { setQIndex((i) => Math.max(0, i - 1)); return; }
       const k = e.key.toUpperCase();
-      if (k >= 'A' && k <= 'F') {
+      if (k.length === 1 && k >= 'A' && k <= 'F') {
         const idx = k.charCodeAt(0) - 65;
         const cur = questions[qIndex];
         if (cur && idx < cur.options.length) setAnswers((a) => ({ ...a, [qIndex]: idx }));
@@ -316,6 +318,7 @@ export default function ExamRunner() {
         <strong>{track?.shortName}</strong>
         {state.mode === 'serious' && <span className="chip">Serious Exam Mode — timed</span>}
         <span className="muted-sm">{q.sectionName} · Question {qIndex + 1} of {questions.length} · {answeredCount}/{questions.length} answered</span>
+        <button type="button" className="btn btn-sm" onClick={() => toggleAssetsDrawer(true, 'formulas')}>Formulas</button>
         <span aria-label={`${Math.floor(left / 60)} minutes ${left % 60} seconds remaining`} style={{ fontWeight: 800, color: left < 60 ? 'var(--danger)' : 'inherit', fontFamily: 'var(--font-mono)' }}>⏱ {fmt(left)}</span>
       </div>
 
@@ -336,6 +339,7 @@ export default function ExamRunner() {
         </div>
         {/* Question navigator, grouped by section (F11) */}
         <div style={{ marginTop: 12 }} aria-label="Question navigator">
+          <p className="muted-sm" style={{ margin: '0 0 8px' }}>✓ answered · orange = current question · A–F answer · ←/→ move</p>
           {questions.reduce((groups, cur, i) => {
             const last = groups[groups.length - 1];
             if (!last || last.name !== cur.sectionName) groups.push({ name: cur.sectionName, items: [i] });
@@ -343,13 +347,12 @@ export default function ExamRunner() {
             return groups;
           }, []).map((g) => (
             <div key={g.name} style={{ display: 'flex', gap: 6, flexWrap: 'wrap', alignItems: 'center', marginBottom: 6 }}>
-              <span className="muted-sm" style={{ minWidth: 110 }}>{g.name}</span>
+              <span className="muted-sm" style={{ minWidth: 110 }}>{g.name.replace(/\s*\(\d+ Qs\)/, '')} ({g.items.length})</span>
               {g.items.map((i) => (
-                <button key={i} type="button" className={`btn btn-sm ${i === qIndex ? 'btn-primary' : ''}`}
-                  style={answers[i] !== undefined && i !== qIndex ? { borderColor: 'var(--success)' } : undefined}
+                <button key={i} type="button" className={`btn btn-sm ${i === qIndex ? 'btn-primary' : ''} ${answers[i] !== undefined && i !== qIndex ? 'exam-nav-answered' : ''}`}
                   aria-label={`Question ${i + 1}${answers[i] !== undefined ? ', answered' : ', skipped'}`}
                   aria-current={i === qIndex ? 'true' : undefined}
-                  onClick={() => setQIndex(i)}>{i + 1}</button>
+                  onClick={() => setQIndex(i)}>{answers[i] !== undefined ? `${i + 1} ✓` : i + 1}</button>
               ))}
             </div>
           ))}
@@ -362,8 +365,7 @@ export default function ExamRunner() {
         {qIndex < questions.length - 1
           ? <button type="button" className="btn btn-sm" onClick={() => setQIndex((i) => i + 1)}>Next →</button>
           : <button type="button" className="btn btn-sm btn-primary" onClick={() => setPhase('confirm')}>Review &amp; submit</button>}
-        <span className="muted-sm" style={{ alignSelf: 'center' }}>{answeredCount}/{questions.length} answered · autosaved</span>
-        <button type="button" className="btn btn-sm" onClick={() => toggleAssetsDrawer(true, 'formulas')}>Formulas</button>
+        <span className="muted-sm" style={{ alignSelf: 'center' }}>{answeredCount}/{questions.length} answered · autosaved · A–F answer · ←/→ move</span>
         {q.sectionCalc
           ? <button type="button" className="btn btn-sm" onClick={() => toggleAssetsDrawer(true, 'calculator')}>Calculator/GDC</button>
           : (

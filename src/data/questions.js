@@ -12,7 +12,7 @@ export const QUESTION_BANK = [
     options: ['$x = 3$', '$x = \\pm 3$', '$x = 4$', '$x = 2$'],
     correctIndex: 0,
     hints: ['Combine the two logs into $\\log_2((x-1)(x+1))$, then check $x - 1 > 0$.'],
-    explanation: '$\\log_2(x^2 - 1) = 3 \\implies x^2 - 1 = 8 \\implies x = \\pm 3$. Since $x - 1 > 0$ requires $x > 1$, only $x = 3$ is valid.'
+    explanation: '$\\log_2(x^2 - 1) = 3 \\implies x^2 - 1 = 8 \\implies x = \\pm 3$, but the domain requires $x > 1$, so only $x = 3$ is valid.'
   },
   {
     id: 'ti-q2',

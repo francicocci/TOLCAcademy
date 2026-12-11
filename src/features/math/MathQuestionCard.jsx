@@ -4,6 +4,20 @@ import usePrepStore from '../../state/usePrepStore.js';
 import { shuffleOptions } from '../../utils/shuffleOptions.js';
 
 const LETTERS = ['A', 'B', 'C', 'D', 'E', 'F'];
+const REPORTS_KEY = 'prepdragon_question_reports_v1';
+function saveReport(entry) {
+  try {
+    const arr = JSON.parse(localStorage.getItem(REPORTS_KEY) || '[]');
+    arr.push(entry);
+    localStorage.setItem(REPORTS_KEY, JSON.stringify(arr.slice(-50)));
+  } catch { /* private mode */ }
+}
+function removeReport(ref) {
+  try {
+    const arr = JSON.parse(localStorage.getItem(REPORTS_KEY) || '[]').filter((r) => r.ref !== ref);
+    localStorage.setItem(REPORTS_KEY, JSON.stringify(arr));
+  } catch { /* private mode */ }
+}
 
 /** Split an explanation into worked steps at sentence boundaries (decimal-safe: requires space + capital/digit). */
 function splitSteps(text) {
@@ -38,6 +52,8 @@ export default function MathQuestionCard({ question, trackId, onNext, onAnswered
   const [showHint, setShowHint] = useState(false);
   const [rating, setRating] = useState(null); // 'easy' | 'hard' | 'reported'
   const [showSolution, setShowSolution] = useState(false);
+  const [reportDetail, setReportDetail] = useState('');
+  const [reportRef, setReportRef] = useState(null);
   const feedbackRef = useRef(null);
   const totalHints = question?.hints?.length || 0;
   // Seeded shuffle: correct-answer position varies per question (bank is
@@ -147,7 +163,11 @@ export default function MathQuestionCard({ question, trackId, onNext, onAnswered
           {question.hints.slice(0, hintsUsed).map((h) => <li key={h}><MathText>{h}</MathText></li>)}
         </ul>
       )}
-      {picked === null && <p className="muted-sm" style={{ marginTop: 8 }}>Keys: A–F select · Enter checks your answer.</p>}
+      {picked === null && (
+        <p className="muted-sm" style={{ marginTop: 8 }}>
+          {selected === null ? 'Select an option first, then Check.' : 'Keys: A–F select · Enter checks your answer.'}
+        </p>
+      )}
 
       {picked !== null && (
         <div className={`mq-feedback ${correct ? 'is-correct' : 'is-wrong'}`} aria-live="polite" ref={feedbackRef} tabIndex={-1}>
@@ -175,8 +195,36 @@ export default function MathQuestionCard({ question, trackId, onNext, onAnswered
               <button type="button" className="btn btn-sm" aria-pressed={rating === 'easy'} onClick={() => setRating('easy')}>Too easy</button>
               <button type="button" className="btn btn-sm" aria-pressed={rating === 'hard'} onClick={() => setRating('hard')}>Too difficult</button>
               <button type="button" className="btn btn-sm" aria-pressed={rating === 'reported'} onClick={() => setRating('reported')}>Report a problem</button>
-              {rating && <span className="muted-sm" role="status">Thanks for the feedback.</span>}
+              {(rating === 'easy' || rating === 'hard') && <span className="muted-sm" role="status">Thanks — noted for your next set.</span>}
             </div>
+            {rating === 'reported' && !reportRef && (
+              <div style={{ marginTop: 8, display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'flex-start' }}>
+                <textarea
+                  aria-label="Describe the problem with this question"
+                  placeholder="What looks wrong? (optional)"
+                  value={reportDetail}
+                  onChange={(e) => setReportDetail(e.target.value)}
+                  rows={2}
+                  style={{ flex: '1 1 220px', minWidth: 0 }}
+                />
+                <button
+                  type="button" className="btn btn-sm btn-primary"
+                  onClick={() => {
+                    const ref = `RPT-${Date.now().toString(36).toUpperCase().slice(-6)}`;
+                    saveReport({ ref, ts: Date.now(), questionId: question.id, skillId: question.skillId, detail: reportDetail.trim() });
+                    setReportRef(ref);
+                  }}
+                >
+                  Send report
+                </button>
+              </div>
+            )}
+            {reportRef && (
+              <p className="muted-sm" style={{ marginTop: 8 }} role="status">
+                Report {reportRef} saved on this device.{' '}
+                <button type="button" className="btn btn-sm" onClick={() => { removeReport(reportRef); setReportRef(null); setRating(null); setReportDetail(''); }}>Undo</button>
+              </p>
+            )}
             {onNext && <button type="button" className="btn btn-primary btn-sm" onClick={onNext} style={{ marginTop: 10 }}>Next question →</button>}
           </div>
         </div>

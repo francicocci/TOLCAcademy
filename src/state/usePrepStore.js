@@ -26,6 +26,7 @@ export const usePrepStore = create(() => ({
   toggleAssetsDrawer: (force, tab) => store.toggleAssetsDrawer(force, tab),
   recordPracticeAttempt: (a) => store.recordPracticeAttempt(a),
   careForDragon: (a) => store.careForDragon(a),
+  undoCare: () => store.undoCare(),
   completeQuestionOfTheDay: (a) => store.completeQuestionOfTheDay(a),
   markQotdChoice: (i) => store.markQotdChoice(i),
   setBannerTheme: (t) => store.setBannerTheme(t),

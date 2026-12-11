@@ -5,7 +5,7 @@ import usePrepStore from '../../state/usePrepStore.js';
 const LEVEL_ORDER = { new: 0, familiar: 1, proficient: 2, mastered: 3 };
 // Duolingo-style winding offsets (px from center), repeating.
 const OFFSETS = [0, 32, 54, 32, 0, -32, -54, -32];
-const ROW_H = 108;
+const ROW_H = 92;
 
 function NodeIcon({ level, isCurrent }) {
   if (isCurrent) return <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l13-7.5Z" /></svg>;
@@ -41,6 +41,7 @@ export default function PathRoadmap() {
   if (!skills.length) return null;
   const bannerSkill = recommended || skills[0];
   const bannerUnit = bannerSkill.moduleTitle;
+  const masteredCount = skills.filter((s) => state.mastery[s.id]?.level === 'mastered').length;
   let flatIndex = -1;
   let prev = null; // {offset, group} of previous node for the connector segment
 
@@ -50,10 +51,11 @@ export default function PathRoadmap() {
         <div style={{ minWidth: 0 }}>
           <span className="path-banner-kicker">{state.selectedTrackId ? String(state.selectedTrackId).toUpperCase() : ''} · YOUR PATH</span>
           <div className="path-banner-title">{bannerUnit}</div>
+          <div className="path-banner-sub">{masteredCount} of {skills.length} skills mastered</div>
         </div>
-        <button type="button" className="path-guide-btn" onClick={() => navigate('learn', { trackId: state.selectedTrackId, skillId: bannerSkill.id })}>
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V4a2 2 0 0 0-2-2H6.5A2.5 2.5 0 0 0 4 4.5Z" /><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5" /></svg>
-          GUIDEBOOK
+        <button type="button" className="path-guide-btn" aria-label={`Start: ${bannerSkill.title}`} onClick={() => navigate('learn', { trackId: state.selectedTrackId, skillId: bannerSkill.id })}>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l13-7.5Z" /></svg>
+          Start: {bannerSkill.title}
         </button>
       </div>
 

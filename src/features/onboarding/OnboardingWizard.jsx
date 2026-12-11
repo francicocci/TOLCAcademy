@@ -45,7 +45,8 @@ export default function OnboardingWizard({ onActiveChange }) {
   const [goal, setGoal] = useState(10);
   const [startMode, setStartMode] = useState('recommended');
   const modalRef = useRef(null);
-  const active = !done && state.mode !== 'serious';
+  const [skipped, setSkipped] = useState(false); // Esc soft-skip: resumable, not permanently done
+  const active = !done && !skipped && state.mode !== 'serious';
   useEffect(() => { onActiveChange?.(active); }, [active, onActiveChange]);
   useEffect(() => {
     if (!active) return undefined;
@@ -54,6 +55,12 @@ export default function OnboardingWizard({ onActiveChange }) {
     return () => { document.body.style.overflow = prev; };
   }, [active]);
   useEffect(() => { if (active) modalRef.current?.focus({ preventScroll: true }); }, [active, step]);
+  useEffect(() => {
+    if (!active) return undefined;
+    const onKey = (e) => { if (e.key === 'Escape') setSkipped(true); };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [active]);
 
   const skills = useMemo(() => getAllSkills(trackId), [trackId]);
   const trackGroups = useMemo(() => {
@@ -71,6 +78,13 @@ export default function OnboardingWizard({ onActiveChange }) {
   }, [skills, startMode, state.mastery]);
 
   if (done || state.mode === 'serious') return null;
+  if (skipped) {
+    return (
+      <button type="button" className="btn btn-sm" onClick={() => setSkipped(false)}>
+        Finish setting up →
+      </button>
+    );
+  }
 
   const finish = (apply) => {
     try { localStorage.setItem(DONE_KEY, JSON.stringify({ trackId, reason, level, goal, startMode, ts: Date.now() })); } catch { /* private mode */ }

@@ -570,6 +570,12 @@ class Store {
 
   careForDragon(action) {
     const dragon = { ...this.state.dragon };
+    // Snapshot for one-step undo of care spends (sanctuary dock Undo).
+    this._lastCareSnapshot = {
+      starberries: dragon.starberries, essence: dragon.essence, xp: dragon.xp,
+      bond: dragon.bond, energy: dragon.energy, isSleeping: dragon.isSleeping,
+      lastActionText: dragon.lastActionText, lastReaction: dragon.lastReaction,
+    };
     const badges = new Set(this.state.badges);
     if (action === 'feed') {
       if (dragon.starberries <= 0) return false;
@@ -618,6 +624,23 @@ class Store {
     const lvlInfo = computeLevelInfo(dragon.xp);
     if (lvlInfo.level >= 3 && dragon.bond >= 90) badges.add('dragon-bond');
     this.state = { ...this.state, dragon, badges: Array.from(badges) };
+    this._commit();
+    return true;
+  }
+
+  undoCare() {
+    const s = this._lastCareSnapshot;
+    if (!s) return false;
+    this._lastCareSnapshot = null;
+    this.state = {
+      ...this.state,
+      dragon: {
+        ...this.state.dragon,
+        starberries: s.starberries, essence: s.essence, xp: s.xp,
+        bond: s.bond, energy: s.energy, isSleeping: s.isSleeping,
+        lastReaction: s.lastReaction, lastActionText: 'Undone — costs refunded.',
+      },
+    };
     this._commit();
     return true;
   }

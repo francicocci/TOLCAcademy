@@ -6522,8 +6522,13 @@ body[data-device="mobile"] .sanctuary-stage-frame {
   background: var(--primary);
   color: var(--primary-on, #fff);
   border-radius: 18px;
-  padding: 14px 18px;
+  padding: 10px 14px;
   box-shadow: var(--shadow-md);
+}
+.path-banner-sub {
+  font-size: 0.8rem;
+  opacity: 0.88;
+  margin-top: 2px;
 }
 .path-banner-kicker {
   font-size: 0.7rem;
@@ -6532,14 +6537,18 @@ body[data-device="mobile"] .sanctuary-stage-frame {
   opacity: 0.85;
 }
 .path-banner-title {
-  font-size: 1.15rem;
+  font-size: 1.05rem;
   font-weight: 800;
   margin-top: 2px;
 }
 .path-guide-btn {
   flex: none;
+  max-width: 240px;
   display: inline-flex;
   align-items: center;
+  justify-content: center;
+  text-align: center;
+  line-height: 1.25;
   gap: 6px;
   border: 2px solid color-mix(in srgb, var(--primary-on, #fff) 55%, transparent);
   background: transparent;
@@ -6578,7 +6587,7 @@ body[data-device="mobile"] .sanctuary-stage-frame {
 }
 .path-item {
   position: relative;
-  min-height: 108px;
+  min-height: 92px;
   text-align: center;
 }
 .path-node-wrap {
@@ -6702,6 +6711,17 @@ body[data-device="mobile"] .sanctuary-stage-frame {
 .mq-solution-toggle {
   margin-top: 10px;
 }
+.exam-nav-answered {
+  background: var(--success);
+  border-color: var(--success);
+  color: var(--primary-on, #fff);
+  font-weight: 800;
+}
+.mq-actions .btn-primary:disabled {
+  background: var(--bg-subtle);
+  border: 1px solid var(--border);
+  color: var(--text-muted);
+}
 
 /* Critique fixes (2026-12-11): segmented mode toggle, wizard modal, disclosures */
 .mode-segmented {
@@ -6766,4 +6786,91 @@ body[data-device="mobile"] .sanctuary-stage-frame {
   gap: 6px;
   align-items: center;
   vertical-align: middle;
+}
+
+/* Critique-2 remainder (2026-12-11): contrast, segmented buttons, mobile More, sticky arrange */
+.nav-btn.active {
+  color: var(--primary-on, #fff);
+}
+.mode-seg {
+  border: 0;
+  background: transparent;
+  font: inherit;
+  cursor: pointer;
+}
+.mode-seg:disabled {
+  cursor: not-allowed;
+}
+.sanctuary-cta-text small {
+  font-size: 0.72rem;
+}
+.sanctuary-dock-hint {
+  margin: 0 0 8px;
+  color: #f6e4c1;
+  font-size: 0.75rem;
+  opacity: 0.85;
+}
+.sanctuary-undo {
+  margin-left: 8px;
+  min-height: 32px;
+  padding: 4px 10px;
+}
+.sanctuary-arrange-bar {
+  position: sticky;
+  top: 66px;
+  z-index: 30;
+  background: var(--bg);
+  padding-top: 8px;
+  padding-bottom: 8px;
+}
+body[data-device="mobile"] .sanctuary-arrange-bar {
+  top: 118px;
+}
+.profile-avatar-label {
+  position: absolute;
+  top: calc(100% + 1px);
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 0.62rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  pointer-events: none;
+}
+@media (max-width: 640px) {
+  .profile-avatar-label {
+    display: none;
+  }
+}
+.mobile-more-sheet {
+  position: fixed;
+  left: 12px;
+  right: 12px;
+  bottom: calc(96px + env(safe-area-inset-bottom, 0px));
+  z-index: 1400;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  box-shadow: var(--shadow-lg);
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  animation: menuPop 0.14s ease-out;
+}
+.mobile-more-item {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  text-align: left;
+  padding: 11px 12px;
+  min-height: 44px;
+  border-radius: 12px;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.mobile-more-item:hover {
+  background: var(--bg-subtle);
 }

@@ -2,7 +2,6 @@ import { useMemo } from 'react';
 import usePrepStore from '../../state/usePrepStore.js';
 import { BADGE_DEFS, computeDayStreak } from '../../state/store.js';
 import { EXAM_TRACKS } from '../../data/curriculum.js';
-import { BANNER_THEMES, getUnlockedBannerThemes } from '../../data/qotd.js';
 import { computeStatsSnapshot } from '../../utils/statsAnalytics.js';
 
 const LEVEL_LABEL = { new: 'Not started', familiar: 'Learning', proficient: 'Confident', mastered: 'Mastered' };
@@ -49,15 +48,19 @@ function BarChart({ items, unit, gold = false }) {
 export default function StatsView() {
   const state = usePrepStore((s) => s.state);
   const navigate = usePrepStore((s) => s.navigate);
-  const setBannerTheme = usePrepStore((s) => s.setBannerTheme);
-  const unlockedThemes = getUnlockedBannerThemes(state);
-  const activeTheme = BANNER_THEMES.find((t) => t.id === state.bannerTheme) || BANNER_THEMES[0];
   const snap = useMemo(() => { try { return computeStatsSnapshot(state); } catch { return null; } }, [state]);
   const earnedBadges = BADGE_DEFS.filter((b) => state.badges.includes(b.id));
   const dayStreak = useMemo(() => { try { return computeDayStreak(state); } catch { return { days: 0 }; } }, [state]);
 
-  if (!snap) return <p className="muted-sm">Statistics could not be loaded. Your progress is safe — try reloading.</p>;
+  if (!snap) return (
+    <div className="card">
+      <p style={{ marginTop: 0 }}><strong>Statistics could not be loaded.</strong></p>
+      <p className="muted-sm">Your progress is safe on this device.</p>
+      <button type="button" className="btn btn-sm btn-primary" onClick={() => window.location.reload()}>Retry</button>
+    </div>
+  );
   const ov = snap.overview;
+  const isZeroData = ov.totalSolved === 0 && ov.examsTaken === 0;
   const weakest = [...snap.skills].filter((s) => s.totalAttempts > 0).sort((a, b) => a.accuracyPct - b.accuracyPct)[0];
   const levelCounts = { new: 0, familiar: 0, proficient: 0, mastered: 0 };
   for (const s of snap.skills) levelCounts[s.masteryLevel] = (levelCounts[s.masteryLevel] || 0) + 1;
@@ -110,43 +113,19 @@ export default function StatsView() {
         </div>
       </article>
 
-      {/* Banner theme picker (legacy header, kept) */}
-      <div style={{ borderRadius: 14, padding: '18px 20px', background: `linear-gradient(135deg, ${activeTheme.sky.join(', ')})`, color: '#fff', border: `2px solid ${activeTheme.accent}` }}>
-        <div style={{ background: 'rgba(0,0,0,0.45)', borderRadius: 10, padding: '10px 14px', marginBottom: 10 }}>
-          <span className="card-tag" style={{ color: activeTheme.accent }}>{activeTheme.tagline}</span>
-          <h3 style={{ margin: '2px 0 0', color: '#fff' }}>{activeTheme.name}</h3>
-        </div>
-        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }} role="group" aria-label="Banner themes">
-          {BANNER_THEMES.map((t) => {
-            const unlocked = unlockedThemes.includes(t.id);
-            return (
-              <button key={t.id} type="button" disabled={!unlocked} aria-pressed={state.bannerTheme === t.id}
-                className="btn btn-sm" title={unlocked ? t.tagline : `Locked — ${t.unlockHint}`}
-                style={state.bannerTheme === t.id ? { borderColor: t.accent, color: t.accent } : undefined}
-                onClick={() => setBannerTheme(t.id)}>
-                {t.name}{unlocked ? '' : ' 🔒'}
-              </button>
-            );
-          })}
-        </div>
-        <p className="muted-sm" style={{ color: 'rgba(255,255,255,0.85)', margin: '8px 0 0' }}>
-          {activeTheme.unlockHint} · unlock more themes by climbing leagues and finishing exams.
-        </p>
-      </div>
-
       {/* Knowledge & Skills — 7-band rows */}
       <article className="card">
         <div className="section-header" style={{ marginBottom: 12 }}>
           <div>
             <h2 className="h2" style={{ margin: 0 }}>Knowledge &amp; Skills</h2>
-            <div className="muted-sm">7-band performance across practice and exams</div>
+            <div className="muted-sm">Skill-by-skill accuracy — bands 6–7 ≈ Confident/Mastered in Learn</div>
           </div>
         </div>
         <div className="stats2-skill-list stats-skills-scroll">
           {snap.skills.map((sk) => (
             <div key={sk.id} className="stats2-skill-row">
               <div className="stats2-skill-main">
-                <span className="stats2-skill-track" style={{ color: sk.trackColor }}>{sk.trackName}</span>
+                <span className="stats2-skill-track"><span className="stats-track-dot" style={{ background: sk.trackColor }} />{sk.trackName}</span>
                 <strong className="stats2-skill-title">{sk.title}</strong>
                 <span className="stats2-skill-meta">
                   {sk.totalAttempts > 0 ? `${sk.totalAttempts} attempt${sk.totalAttempts === 1 ? '' : 's'} · ${sk.bandLabel} · ${sk.accuracyPct}%` : '0 attempts · Not started'}
@@ -196,6 +175,7 @@ export default function StatsView() {
           )}
         </article>
 
+        {!isZeroData && (<>
         {/* Accuracy by difficulty */}
         <article className="card">
           <h3 className="h3" style={{ marginTop: 0 }}>Accuracy by Difficulty (Exams)</h3>
@@ -232,8 +212,10 @@ export default function StatsView() {
             ))}
           </div>
         </article>
+        </>)}
       </div>
 
+      {!isZeroData && (<>
       {/* Trends */}
       <div className="grid-2">
         <article className="card">
@@ -352,6 +334,7 @@ export default function StatsView() {
           </details>
         )}
       </article>
+      </>)}
     </div>
   );
 }

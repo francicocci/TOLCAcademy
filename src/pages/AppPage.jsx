@@ -112,7 +112,17 @@ function CareIcon({ name }) {
 /** Sanctuary with native edit-grid (legacy SanctuaryView interaction, React-owned state). */
 function SanctuarySection() {
   const state = usePrepStore((s) => s.state);
-  const { moveRoomItem, setRoomItemOrientation, setRoomItemPalette, careForDragon } = usePrepStore.getState();
+  const { moveRoomItem, setRoomItemOrientation, setRoomItemPalette, careForDragon, undoCare, setBannerTheme } = usePrepStore.getState();
+  const unlockedThemes = getUnlockedBannerThemes(state);
+  const activeTheme = BANNER_THEMES.find((t) => t.id === state.bannerTheme) || BANNER_THEMES[0];
+  const [showUndo, setShowUndo] = useState(false);
+  const undoTimer = useRef(null);
+  const handleCare = (action) => {
+    careForDragon(action);
+    setShowUndo(true);
+    clearTimeout(undoTimer.current);
+    undoTimer.current = setTimeout(() => setShowUndo(false), 6000);
+  };
   const lvl = computeLevelInfo(state.dragon.xp, state.dragon.species, state.dragon.everstoneEquipped ? state.dragon.everstoneStageId : null);
   const [editMode, setEditMode] = useState(false);
   const [selectedId, setSelectedId] = useState(null);
@@ -122,8 +132,8 @@ function SanctuarySection() {
   const placedItems = ROOM_DECOR_ITEMS.filter((i) => d.room.placedItems?.includes(i.id));
 
   const careBtns = [
-    { action: 'feed', icon: 'berry', label: 'Feed', sub: '−1 berry', disabled: d.starberries < 1 },
-    { action: 'treat', icon: 'cup', label: 'Honey Tea', sub: '−2 berries', disabled: d.starberries < 2 },
+    { action: 'feed', icon: 'berry', label: 'Feed', sub: '−1 Starberry', disabled: d.starberries < 1 },
+    { action: 'treat', icon: 'cup', label: 'Honey Tea', sub: '−2 Starberries', disabled: d.starberries < 2 },
     { action: 'train', icon: 'flame', label: 'Train', sub: '−1 essence', disabled: d.essence < 1 },
     { action: 'pet', icon: 'heart', label: 'Pet', sub: 'Free', disabled: false },
     { action: 'sleep', icon: 'moon', label: d.isSleeping ? 'Wake up' : 'Sleep', sub: d.isSleeping ? 'Rise' : '+20% energy', disabled: false },
@@ -137,7 +147,7 @@ function SanctuarySection() {
         <div className="sanctuary-hud-top">
           <span className="sanctuary-pill"><strong>{d.name}</strong><span>Lv {lvl.level} · {lvl.stage.name}</span></span>
           <span className="sanctuary-hud-right">
-            <span className="sanctuary-pill"><CareIcon name="berry" />{d.starberries} berries</span>
+            <span className="sanctuary-pill"><CareIcon name="berry" />{d.starberries} Starberries</span>
             <span className="sanctuary-pill sanctuary-hud-optional"><CareIcon name="gem" />{d.essence} essence</span>
             <span className="sanctuary-pill sanctuary-hud-optional"><CareIcon name="flame" />{d.streak} streak</span>
             <span className="sanctuary-pill"><CareIcon name="heart" />{Math.round(d.bond)}% bond</span>
@@ -149,10 +159,22 @@ function SanctuarySection() {
           onMoveCeiling={(hook) => { if (selectedId) moveRoomItem(selectedId, { zone: 'ceiling', hook }); }} />
         {!editMode && (
           <div className="sanctuary-dock">
-            <p className="sanctuary-dock-note" role="status">{d.lastActionText}</p>
+            <p className="sanctuary-dock-note" role="status">
+              {d.lastActionText}
+              {showUndo && (
+                <> <button type="button" className="btn btn-sm sanctuary-undo" onClick={() => { undoCare(); setShowUndo(false); clearTimeout(undoTimer.current); }}>Undo</button></>
+              )}
+            </p>
+            {(d.starberries < 2 || d.essence < 1) && (
+              <p className="sanctuary-dock-hint">
+                {d.starberries < 1 && 'Feed needs 1 Starberry — earn them from correct answers. '}
+                {d.starberries === 1 && 'Honey Tea needs 2 Starberries. '}
+                {d.essence < 1 && 'Train needs 1 Essence — earn Essence from daily quests and streaks.'}
+              </p>
+            )}
             <div className="sanctuary-dock-row">
               {careBtns.map((b, i) => (
-                <button key={b.action} type="button" className={`sanctuary-cta ${i === 3 ? 'sanctuary-cta--primary' : ''}`} disabled={b.disabled} onClick={() => careForDragon(b.action)}>
+                <button key={b.action} type="button" className={`sanctuary-cta ${i === 3 ? 'sanctuary-cta--primary' : ''}`} disabled={b.disabled} title={b.disabled ? `${b.label} unavailable — ${b.action === 'train' ? 'needs 1 Essence' : b.action === 'treat' ? 'needs 2 Starberries' : 'needs 1 Starberry'}` : undefined} onClick={() => handleCare(b.action)}>
                   <CareIcon name={b.icon} />
                   <span className="sanctuary-cta-text"><strong>{b.label}</strong><small>{b.sub}</small></span>
                 </button>
@@ -162,7 +184,7 @@ function SanctuarySection() {
         )}
       </div>
 
-      <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap', marginBottom: 10 }}>
+      <div className="sanctuary-arrange-bar" style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap', marginBottom: 10 }}>
         <button type="button" className={`btn btn-sm ${editMode ? 'btn-primary' : ''}`} aria-pressed={editMode}
           onClick={() => { setEditMode((v) => !v); setSelectedId(null); }}>
           {editMode ? 'Done arranging' : 'Arrange furniture'}
@@ -250,6 +272,24 @@ function SanctuarySection() {
         </div>
       )}
 
+      <article className="card" style={{ marginTop: 16 }}>
+        <span className="card-tag">Haven theme</span>
+        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 8 }} role="group" aria-label="Haven themes">
+          {BANNER_THEMES.map((t) => {
+            const unlocked = unlockedThemes.includes(t.id);
+            return (
+              <button key={t.id} type="button" disabled={!unlocked} aria-pressed={state.bannerTheme === t.id}
+                className="btn btn-sm" title={unlocked ? t.tagline.split('.')[0] : `Locked — ${t.unlockHint.split('.')[0]}`}
+                style={state.bannerTheme === t.id ? { borderColor: t.accent, color: t.accent } : undefined}
+                onClick={() => setBannerTheme(t.id)}>
+                {t.name}{unlocked ? '' : ' 🔒'}
+              </button>
+            );
+          })}
+        </div>
+        <p className="muted-sm" style={{ margin: '8px 0 0' }}>{activeTheme.unlockHint} · unlock more themes by climbing leagues and finishing exams.</p>
+      </article>
+
       <DragonCarePanel showShop showCare={false} />
     </>
   );
@@ -272,7 +312,7 @@ function DragonGlance() {
           <div className="xp-bar" style={{ maxWidth: 280 }} role="progressbar" aria-label="Level progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow={Math.round(lvl.pct)}><div className="xp-fill" style={{ width: `${lvl.pct}%` }} /></div>
         </div>
         <div className="overview-status-pills">
-          <span className="tool-pill">{d.starberries} berries</span>
+          <span className="tool-pill">{d.starberries} Starberries</span>
           <span className="tool-pill">{d.essence} essence</span>
           <span className="tool-pill">Daily {d.daily?.solved ?? 0}/{d.daily?.goal ?? 5}</span>
         </div>
@@ -321,7 +361,7 @@ function AssetsDrawer() {
 export default function AppPage({ goLanding, goAbout }) {
   const state = usePrepStore((s) => s.state);
   const [, setTesterTick] = useState(0);
-  const { navigate, toggleMode, toggleAssetsDrawer } = usePrepStore.getState();
+  const { navigate, toggleMode, setMode, toggleAssetsDrawer } = usePrepStore.getState();
   const serious = state.mode === 'serious';
   const isIb = String(state.selectedTrackId || '').startsWith('ib-');
   const lvl = computeLevelInfo(state.dragon.xp, state.dragon.species);
@@ -329,6 +369,7 @@ export default function AppPage({ goLanding, goAbout }) {
   const [profileOpen, setProfileOpen] = useState(false);
   const [moreOpen, setMoreOpen] = useState(false);
   const [wizardActive, setWizardActive] = useState(false);
+  const [mobileMoreOpen, setMobileMoreOpen] = useState(false);
   const profileRef = useRef(null);
   const moreRef = useRef(null);
   const profileBtnRef = useRef(null);
@@ -382,6 +423,7 @@ export default function AppPage({ goLanding, goAbout }) {
                 )}
                 {!serious && <span className="profile-level-badge" aria-hidden="true">{lvl.level}</span>}
               </button>
+              <span className="profile-avatar-label" aria-hidden="true">Profile</span>
               {profileOpen && (
                 <div className="profile-panel" role="menu" aria-label="Your profile">
                   {serious ? (
@@ -419,7 +461,7 @@ export default function AppPage({ goLanding, goAbout }) {
                         ))}
                       </div>
                       <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginTop: 10 }}>
-                        <span className="tool-pill">{state.dragon.starberries} berries</span>
+                        <span className="tool-pill">{state.dragon.starberries} Starberries</span>
                         <span className="tool-pill">{state.dragon.essence} essence</span>
                         <span className="tool-pill">Streak {state.dragon.streak}</span>
                         <span className="tool-pill">Daily {state.dragon.daily?.solved ?? 0}/{state.dragon.daily?.goal ?? 5}</span>
@@ -475,10 +517,10 @@ export default function AppPage({ goLanding, goAbout }) {
                   onClick={() => (state.assetsDrawerOpen && state.activeAssetTab !== 'formulas' ? toggleAssetsDrawer(false) : toggleAssetsDrawer(true, 'calculator'))}>Tools</button>
               </>
             )}
-            <button type="button" className="exam-mode-toggle mode-segmented" role="switch" aria-checked={serious} aria-label="Serious Exam Mode" disabled={state.examInProgress} title={state.examInProgress ? 'Locked until you submit or leave the exam' : 'Toggle Serious Exam Mode (Alt+M)'} onClick={() => toggleMode()}>
-              <span className={`mode-seg${!serious ? ' is-active' : ''}`} aria-hidden="true">Dragon</span>
-              <span className={`mode-seg${serious ? ' is-active' : ''}`} aria-hidden="true">Serious</span>
-            </button>
+            <div className="exam-mode-toggle mode-segmented" role="group" aria-label="Exam mode">
+              <button type="button" className={`mode-seg${!serious ? ' is-active' : ''}`} aria-pressed={!serious} disabled={state.examInProgress} title={state.examInProgress ? 'Locked until you submit or leave the exam' : 'Dragon Mode (Alt+M)'} onClick={() => setMode('gamified')}>Dragon</button>
+              <button type="button" className={`mode-seg${serious ? ' is-active' : ''}`} aria-pressed={serious} disabled={state.examInProgress} title={state.examInProgress ? 'Locked until you submit or leave the exam' : 'Serious Exam Mode (Alt+M)'} onClick={() => setMode('serious')}>Serious</button>
+            </div>
           </div>
         </div>
       </header>
@@ -512,15 +554,30 @@ export default function AppPage({ goLanding, goAbout }) {
         <LegacyMount emptyOk render={renderTesterBar} wire={(root) => wireTesterBarEvents(root, () => setTesterTick((n) => n + 1))} label="Beta tester tools" />
       )}
 
-      <nav className="mobile-tabbar" style={{ gridTemplateColumns: `repeat(${visibleTabs.length}, 1fr)` }} aria-label="Quick navigation">
+      {mobileMoreOpen && (
+        <div className="mobile-more-sheet" role="menu" aria-label="More navigation">
+          <button type="button" className="mobile-more-item" onClick={() => { setMobileMoreOpen(false); navigate('league'); }}>League</button>
+          <button type="button" className="mobile-more-item" onClick={() => { setMobileMoreOpen(false); navigate('billing'); }}>Plans &amp; Tracks</button>
+          <button type="button" className="mobile-more-item" onClick={() => { setMobileMoreOpen(false); navigate('builder'); }}>Add Questions</button>
+          <button type="button" className="mobile-more-item" onClick={() => { setMobileMoreOpen(false); toggleAssetsDrawer(true, 'formulas'); }}>Formulas</button>
+          <button type="button" className="mobile-more-item" onClick={() => { setMobileMoreOpen(false); toggleAssetsDrawer(true, 'calculator'); }}>{isIb ? 'Graphing Calculator (GDC)' : 'Calculator'}</button>
+          <button type="button" className="mobile-more-item" onClick={() => { setMobileMoreOpen(false); goLanding(); }}>Landing Page</button>
+          <button type="button" className="mobile-more-item" onClick={() => { setMobileMoreOpen(false); goAbout(); }}>About Us</button>
+        </div>
+      )}
+      <nav className="mobile-tabbar" style={{ gridTemplateColumns: `repeat(${visibleTabs.length + 1}, 1fr)` }} aria-label="Quick navigation">
         {visibleTabs.map(([v, label, icon, symbol]) => (
-          <button key={v} type="button" aria-current={effectiveView === v ? 'page' : undefined} className={`tab-item ${effectiveView === v ? 'active' : ''} ${v === 'learn' ? 'tab-item-learn-pill' : ''}`} onClick={() => navigate(v)}>
+          <button key={v} type="button" aria-current={effectiveView === v ? 'page' : undefined} className={`tab-item ${effectiveView === v ? 'active' : ''} ${v === 'learn' ? 'tab-item-learn-pill' : ''}`} onClick={() => { setMobileMoreOpen(false); navigate(v); }}>
             {serious
               ? <span className="material-symbols-outlined tab-item-symbol" aria-hidden="true">{symbol}</span>
               : <img className="tab-item-icon" src={icon} alt="" aria-hidden="true" />}
             <span className="tab-item-label">{label}</span>
           </button>
         ))}
+        <button type="button" className={`tab-item ${mobileMoreOpen ? 'active' : ''}`} aria-haspopup="menu" aria-expanded={mobileMoreOpen} aria-label="More navigation" onClick={() => setMobileMoreOpen((v) => !v)}>
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8" /><circle cx="12" cy="12" r="1.8" /><circle cx="19" cy="12" r="1.8" /></svg>
+          <span className="tab-item-label">More</span>
+        </button>
       </nav>
     </div>
   );
