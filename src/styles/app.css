@@ -6084,6 +6084,220 @@ dialog.exam-confirm-dialog {
   margin: 12px 0 0;
   color: inherit;
 }
+/* ── Immersive sanctuary stage + full statistics (2026-12-11) ────────────
+   The room fills the frame edge-to-edge (no dark surround/box): HUD pills
+   and the care dock float over the room so you stay inside it. */
+.sanctuary-stage-frame {
+  position: relative;
+  margin: -22px -20px 18px;
+  overflow: hidden;
+  /* Warm wood surround (not a black box): blends with the room walls/floor
+     if the height-capped room leaves side margins on tall screens. */
+  background: radial-gradient(120% 90% at 50% 28%, #5d3d24 0%, #3a2417 60%, #241610 100%);
+}
+body[data-device="mobile"] .sanctuary-stage-frame {
+  margin: -16px -14px 16px;
+}
+.sanctuary-stage-frame .pixel-room.pixel-room-sanctuary {
+  /* Fill the frame width, but cap height so the dock stays in view without
+     scrolling on desktop; side margins show the warm wood backdrop. */
+  width: min(100%, calc((100svh - 190px) * 580 / 440));
+  max-width: none;
+  margin-inline: auto;
+  border-radius: 0;
+}
+.sanctuary-stage-frame .dragon-stage {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  border-radius: 0;
+  overflow: visible;
+}
+.sanctuary-stage-frame .dragon-stage-caption {
+  display: none;
+}
+.sanctuary-stage-frame::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  box-shadow: inset 0 0 120px rgba(10, 5, 3, 0.5);
+  z-index: 4;
+}
+.sanctuary-stage-frame.is-sleeping::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: rgba(12, 14, 38, 0.38);
+  pointer-events: none;
+  z-index: 3;
+}
+.sanctuary-hud-top {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  right: 12px;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px;
+  z-index: 6;
+  pointer-events: none;
+}
+.sanctuary-hud-right {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+.sanctuary-stage-frame .sanctuary-pill {
+  background: rgba(20, 12, 8, 0.72);
+  color: #f6e4c1;
+  border-color: rgba(246, 228, 193, 0.28);
+  backdrop-filter: blur(6px);
+  min-height: 36px;
+}
+.sanctuary-dock {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: 12px;
+  z-index: 6;
+  max-width: calc(100% - 24px);
+  background: rgba(24, 14, 10, 0.8);
+  border: 1px solid rgba(246, 228, 193, 0.22);
+  border-radius: 20px;
+  padding: 10px 12px 12px;
+  backdrop-filter: blur(8px);
+  text-align: center;
+}
+.sanctuary-dock-note {
+  margin: 0 0 8px;
+  color: #f6e4c1;
+  font-size: 0.85rem;
+}
+.sanctuary-dock-row {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+.sanctuary-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(246, 228, 193, 0.35);
+  background: rgba(38, 24, 18, 0.88);
+  color: #f6e4c1;
+  font: inherit;
+  cursor: pointer;
+  transition: transform var(--motion-fast), border-color var(--motion-fast);
+}
+.sanctuary-cta:hover:not(:disabled) {
+  transform: translateY(-1px);
+  border-color: var(--accent);
+}
+.sanctuary-cta:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.sanctuary-cta--primary {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: var(--primary-on, #24110a);
+}
+.sanctuary-cta-text {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  line-height: 1.15;
+}
+.sanctuary-cta-text small {
+  font-size: 0.68rem;
+  font-weight: 600;
+  opacity: 0.8;
+}
+@media (max-width: 640px) {
+  .sanctuary-hud-optional {
+    display: none;
+  }
+  .sanctuary-cta {
+    padding: 8px 10px;
+  }
+  /* Dock flows below the room inside the frame instead of overlaying it. */
+  .sanctuary-dock {
+    position: relative;
+    left: auto;
+    transform: none;
+    bottom: auto;
+    max-width: none;
+    margin: 0 12px 12px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sanctuary-cta {
+    transition: none;
+  }
+}
+/* Statistics charts */
+.stats-segbar {
+  display: flex;
+  height: 14px;
+  border-radius: var(--radius-full);
+  overflow: hidden;
+  border: 1px solid var(--border);
+  background: var(--bg-subtle);
+  margin-top: 14px;
+}
+.stats-bars {
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+  height: 160px;
+  padding-top: 6px;
+}
+.stats-bar-col {
+  flex: 1 1 0;
+  min-width: 0;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px;
+}
+.stats-bar {
+  width: 100%;
+  max-width: 46px;
+  min-height: 4px;
+  border-radius: 6px 6px 0 0;
+  background: var(--accent);
+}
+.stats-bar--gold {
+  background: #f0b429;
+}
+.stats-bar-val {
+  font-size: 0.72rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.stats-bar-lbl {
+  font-size: 0.68rem;
+  color: var(--text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+.stats-skills-scroll {
+  max-height: 460px;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+
 /* First-run placement wizard (onboarding): option cards + footer actions. */
 .onboard-options {
   display: grid;

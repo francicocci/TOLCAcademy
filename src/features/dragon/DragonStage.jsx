@@ -39,7 +39,7 @@ export default function DragonStage({ dragon, mode = 'gamified', sanctuary = fal
   return (
     <div>
       <div ref={ref} onClick={handleRoomClick} dangerouslySetInnerHTML={{ __html: html }} />
-      <p className="muted-sm" style={{ marginTop: 8 }}>
+      <p className="muted-sm dragon-stage-caption" style={{ marginTop: 8 }}>
         {dragon.name} · Lv {lvl.level} {lvl.stage.name} — {dragon.lastActionText}
       </p>
     </div>

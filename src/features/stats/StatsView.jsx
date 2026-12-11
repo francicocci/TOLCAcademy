@@ -1,0 +1,353 @@
+import { useMemo } from 'react';
+import usePrepStore from '../../state/usePrepStore.js';
+import { BADGE_DEFS, computeDayStreak } from '../../state/store.js';
+import { EXAM_TRACKS } from '../../data/curriculum.js';
+import { BANNER_THEMES, getUnlockedBannerThemes } from '../../data/qotd.js';
+import { computeStatsSnapshot } from '../../utils/statsAnalytics.js';
+
+const LEVEL_LABEL = { new: 'Not started', familiar: 'Learning', proficient: 'Confident', mastered: 'Mastered' };
+const LEVEL_SEG_BG = {
+  new: 'color-mix(in srgb, var(--border) 55%, transparent)',
+  familiar: 'color-mix(in srgb, var(--accent) 55%, transparent)',
+  proficient: 'var(--accent)',
+  mastered: 'var(--success)',
+};
+
+function Icon({ d }) {
+  return (
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ flex: 'none' }}>{d}</svg>
+  );
+}
+const ICON_PLAY = <path d="M7 4.5v15l13-7.5Z" fill="currentColor" stroke="none" />;
+const ICON_CLOCK = <><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3.5 2" /></>;
+const ICON_TARGET = <><circle cx="12" cy="12" r="9" /><circle cx="12" cy="12" r="5" /><circle cx="12" cy="12" r="1.2" fill="currentColor" /></>;
+const ICON_BOOK = <><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V4a2 2 0 0 0-2-2H6.5A2.5 2.5 0 0 0 4 4.5Z" /><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5" /></>;
+
+function BarChart({ items, unit, gold = false }) {
+  const max = Math.max(1, ...items.map((i) => i.value));
+  return (
+    <div className="stats-bars" role="img" aria-label={items.map((i) => `${i.label}: ${i.value}${unit}`).join(', ')}>
+      {items.map((i) => (
+        <div key={i.label} className="stats-bar-col">
+          <span className="stats-bar-val">{i.value}{unit}</span>
+          <div className={`stats-bar${gold ? ' stats-bar--gold' : ''}`} style={{ height: `${Math.max(4, (i.value / max) * 100)}%` }} />
+          <span className="stats-bar-lbl">{i.sub || i.label}</span>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+/**
+ * Statistics tab — full snapshot surface (parity with legacy StatsView):
+ * banner themes, readiness/KPIs + CTAs, mastery distribution, badges,
+ * 7-band Knowledge & Skills, How-to-Improve recommendations, difficulty
+ * accuracy, exam trend + daily activity charts, cross-exam comparison and
+ * exam score details. Every number derives from engine state via
+ * computeStatsSnapshot — nothing invented.
+ */
+export default function StatsView() {
+  const state = usePrepStore((s) => s.state);
+  const navigate = usePrepStore((s) => s.navigate);
+  const setBannerTheme = usePrepStore((s) => s.setBannerTheme);
+  const unlockedThemes = getUnlockedBannerThemes(state);
+  const activeTheme = BANNER_THEMES.find((t) => t.id === state.bannerTheme) || BANNER_THEMES[0];
+  const snap = useMemo(() => { try { return computeStatsSnapshot(state); } catch { return null; } }, [state]);
+  const earnedBadges = BADGE_DEFS.filter((b) => state.badges.includes(b.id));
+  const dayStreak = useMemo(() => { try { return computeDayStreak(state); } catch { return { days: 0 }; } }, [state]);
+
+  if (!snap) return <p className="muted-sm">Statistics could not be loaded. Your progress is safe — try reloading.</p>;
+  const ov = snap.overview;
+  const weakest = [...snap.skills].filter((s) => s.totalAttempts > 0).sort((a, b) => a.accuracyPct - b.accuracyPct)[0];
+  const levelCounts = { new: 0, familiar: 0, proficient: 0, mastered: 0 };
+  for (const s of snap.skills) levelCounts[s.masteryLevel] = (levelCounts[s.masteryLevel] || 0) + 1;
+  const diffs = snap.difficulties;
+
+  return (
+    <div className="stats-page">
+      {/* Banner theme picker (legacy header, kept) */}
+      <div style={{ borderRadius: 14, padding: '18px 20px', background: `linear-gradient(135deg, ${activeTheme.sky.join(', ')})`, color: '#fff', border: `2px solid ${activeTheme.accent}` }}>
+        <div style={{ background: 'rgba(0,0,0,0.45)', borderRadius: 10, padding: '10px 14px', marginBottom: 10 }}>
+          <span className="card-tag" style={{ color: activeTheme.accent }}>{activeTheme.tagline}</span>
+          <h3 style={{ margin: '2px 0 0', color: '#fff' }}>{activeTheme.name}</h3>
+        </div>
+        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }} role="group" aria-label="Banner themes">
+          {BANNER_THEMES.map((t) => {
+            const unlocked = unlockedThemes.includes(t.id);
+            return (
+              <button key={t.id} type="button" disabled={!unlocked} aria-pressed={state.bannerTheme === t.id}
+                className="btn btn-sm" title={unlocked ? t.tagline : `Locked — ${t.unlockHint}`}
+                style={state.bannerTheme === t.id ? { borderColor: t.accent, color: t.accent } : undefined}
+                onClick={() => setBannerTheme(t.id)}>
+                {t.name}{unlocked ? '' : ' 🔒'}
+              </button>
+            );
+          })}
+        </div>
+        <p className="muted-sm" style={{ color: 'rgba(255,255,255,0.85)', margin: '8px 0 0' }}>
+          {activeTheme.unlockHint} · unlock more themes by climbing leagues and finishing exams.
+        </p>
+      </div>
+
+      {/* Readiness headline + KPIs + CTAs */}
+      <article className="card stats-overview-card">
+        <div className="stats-overview-top">
+          <div>
+            <span className="card-tag">Readiness</span>
+            <div className="stats-headline">{ov.readinessPct}% overall</div>
+            <p className="muted-sm" style={{ margin: 0 }}>
+              {ov.examsTaken} exams finished · {Object.keys(state.mastery).length} skills attempted · {earnedBadges.length}/{BADGE_DEFS.length} badges · {dayStreak.days}-day study streak
+            </p>
+          </div>
+          <div className="stats-kpi-grid">
+            <div className="stats-kpi"><strong>{ov.examsTaken}</strong><span className="muted-sm">Exams taken</span></div>
+            <div className="stats-kpi"><strong>{ov.avgExamPct ?? ov.overallAccuracyPct ?? '—'}{ov.avgExamPct !== null || ov.overallAccuracyPct !== null ? '%' : ''}</strong><span className="muted-sm">{ov.avgExamPct !== null ? 'Avg exam score' : 'Practice accuracy'}</span></div>
+            <div className="stats-kpi"><strong>{ov.masteredCount}/{ov.totalSkills}</strong><span className="muted-sm">Skills mastered</span></div>
+            <div className="stats-kpi"><strong>{ov.totalSolved}</strong><span className="muted-sm">Questions solved</span></div>
+          </div>
+        </div>
+        {/* Mastery distribution across every skill */}
+        <div>
+          <div className="stats-segbar" role="img" aria-label={Object.entries(levelCounts).map(([k, v]) => `${LEVEL_LABEL[k]}: ${v}`).join(', ')}>
+            {Object.entries(levelCounts).map(([k, v]) => (
+              <span key={k} style={{ width: `${ov.totalSkills ? (v / ov.totalSkills) * 100 : 0}%`, background: LEVEL_SEG_BG[k] }} />
+            ))}
+          </div>
+          <div className="mastery-legend" style={{ marginTop: 8, marginBottom: 0 }}>
+            {Object.entries(levelCounts).map(([k, v]) => (
+              <span key={k} className="mastery-legend-item"><span className={`mastery-swatch mastery-swatch--${k}`} aria-hidden="true" />{LEVEL_LABEL[k]} · {v}</span>
+            ))}
+          </div>
+        </div>
+        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+          {weakest && (
+            <button type="button" className="btn btn-sm btn-primary" onClick={() => navigate('learn', { trackId: weakest.trackId, skillId: weakest.id })}>
+              <Icon d={ICON_TARGET} /> Practice weakest: {weakest.title} →
+            </button>
+          )}
+          <button type="button" className="btn btn-sm" onClick={() => navigate('exam', { trackId: state.selectedTrackId })}>
+            <Icon d={ICON_CLOCK} /> Take an exam
+          </button>
+          <button type="button" className="btn btn-sm" onClick={() => navigate('learn', { trackId: state.selectedTrackId, skillId: state.activeSkillId })}>
+            <Icon d={ICON_PLAY} /> Open Learn
+          </button>
+        </div>
+      </article>
+
+      {/* Knowledge & Skills — 7-band rows */}
+      <article className="card">
+        <div className="section-header" style={{ marginBottom: 12 }}>
+          <div>
+            <h2 className="h2" style={{ margin: 0 }}>Knowledge &amp; Skills</h2>
+            <div className="muted-sm">7-band performance across practice and exams</div>
+          </div>
+        </div>
+        <div className="stats2-skill-list stats-skills-scroll">
+          {snap.skills.map((sk) => (
+            <div key={sk.id} className="stats2-skill-row">
+              <div className="stats2-skill-main">
+                <span className="stats2-skill-track" style={{ color: sk.trackColor }}>{sk.trackName}</span>
+                <strong className="stats2-skill-title">{sk.title}</strong>
+                <span className="stats2-skill-meta">
+                  {sk.totalAttempts > 0 ? `${sk.totalAttempts} attempt${sk.totalAttempts === 1 ? '' : 's'} · ${sk.bandLabel} · ${sk.accuracyPct}%` : '0 attempts · Not started'}
+                </span>
+                <div className="cb-seg-bar stats2-seg" role="img" aria-label={`Band ${sk.band} of 7 (${sk.bandLabel})`}>
+                  {[1, 2, 3, 4, 5, 6, 7].map((n) => <span key={`${sk.id}-seg-${n}`} className={`cb-seg ${n <= sk.band ? `on ${sk.tier}` : ''}`} />)}
+                </div>
+              </div>
+              <button type="button" className="btn btn-sm btn-primary stats2-practice" onClick={() => navigate('learn', { trackId: sk.trackId, skillId: sk.id })}>
+                <Icon d={ICON_PLAY} /> Practice
+              </button>
+            </div>
+          ))}
+        </div>
+      </article>
+
+      <div className="grid-2" style={{ alignItems: 'start' }}>
+        {/* How to Improve */}
+        <article className="card">
+          <div className="section-header" style={{ marginBottom: 12 }}>
+            <div>
+              <h2 className="h2" style={{ margin: 0 }}>How to Improve</h2>
+              <div className="muted-sm">Highest-impact next steps based on your scores</div>
+            </div>
+          </div>
+          {snap.recommendations.length === 0 ? (
+            <div>
+              <p style={{ marginTop: 0 }}><strong>Great standing across current topics!</strong></p>
+              <p className="muted-sm">Run another timed simulation or add custom questions to push further.</p>
+              <button type="button" className="btn btn-sm btn-primary" onClick={() => navigate('exam', { trackId: state.selectedTrackId })}>Start an exam →</button>
+            </div>
+          ) : (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+              {snap.recommendations.map((rec) => (
+                <div key={rec.title} className="stats-rec-card">
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+                    <span className="chip">{rec.priority}</span>
+                    <button type="button" className="btn btn-sm btn-primary" onClick={() => navigate(rec.nav, { trackId: rec.trackId, skillId: rec.skillId })}>
+                      <Icon d={rec.nav === 'exam' ? ICON_CLOCK : ICON_PLAY} /> {rec.actionLabel}
+                    </button>
+                  </div>
+                  <div style={{ fontWeight: 700, marginTop: 6 }}>{rec.title}</div>
+                  <div className="muted-sm" style={{ marginTop: 2 }}>{rec.detail}</div>
+                </div>
+              ))}
+            </div>
+          )}
+        </article>
+
+        {/* Accuracy by difficulty */}
+        <article className="card">
+          <h3 className="h3" style={{ marginTop: 0 }}>Accuracy by Difficulty (Exams)</h3>
+          {['Easy', 'Medium', 'Hard'].every((k) => diffs[k].total === 0) ? (
+            <div>
+              <p className="muted-sm">Complete a timed exam to see Easy / Medium / Hard accuracy.</p>
+              <button type="button" className="btn btn-sm btn-primary" onClick={() => navigate('exam', { trackId: state.selectedTrackId })}>Start your first exam →</button>
+            </div>
+          ) : (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+              {['Easy', 'Medium', 'Hard'].map((level) => {
+                const d = diffs[level];
+                return (
+                  <div key={level}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.84rem', marginBottom: 4 }}>
+                      <span>{level}</span>
+                      <span className="mono">{d.total > 0 ? `${d.correct}/${d.total} (${d.pct}%)` : 'No items'}</span>
+                    </div>
+                    <div className="progress-track" role="progressbar" aria-label={`${level} accuracy`} aria-valuemin="0" aria-valuemax="100" aria-valuenow={d.pct ?? 0}>
+                      <div className="progress-fill" style={{ width: `${d.total > 0 ? d.pct : 0}%` }} />
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+          <h4 style={{ margin: '18px 0 8px' }}>Badges</h4>
+          <p className="muted-sm" style={{ marginTop: 0 }}>{earnedBadges.length}/{BADGE_DEFS.length} earned</p>
+          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+            {BADGE_DEFS.map((b) => (
+              <span key={b.id} className="tool-pill" title={b.desc} style={{ opacity: state.badges.includes(b.id) ? 1 : 0.45 }}>
+                {b.title}{state.badges.includes(b.id) ? ' ✓' : ''}
+              </span>
+            ))}
+          </div>
+        </article>
+      </div>
+
+      {/* Trends */}
+      <div className="grid-2">
+        <article className="card">
+          <div className="section-header" style={{ marginBottom: 10 }}>
+            <div>
+              <h2 className="h2" style={{ margin: 0 }}>Score Trend Across Exams</h2>
+              <div className="muted-sm">Percentage score trajectory over timed simulations</div>
+            </div>
+            {ov.examDeltaPct !== null && <span className={`chip ${ov.examDeltaPct >= 0 ? 'chip-mastered' : ''}`}>{ov.examDeltaPct >= 0 ? '+' : ''}{ov.examDeltaPct}%</span>}
+          </div>
+          {snap.examTrend.length === 0 ? (
+            <div>
+              <p className="muted-sm">No timed exams yet — your trend line appears here after your first simulation.</p>
+              <button type="button" className="btn btn-sm btn-primary" onClick={() => navigate('exam', { trackId: state.selectedTrackId })}>Start your first exam →</button>
+            </div>
+          ) : (
+            <BarChart items={snap.examTrend.map((e) => ({ label: `${e.trackName} ${e.dateLabel}`, sub: e.dateLabel || e.trackName, value: Math.max(0, Math.min(100, Math.round(e.pct || 0))) }))} unit="%" />
+          )}
+        </article>
+
+        <article className="card">
+          <div className="section-header" style={{ marginBottom: 10 }}>
+            <div>
+              <h2 className="h2" style={{ margin: 0 }}>General Growth &amp; Activity</h2>
+              <div className="muted-sm">Questions solved per active day (last 10)</div>
+            </div>
+            <span className="chip">{ov.totalSolved} Solved</span>
+          </div>
+          {snap.dailyGrowth.length === 0 ? (
+            <div>
+              <p className="muted-sm">No practice activity logged yet — solve a few questions and your daily rhythm will chart here.</p>
+              <button type="button" className="btn btn-sm btn-primary" onClick={() => navigate('learn', { trackId: state.selectedTrackId, skillId: state.activeSkillId })}>Solve a question →</button>
+            </div>
+          ) : (
+            <BarChart gold items={snap.dailyGrowth.map((d) => ({ label: d.label, sub: d.label, value: d.solved }))} unit="" />
+          )}
+        </article>
+      </div>
+
+      {/* Cross-exam comparison */}
+      <article className="card">
+        <div className="section-header" style={{ marginBottom: 12 }}>
+          <div>
+            <h2 className="h2" style={{ margin: 0 }}>Cross-Exam Comparison</h2>
+            <div className="muted-sm">Compare mastery, practice accuracy, and exam growth across all tracks</div>
+          </div>
+        </div>
+        <div style={{ overflowX: 'auto' }}>
+          <table className="stats-table">
+            <thead>
+              <tr><th>Track</th><th>Board</th><th>Mastery</th><th>Practice Acc</th><th>Exams</th><th>Avg Score</th><th>Growth</th><th /></tr>
+            </thead>
+            <tbody>
+              {snap.trackSummaries.map((ts) => (
+                <tr key={ts.id}>
+                  <td><span className="stats-track-dot" style={{ background: ts.color }} /><strong>{ts.shortName}</strong></td>
+                  <td><span className="chip">{ts.provider}</span></td>
+                  <td>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 8, minWidth: 110 }}>
+                      <div className="progress-track" style={{ flex: 1, height: 7 }}><div className="progress-fill" style={{ width: `${ts.masteryPct}%`, background: ts.color }} /></div>
+                      <span className="small mono">{ts.masteredCount}/{ts.totalSkills}</span>
+                    </div>
+                  </td>
+                  <td className="mono">{ts.practiceAccuracyPct !== null ? `${ts.practiceAccuracyPct}%` : '—'}</td>
+                  <td className="mono">{ts.examsTaken}</td>
+                  <td className="mono">{ts.avgExamPct !== null ? `${ts.avgExamPct}%` : '—'}</td>
+                  <td className="mono">{ts.examDeltaPct !== null ? `${ts.examDeltaPct >= 0 ? '+' : ''}${ts.examDeltaPct}%` : '—'}</td>
+                  <td style={{ textAlign: 'right', whiteSpace: 'nowrap' }}>
+                    <button type="button" className="btn btn-sm btn-primary" onClick={() => navigate('exam', { trackId: ts.id })}><Icon d={ICON_CLOCK} /> Exam</button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </article>
+
+      {/* Exam score details */}
+      <article className="card">
+        <div className="section-header" style={{ marginBottom: 12 }}>
+          <div>
+            <h2 className="h2" style={{ margin: 0 }}>Exam Score Details</h2>
+            <div className="muted-sm">Your most recent timed simulations</div>
+          </div>
+          <button type="button" className="btn btn-sm" onClick={() => navigate('exam', { trackId: state.selectedTrackId })}><Icon d={ICON_BOOK} /> New exam</button>
+        </div>
+        {snap.examsNewest.length === 0 ? (
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
+            <span className="muted-sm">No timed exams recorded yet.</span>
+            <button type="button" className="btn btn-sm btn-primary" onClick={() => navigate('exam', { trackId: state.selectedTrackId })}>Start Exam →</button>
+          </div>
+        ) : (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+            {snap.examsNewest.slice(0, 5).map((ex, i) => (
+              <div key={`${ex.dateLabel}-${ex.trackName}-${i}`} className="stats-exam-item">
+                <div className="stats-exam-row" style={{ cursor: 'default' }}>
+                  <span><strong>{ex.trackName}</strong> <span className="muted-sm">· {ex.dateLabel || ''}</span></span>
+                  <span className="mono"><strong>{ex.netScore}</strong>/{ex.maxScore}{ex.ibGrade ? ` · Band ${ex.ibGrade}` : ''}</span>
+                </div>
+                <div className="stats-exam-detail muted-sm">
+                  {ex.correctCount ?? 0} correct · {ex.wrongCount ?? 0} wrong · {ex.skippedCount ?? 0} skipped{ex.durationText ? ` · ${ex.durationText}` : ''}
+                  {ex.items?.length ? (
+                    <div className="cb-split-bar" style={{ marginTop: 8 }} role="img" aria-label={`${ex.correctCount ?? 0} correct, ${ex.wrongCount ?? 0} wrong, ${ex.skippedCount ?? 0} skipped`}>
+                      <span className="cb-split-c" style={{ width: `${((ex.correctCount || 0) / Math.max(1, ex.items.length)) * 100}%` }} />
+                      <span className="cb-split-w" style={{ width: `${((ex.wrongCount || 0) / Math.max(1, ex.items.length)) * 100}%` }} />
+                      <span className="cb-split-s" style={{ width: `${((ex.skippedCount || 0) / Math.max(1, ex.items.length)) * 100}%` }} />
+                    </div>
+                  ) : null}
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </article>
+    </div>
+  );
+}

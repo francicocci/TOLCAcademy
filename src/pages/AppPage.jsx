@@ -18,6 +18,7 @@ import ExamRunner from '../features/math/ExamRunner.jsx';
 import MathText from '../components/MathText.jsx';
 import { shuffleOptions } from '../utils/shuffleOptions.js';
 import OnboardingWizard from '../features/onboarding/OnboardingWizard.jsx';
+import StatsView from '../features/stats/StatsView.jsx';
 
 const TABS = [
   ['dashboard', 'Overview', './assets/sprites/icon-dragon-head-cut.png?v=1', 'home'],
@@ -86,10 +87,25 @@ function QotdCard() {
   );
 }
 
+const CARE_ICONS = {
+  berry: <><circle cx="12" cy="14" r="6" /><path d="M12 8c0-3 1.8-4.5 4.5-4.5C16.5 6.5 14.8 8.2 12 8Z" /><path d="M12 8c0-2-.8-3.5-2.5-4.5" /></>,
+  cup: <><path d="M4 10h13v4a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5Z" /><path d="M17 11h1.8a2.7 2.7 0 0 1 0 5.4H17" /><path d="M8 3.5c0 1.2-1 1.4-1 2.8M12 3.5c0 1.2-1 1.4-1 2.8" /></>,
+  flame: <><path d="M12 3c.9 2.8-2.2 4.3-2.2 7a4.4 4.4 0 0 0 8.8 0c0-1.6-.6-2.7-1.2-4.2-.7 1-1.3 1.4-1.9 1.2C15.8 5.2 14.7 3.8 12 3Z" /><path d="M12 21a2.4 2.4 0 0 0 2.4-2.4c0-1.6-1.2-2.4-2.4-3.6-1.2 1.2-2.4 2-2.4 3.6A2.4 2.4 0 0 0 12 21Z" /></>,
+  heart: <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z" />,
+  moon: <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />,
+  gem: <><path d="M6 3h12l4 6-10 12L2 9Z" /><path d="M2 9h20M12 21 8 9l1.5-6M12 21l4-12L14.5 3M8 9l4 12 4-12" /></>,
+};
+function CareIcon({ name }) {
+  return (
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ flex: 'none' }}>{CARE_ICONS[name]}</svg>
+  );
+}
+
 /** Sanctuary with native edit-grid (legacy SanctuaryView interaction, React-owned state). */
 function SanctuarySection() {
   const state = usePrepStore((s) => s.state);
-  const { moveRoomItem, setRoomItemOrientation, setRoomItemPalette } = usePrepStore.getState();
+  const { moveRoomItem, setRoomItemOrientation, setRoomItemPalette, careForDragon } = usePrepStore.getState();
+  const lvl = computeLevelInfo(state.dragon.xp, state.dragon.species, state.dragon.everstoneEquipped ? state.dragon.everstoneStageId : null);
   const [editMode, setEditMode] = useState(false);
   const [selectedId, setSelectedId] = useState(null);
   const [moveTarget, setMoveTarget] = useState(''); // "col,row" floor tile or ceiling hook id
@@ -97,8 +113,47 @@ function SanctuarySection() {
   const selectedDef = ROOM_DECOR_ITEMS.find((i) => i.id === selectedId);
   const placedItems = ROOM_DECOR_ITEMS.filter((i) => d.room.placedItems?.includes(i.id));
 
+  const careBtns = [
+    { action: 'feed', icon: 'berry', label: 'Feed', sub: '−1 berry', disabled: d.starberries < 1 },
+    { action: 'treat', icon: 'cup', label: 'Honey Tea', sub: '−2 berries', disabled: d.starberries < 2 },
+    { action: 'train', icon: 'flame', label: 'Train', sub: '−1 essence', disabled: d.essence < 1 },
+    { action: 'pet', icon: 'heart', label: 'Pet', sub: 'Free', disabled: false },
+    { action: 'sleep', icon: 'moon', label: d.isSleeping ? 'Wake up' : 'Sleep', sub: d.isSleeping ? 'Rise' : '+20% energy', disabled: false },
+  ];
+
   return (
     <>
+      {/* Immersive stage: the room fills the frame edge-to-edge; HUD + care
+          dock float over it so you are always inside the room with the dragon. */}
+      <div className={`sanctuary-stage-frame${d.isSleeping ? ' is-sleeping' : ''}`}>
+        <div className="sanctuary-hud-top">
+          <span className="sanctuary-pill"><strong>{d.name}</strong><span>Lv {lvl.level} · {lvl.stage.name}</span></span>
+          <span className="sanctuary-hud-right">
+            <span className="sanctuary-pill"><CareIcon name="berry" />{d.starberries}</span>
+            <span className="sanctuary-pill sanctuary-hud-optional"><CareIcon name="gem" />{d.essence}</span>
+            <span className="sanctuary-pill sanctuary-hud-optional"><CareIcon name="flame" />{d.streak}</span>
+            <span className="sanctuary-pill"><CareIcon name="heart" />{Math.round(d.bond)}%</span>
+          </span>
+        </div>
+        <DragonStage dragon={d} mode={state.mode} sanctuary editGrid={editMode} selectedItemId={selectedId}
+          onSelectItem={(id) => setSelectedId(id)}
+          onMoveFloor={(col, row) => { if (selectedId) moveRoomItem(selectedId, { zone: 'floor', col, row }); }}
+          onMoveCeiling={(hook) => { if (selectedId) moveRoomItem(selectedId, { zone: 'ceiling', hook }); }} />
+        {!editMode && (
+          <div className="sanctuary-dock">
+            <p className="sanctuary-dock-note" role="status">{d.lastActionText}</p>
+            <div className="sanctuary-dock-row">
+              {careBtns.map((b, i) => (
+                <button key={b.action} type="button" className={`sanctuary-cta ${i === 3 ? 'sanctuary-cta--primary' : ''}`} disabled={b.disabled} onClick={() => careForDragon(b.action)}>
+                  <CareIcon name={b.icon} />
+                  <span className="sanctuary-cta-text"><strong>{b.label}</strong><small>{b.sub}</small></span>
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+      </div>
+
       <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap', marginBottom: 10 }}>
         <button type="button" className={`btn btn-sm ${editMode ? 'btn-primary' : ''}`} aria-pressed={editMode}
           onClick={() => { setEditMode((v) => !v); setSelectedId(null); }}>
@@ -110,11 +165,6 @@ function SanctuarySection() {
             : 'Rearrange decor on the room grid.'}
         </span>
       </div>
-
-      <DragonStage dragon={d} mode={state.mode} sanctuary editGrid={editMode} selectedItemId={selectedId}
-        onSelectItem={(id) => setSelectedId(id)}
-        onMoveFloor={(col, row) => { if (selectedId) moveRoomItem(selectedId, { zone: 'floor', col, row }); }}
-        onMoveCeiling={(hook) => { if (selectedId) moveRoomItem(selectedId, { zone: 'ceiling', hook }); }} />
 
       {editMode && selectedDef && (
         <article className="card" style={{ marginTop: 12 }}>
@@ -215,103 +265,6 @@ function DragonGlance() {
         <button type="button" className="btn btn-sm" onClick={() => careForDragon('pet')}>Pet {d.name}</button>
       </div>
     </article>
-  );
-}
-
-function StatsView() {
-  const state = usePrepStore((s) => s.state);
-  const navigate = usePrepStore((s) => s.navigate);
-  const setBannerTheme = usePrepStore((s) => s.setBannerTheme);
-  const unlockedThemes = getUnlockedBannerThemes(state);
-  const activeTheme = BANNER_THEMES.find((t) => t.id === state.bannerTheme) || BANNER_THEMES[0];
-  const snap = useMemo(() => { try { return computeStatsSnapshot(state); } catch { return null; } }, [state]);
-
-  // Focus next (F21): weakest attempted skills first, human titles, Learn deep-links.
-  const focusNext = useMemo(() => {
-    const rows = [];
-    for (const track of EXAM_TRACKS) {
-      for (const skill of getAllSkills(track.id)) {
-        const m = state.mastery[skill.id];
-        if (m && m.attempts > 0) rows.push({ skill, track, m, acc: m.correct / m.attempts });
-      }
-    }
-    rows.sort((a, b) => a.acc - b.acc || a.m.attempts - b.m.attempts);
-    return rows.slice(0, 3);
-  }, [state.mastery]);
-
-  const earnedBadges = BADGE_DEFS.filter((b) => state.badges.includes(b.id));
-
-  return (
-    <div>
-      {/* Banner theme picker (legacy StatsView header) */}
-      <div style={{ borderRadius: 14, padding: '18px 20px', marginBottom: 16, background: `linear-gradient(135deg, ${activeTheme.sky.join(', ')})`, color: '#fff', border: `2px solid ${activeTheme.accent}` }}>
-        <div style={{ background: 'rgba(0,0,0,0.45)', borderRadius: 10, padding: '10px 14px', marginBottom: 10 }}>
-          <span className="card-tag" style={{ color: activeTheme.accent }}>{activeTheme.tagline}</span>
-          <h3 style={{ margin: '2px 0 0', color: '#fff' }}>{activeTheme.name}</h3>
-        </div>
-        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }} role="group" aria-label="Banner themes">
-          {BANNER_THEMES.map((t) => {
-            const unlocked = unlockedThemes.includes(t.id);
-            return (
-              <button key={t.id} type="button" disabled={!unlocked} aria-pressed={state.bannerTheme === t.id}
-                className="btn btn-sm" title={unlocked ? t.tagline : `Locked — ${t.unlockHint}`}
-                style={state.bannerTheme === t.id ? { borderColor: t.accent, color: t.accent } : undefined}
-                onClick={() => setBannerTheme(t.id)}>
-                {t.name}{unlocked ? '' : ' 🔒'}
-              </button>
-            );
-          })}
-        </div>
-        <p className="muted-sm" style={{ color: 'rgba(255,255,255,0.85)', margin: '8px 0 0' }}>
-          {activeTheme.unlockHint} · unlock more themes by climbing leagues and finishing exams.
-        </p>
-      </div>
-
-      <article className="card" style={{ marginBottom: 16 }}>
-        <span className="card-tag">Readiness</span>
-        <h3 style={{ marginTop: 0 }}>{snap?.readinessPct ?? '—'}% overall</h3>
-        <p className="muted-sm">
-          {state.examHistory.length} exams finished · {Object.keys(state.mastery).length} skills attempted ·{' '}
-          {earnedBadges.length}/{BADGE_DEFS.length} badges earned
-        </p>
-        <details>
-          <summary className="muted-sm" style={{ cursor: 'pointer' }}>View badges ({earnedBadges.length} earned)</summary>
-          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 8 }}>
-            {BADGE_DEFS.map((b) => (
-              <span key={b.id} className="tool-pill" title={b.desc} style={{ opacity: state.badges.includes(b.id) ? 1 : 0.45 }}>
-                {b.title}{state.badges.includes(b.id) ? ' ✓' : ''}
-              </span>
-            ))}
-          </div>
-        </details>
-      </article>
-
-      <article className="card" style={{ marginBottom: 16 }}>
-        <span className="card-tag">Focus next — weakest topics first</span>
-        {focusNext.length === 0 ? (
-          <p className="muted-sm">No practice yet — solve a question in Learn and your weakest topics will appear here.</p>
-        ) : (
-          <ul className="clean-list">
-            {focusNext.map(({ skill, track, m, acc }) => (
-              <li key={skill.id}>
-                <strong>{skill.title}</strong> ({track.shortName}) — {Math.round(acc * 100)}% · {{ new: 'Not started', familiar: 'Learning', proficient: 'Confident', mastered: 'Mastered' }[m.level] || m.level}{' '}
-                <button type="button" className="btn btn-sm" onClick={() => navigate('learn', { trackId: track.id, skillId: skill.id })}>Practice →</button>
-              </li>
-            ))}
-          </ul>
-        )}
-        {state.examHistory.length > 0 && (
-          <>
-            <h4>Recent exams</h4>
-            <ul className="clean-list">
-              {state.examHistory.slice(0, 3).map((ex, i) => (
-                <li key={i}>{ex.dateLabel || ''} · {ex.trackName} · net {ex.netScore}/{ex.maxScore} ({ex.durationText})</li>
-              ))}
-            </ul>
-          </>
-        )}
-      </article>
-    </div>
   );
 }
 
