@@ -5816,3 +5816,11 @@ body[data-mode="serious"] .stats2-chip-primary {
   border-radius: var(--radius-full);
   flex-shrink: 0;
 }
+
+/* Impeccable polish (F25): on phones the header keeps only brand + mode switch;
+   Formulas/Tools live in the exam toolbar instead of the thumb-hostile top header. */
+@media (max-width: 768px) {
+  .header-actions .asset-trigger-btn {
+    display: none;
+  }
+}

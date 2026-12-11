@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import MathText from '../../components/MathText.jsx';
 import usePrepStore from '../../state/usePrepStore.js';
 
@@ -10,12 +10,13 @@ const LETTERS = ['A', 'B', 'C', 'D', 'E', 'F'];
  * + Starberries/Essence on a hit, daily-goal bonus, badges, mastery boxes)
  * behave exactly as in the vanilla app.
  */
-export default function MathQuestionCard({ question, trackId, onNext }) {
+export default function MathQuestionCard({ question, trackId, onNext, onAnswered, skillTitle }) {
   const recordPracticeAttempt = usePrepStore((s) => s.recordPracticeAttempt);
   const dragon = usePrepStore((s) => s.state.dragon);
   const [picked, setPicked] = useState(null);
   const [hintsUsed, setHintsUsed] = useState(0);
   const [showHint, setShowHint] = useState(false);
+  const totalHints = question?.hints?.length || 0;
   if (!question) return null;
   const correct = picked !== null && picked === question.correctIndex;
 
@@ -29,13 +30,29 @@ export default function MathQuestionCard({ question, trackId, onNext }) {
       usedHints: hintsUsed,
       trackId: trackId || question.trackId,
     });
+    onAnswered?.(idx === question.correctIndex);
   };
+
+  // Keyboard: A–F to answer, Enter for Next (F24).
+  useEffect(() => {
+    const onKey = (e) => {
+      if (e.target?.tagName === 'INPUT' || e.target?.tagName === 'SELECT' || e.target?.tagName === 'TEXTAREA') return;
+      const k = e.key.toUpperCase();
+      if (picked === null && k >= 'A' && k <= 'F') {
+        const idx = k.charCodeAt(0) - 65;
+        if (idx < question.options.length) choose(idx);
+      } else if (picked !== null && e.key === 'Enter' && onNext) {
+        onNext();
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  });
 
   return (
     <article className="card">
       <div style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: 8 }}>
-        <span className="card-tag">{question.difficulty} · ~{question.estSeconds}s · {question.skillId}</span>
-        <span className="muted-sm">🍓 {dragon.starberries} · {dragon.xp} XP · 🔥 {dragon.streak}</span>
+        <span className="card-tag">{question.difficulty} · ~{question.estSeconds}s{skillTitle ? ` · ${skillTitle}` : ''}</span>
       </div>
       <MathText as="p" style={{ fontSize: '1.05rem' }}>{question.prompt}</MathText>
       <div className="options-grid" style={{ marginTop: 10 }}>
@@ -51,9 +68,9 @@ export default function MathQuestionCard({ question, trackId, onNext }) {
           );
         })}
       </div>
-      {picked === null && question.hints?.length > 0 && (
+      {picked === null && totalHints > 0 && hintsUsed < totalHints && (
         <button type="button" className="btn btn-sm" onClick={() => { setShowHint(true); setHintsUsed((n) => n + 1); }}>
-          Hint (−5 XP each)
+          Hint {hintsUsed + 1} of {totalHints} · −5 XP
         </button>
       )}
       {showHint && picked === null && <p className="muted-sm"><MathText>{question.hints[Math.min(hintsUsed - 1, question.hints.length - 1)]}</MathText></p>}

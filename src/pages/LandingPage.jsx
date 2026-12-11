@@ -19,7 +19,7 @@ export function ExamModeSwitch({ compact = false }) {
   return (
     <button type="button" className="lp-exam-switch" role="switch" aria-checked={serious}
       title="Switch between Dragon Mode and Serious Exam Mode (Alt+M)" onClick={() => toggleMode()}>
-      <span>Exam Mode</span>
+      <span>{serious ? 'Serious' : 'Dragon'}</span>
       <span className="lp-switch-track" aria-hidden="true"><span className="lp-switch-thumb" /></span>
       <span className="lp-switch-state">{serious ? 'ON' : 'OFF'}</span>
     </button>
@@ -39,6 +39,11 @@ export default function LandingPage({ goApp, goAbout }) {
   const carTimer = useRef(null);
 
   useEffect(() => document.body.setAttribute('data-theme', serious ? 'serious' : 'gamified'), [serious]);
+  useEffect(() => {
+    const onKey = (e) => { if (e.key === 'Escape' && inqOpen) setInqOpen(false); };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [inqOpen]);
   useEffect(() => onInstallAvailability(setInstallable), []);
   useEffect(() => {
     const els = document.querySelectorAll('.reveal');

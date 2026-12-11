@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import usePrepStore from '../state/usePrepStore.js';
 import { computeLevelInfo, BADGE_DEFS } from '../state/store.js';
+import { EXAM_TRACKS, getAllSkills } from '../data/curriculum.js';
 import { getQuestionOfTheDay, qotdCompletedToday } from '../data/qotd.js';
 import { computeStatsSnapshot } from '../utils/statsAnalytics.js';
 import { renderAssetsDrawer, wireAssetsEvents } from '../components/AssetsDrawer.js';
@@ -82,7 +83,24 @@ function DragonGlance() {
 
 function StatsView() {
   const state = usePrepStore((s) => s.state);
+  const navigate = usePrepStore((s) => s.navigate);
   const snap = useMemo(() => { try { return computeStatsSnapshot(state); } catch { return null; } }, [state]);
+
+  // Focus next (F21): weakest attempted skills first, human titles, Learn deep-links.
+  const focusNext = useMemo(() => {
+    const rows = [];
+    for (const track of EXAM_TRACKS) {
+      for (const skill of getAllSkills(track.id)) {
+        const m = state.mastery[skill.id];
+        if (m && m.attempts > 0) rows.push({ skill, track, m, acc: m.correct / m.attempts });
+      }
+    }
+    rows.sort((a, b) => a.acc - b.acc || a.m.attempts - b.m.attempts);
+    return rows.slice(0, 3);
+  }, [state.mastery]);
+
+  const earnedBadges = BADGE_DEFS.filter((b) => state.badges.includes(b.id));
+
   return (
     <div>
       <article className="card" style={{ marginBottom: 16 }}>
@@ -90,29 +108,39 @@ function StatsView() {
         <h3 style={{ marginTop: 0 }}>{snap?.readinessPct ?? '—'}% overall</h3>
         <p className="muted-sm">
           {state.examHistory.length} exams finished · {Object.keys(state.mastery).length} skills attempted ·{' '}
-          {state.badges.length}/{BADGE_DEFS.length} badges
+          {earnedBadges.length}/{BADGE_DEFS.length} badges earned
         </p>
-        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-          {BADGE_DEFS.map((b) => (
-            <span key={b.id} className="tool-pill" title={b.desc} style={{ opacity: state.badges.includes(b.id) ? 1 : 0.45 }}>
-              {state.badges.includes(b.id) ? '🏅' : '○'} {b.title}
-            </span>
-          ))}
-        </div>
+        <details>
+          <summary className="muted-sm" style={{ cursor: 'pointer' }}>View badges ({earnedBadges.length} earned)</summary>
+          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 8 }}>
+            {BADGE_DEFS.map((b) => (
+              <span key={b.id} className="tool-pill" title={b.desc} style={{ opacity: state.badges.includes(b.id) ? 1 : 0.45 }}>
+                {b.title}{state.badges.includes(b.id) ? ' ✓' : ''}
+              </span>
+            ))}
+          </div>
+        </details>
       </article>
-      <article className="card">
-        <span className="card-tag">Mastery by skill</span>
-        {Object.entries(state.mastery).length === 0 && <p className="muted-sm">No practice yet — solve a question in Learn to start your Mastery Boxes.</p>}
-        <ul className="clean-list">
-          {Object.entries(state.mastery).map(([skillId, m]) => (
-            <li key={skillId}><strong>{skillId}</strong> — {m.level} · {m.correct}/{m.attempts} correct</li>
-          ))}
-        </ul>
+
+      <article className="card" style={{ marginBottom: 16 }}>
+        <span className="card-tag">Focus next — weakest topics first</span>
+        {focusNext.length === 0 ? (
+          <p className="muted-sm">No practice yet — solve a question in Learn and your weakest topics will appear here.</p>
+        ) : (
+          <ul className="clean-list">
+            {focusNext.map(({ skill, track, m, acc }) => (
+              <li key={skill.id}>
+                <strong>{skill.title}</strong> ({track.shortName}) — {Math.round(acc * 100)}% · {m.level}{' '}
+                <button type="button" className="btn btn-sm" onClick={() => navigate('learn', { trackId: track.id, skillId: skill.id })}>Practice →</button>
+              </li>
+            ))}
+          </ul>
+        )}
         {state.examHistory.length > 0 && (
           <>
             <h4>Recent exams</h4>
             <ul className="clean-list">
-              {state.examHistory.slice(0, 5).map((ex, i) => (
+              {state.examHistory.slice(0, 3).map((ex, i) => (
                 <li key={i}>{ex.dateLabel || ''} · {ex.trackName} · net {ex.netScore}/{ex.maxScore} ({ex.durationText})</li>
               ))}
             </ul>
@@ -184,7 +212,6 @@ export default function AppPage({ goLanding, goAbout }) {
                 <button type="button" className="nav-more-item" onClick={goLanding}>Landing Page</button>
                 <button type="button" className="nav-more-item" onClick={goAbout}>About Us</button>
                 <button type="button" className="nav-more-item" onClick={() => navigate('league')}>League</button>
-                <span className="nav-more-item muted-sm">Plans &amp; Question Builder — see docs/MIGRATION.md parity list</span>
               </div>
             </details>
           </nav>
@@ -195,7 +222,7 @@ export default function AppPage({ goLanding, goAbout }) {
               title={isIb ? 'Graphing Calculator (GDC)' : 'Calculator'}
               onClick={() => (state.assetsDrawerOpen && state.activeAssetTab !== 'formulas' ? toggleAssetsDrawer(false) : toggleAssetsDrawer(true, 'calculator'))}>Tools</button>
             <button type="button" className={`exam-mode-toggle ${serious ? 'is-on' : ''}`} role="switch" aria-checked={serious} title="Toggle Serious Exam Mode (Alt+M)" onClick={() => toggleMode()}>
-              <span className="exam-toggle-label">Exam Mode</span>
+              <span className="exam-toggle-label">{serious ? 'Serious' : 'Dragon'}</span>
               <span className="exam-toggle-track" aria-hidden="true"><span className="exam-toggle-thumb" /></span>
               <span className="exam-toggle-state">{serious ? 'ON' : 'OFF'}</span>
             </button>

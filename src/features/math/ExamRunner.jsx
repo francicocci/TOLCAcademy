@@ -17,6 +17,7 @@ export default function ExamRunner() {
   const state = usePrepStore((s) => s.state);
   const completeExam = usePrepStore((s) => s.completeExam);
   const navigate = usePrepStore((s) => s.navigate);
+  const toggleAssetsDrawer = usePrepStore((s) => s.toggleAssetsDrawer);
   const [trackId, setTrackId] = useState(state.selectedTrackId);
   const [phase, setPhase] = useState('brief'); // brief | exam | confirm | result
   const [qIndex, setQIndex] = useState(0);
@@ -106,6 +107,22 @@ export default function ExamRunner() {
   };
 
   const fmt = (s) => `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
+
+  // Keyboard: A–F to answer the current question (F24).
+  useEffect(() => {
+    if (phase !== 'exam') return undefined;
+    const onKey = (e) => {
+      if (e.target?.tagName === 'INPUT' || e.target?.tagName === 'SELECT' || e.target?.tagName === 'TEXTAREA') return;
+      const k = e.key.toUpperCase();
+      if (k >= 'A' && k <= 'F') {
+        const idx = k.charCodeAt(0) - 65;
+        const cur = questions[qIndex];
+        if (cur && idx < cur.options.length) setAnswers((a) => ({ ...a, [qIndex]: idx }));
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [phase, qIndex, questions]);
   const firstSkipped = questions.findIndex((_, i) => answers[i] === undefined);
 
   if (phase === 'brief') {
@@ -204,6 +221,8 @@ export default function ExamRunner() {
           ? <button type="button" className="btn btn-sm" onClick={() => setQIndex((i) => i + 1)}>Next →</button>
           : <button type="button" className="btn btn-sm btn-primary" onClick={() => setPhase('confirm')}>Review &amp; submit</button>}
         <span className="muted-sm" style={{ alignSelf: 'center' }}>{answeredCount}/{questions.length} answered · autosaved</span>
+        <button type="button" className="btn btn-sm" onClick={() => toggleAssetsDrawer(true, 'formulas')}>Formulas</button>
+        <button type="button" className="btn btn-sm" onClick={() => toggleAssetsDrawer(true, 'calculator')}>Tools</button>
         <button type="button" className="btn btn-sm" style={{ marginLeft: 'auto' }} onClick={abandon}>Leave exam</button>
       </div>
 
