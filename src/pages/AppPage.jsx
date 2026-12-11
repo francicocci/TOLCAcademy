@@ -2,7 +2,8 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import usePrepStore from '../state/usePrepStore.js';
 import { computeLevelInfo, BADGE_DEFS } from '../state/store.js';
 import { EXAM_TRACKS, getAllSkills } from '../data/curriculum.js';
-import { getQuestionOfTheDay, qotdCompletedToday } from '../data/qotd.js';
+import { getQuestionOfTheDay, qotdCompletedToday, BANNER_THEMES, getUnlockedBannerThemes } from '../data/qotd.js';
+import { ROOM_DECOR_ITEMS, OBJECT_PALETTES, OBJECT_ORIENTATIONS } from '../state/store.js';
 import { computeStatsSnapshot } from '../utils/statsAnalytics.js';
 import { renderAssetsDrawer, wireAssetsEvents } from '../components/AssetsDrawer.js';
 import { renderLeagueView } from '../components/LeagueView.js';
@@ -71,6 +72,69 @@ function QotdCard() {
   );
 }
 
+/** Sanctuary with native edit-grid (legacy SanctuaryView interaction, React-owned state). */
+function SanctuarySection() {
+  const state = usePrepStore((s) => s.state);
+  const { moveRoomItem, setRoomItemOrientation, setRoomItemPalette } = usePrepStore.getState();
+  const [editMode, setEditMode] = useState(false);
+  const [selectedId, setSelectedId] = useState(null);
+  const d = state.dragon;
+  const selectedDef = ROOM_DECOR_ITEMS.find((i) => i.id === selectedId);
+  const placedItems = ROOM_DECOR_ITEMS.filter((i) => d.room.placedItems?.includes(i.id));
+
+  return (
+    <>
+      <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap', marginBottom: 10 }}>
+        <button type="button" className={`btn btn-sm ${editMode ? 'btn-primary' : ''}`} aria-pressed={editMode}
+          onClick={() => { setEditMode((v) => !v); setSelectedId(null); }}>
+          {editMode ? 'Done arranging' : 'Arrange furniture'}
+        </button>
+        <span className="muted-sm">
+          {editMode
+            ? (selectedDef ? `${selectedDef.name} selected — tap a highlighted floor tile or ceiling hook to move it.` : 'Tap a piece of furniture in the room to select it.')
+            : 'Rearrange decor on the room grid.'}
+        </span>
+      </div>
+
+      <DragonStage dragon={d} mode={state.mode} sanctuary editGrid={editMode} selectedItemId={selectedId}
+        onSelectItem={(id) => setSelectedId(id)}
+        onMoveFloor={(col, row) => { if (selectedId) moveRoomItem(selectedId, { zone: 'floor', col, row }); }}
+        onMoveCeiling={(hook) => { if (selectedId) moveRoomItem(selectedId, { zone: 'ceiling', hook }); }} />
+
+      {editMode && selectedDef && (
+        <article className="card" style={{ marginTop: 12 }}>
+          <span className="card-tag">Selected furniture</span>
+          <h3 style={{ marginTop: 0 }}>{selectedDef.name}</h3>
+          <p className="muted-sm">{selectedDef.desc}</p>
+          {selectedDef.wallHugging && (
+            <p style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
+              <span className="muted-sm">Facing:</span>
+              {OBJECT_ORIENTATIONS.map((o) => (
+                <button key={o.id} type="button" className={`btn btn-sm ${(d.room.orientations?.[selectedDef.id] || 'se') === o.id ? 'btn-primary' : ''}`}
+                  onClick={() => setRoomItemOrientation(selectedDef.id, o.id)}>{o.label}</button>
+              ))}
+            </p>
+          )}
+          <label className="muted-sm">Colour palette{' '}
+            <select className="lp-select" style={{ width: 'auto' }} value={d.room.palettes?.[selectedDef.id] || 'default'}
+              onChange={(e) => setRoomItemPalette(selectedDef.id, e.target.value)}>
+              {OBJECT_PALETTES.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
+            </select>
+          </label>
+        </article>
+      )}
+
+      {editMode && !selectedDef && (
+        <p className="muted-sm" style={{ marginTop: 8 }}>
+          Placed items: {placedItems.map((i) => i.name).join(' · ') || 'none yet — buy decor below.'}
+        </p>
+      )}
+
+      <DragonCarePanel showShop />
+    </>
+  );
+}
+
 /** Slim dragon glance for Overview (distilled F17): status only — care/shop live in Sanctuary. */
 function DragonGlance() {
   const state = usePrepStore((s) => s.state);
@@ -105,6 +169,9 @@ function DragonGlance() {
 function StatsView() {
   const state = usePrepStore((s) => s.state);
   const navigate = usePrepStore((s) => s.navigate);
+  const setBannerTheme = usePrepStore((s) => s.setBannerTheme);
+  const unlockedThemes = getUnlockedBannerThemes(state);
+  const activeTheme = BANNER_THEMES.find((t) => t.id === state.bannerTheme) || BANNER_THEMES[0];
   const snap = useMemo(() => { try { return computeStatsSnapshot(state); } catch { return null; } }, [state]);
 
   // Focus next (F21): weakest attempted skills first, human titles, Learn deep-links.
@@ -124,6 +191,28 @@ function StatsView() {
 
   return (
     <div>
+      {/* Banner theme picker (legacy StatsView header) */}
+      <div style={{ borderRadius: 14, padding: '18px 20px', marginBottom: 16, background: `linear-gradient(135deg, ${activeTheme.sky.join(', ')})`, color: '#fff', border: `2px solid ${activeTheme.accent}` }}>
+        <span className="card-tag" style={{ color: activeTheme.accent }}>{activeTheme.tagline}</span>
+        <h3 style={{ margin: '2px 0 8px', color: '#fff' }}>{activeTheme.name}</h3>
+        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }} role="group" aria-label="Banner themes">
+          {BANNER_THEMES.map((t) => {
+            const unlocked = unlockedThemes.includes(t.id);
+            return (
+              <button key={t.id} type="button" disabled={!unlocked} aria-pressed={state.bannerTheme === t.id}
+                className="btn btn-sm" title={unlocked ? t.tagline : `Locked — ${t.unlockHint}`}
+                style={state.bannerTheme === t.id ? { borderColor: t.accent, color: t.accent } : undefined}
+                onClick={() => setBannerTheme(t.id)}>
+                {t.name}{unlocked ? '' : ' 🔒'}
+              </button>
+            );
+          })}
+        </div>
+        <p className="muted-sm" style={{ color: 'rgba(255,255,255,0.85)', margin: '8px 0 0' }}>
+          {activeTheme.unlockHint} · unlock more themes by climbing leagues and finishing exams.
+        </p>
+      </div>
+
       <article className="card" style={{ marginBottom: 16 }}>
         <span className="card-tag">Readiness</span>
         <h3 style={{ marginTop: 0 }}>{snap?.readinessPct ?? '—'}% overall</h3>
@@ -282,12 +371,7 @@ export default function AppPage({ goLanding, goAbout }) {
             </>
           )}
           {effectiveView === 'learn' && <LearnView />}
-          {effectiveView === 'sanctuary' && !serious && (
-            <>
-              <DragonStage dragon={state.dragon} mode={state.mode} sanctuary />
-              <DragonCarePanel showShop />
-            </>
-          )}
+          {effectiveView === 'sanctuary' && !serious && <SanctuarySection />}
           {effectiveView === 'exam' && <ExamRunner />}
           {effectiveView === 'stats' && <StatsView />}
           {effectiveView === 'league' && <LegacyLeague />}

@@ -9,21 +9,36 @@ import { computeLevelInfo } from '../../state/store.js';
  * React owns everything around it (stats, care, shop); the room interior
  * migrates to pure JSX incrementally (see docs/MIGRATION.md parity list).
  */
-export default function DragonStage({ dragon, mode = 'gamified', sanctuary = false }) {
+export default function DragonStage({ dragon, mode = 'gamified', sanctuary = false, editGrid = false, selectedItemId = null, onSelectItem, onMoveFloor, onMoveCeiling }) {
   const ref = useRef(null);
   const lvl = computeLevelInfo(dragon.xp, dragon.species, dragon.everstoneEquipped ? dragon.everstoneStageId : null);
-  const html = renderDragonRoom(dragon, { sanctuary, featured: !sanctuary, previewStage: dragon.previewStage });
+  const html = renderDragonRoom(dragon, { sanctuary, featured: !sanctuary, previewStage: dragon.previewStage, editGrid, selectedItemId });
 
   useEffect(() => {
     if (!ref.current || mode === 'serious') return undefined;
     wireDragonRoomAnimations(ref.current, { isSerious: mode === 'serious' });
     return undefined;
-  }, [mode, dragon.xp, dragon.isSleeping, dragon.lastReaction?.ts]);
+  }, [mode, dragon.xp, dragon.isSleeping, dragon.lastReaction?.ts, editGrid, selectedItemId]);
+
+  // Edit-grid clicks (legacy data attributes): select furniture, then tap a tile to move it.
+  const handleRoomClick = (e) => {
+    if (!editGrid) return;
+    const sel = e.target.closest?.('[data-select-room-item]');
+    if (sel) { onSelectItem?.(sel.dataset.selectRoomItem); return; }
+    const floor = e.target.closest?.('[data-grid-floor]');
+    if (floor) {
+      const [col, row] = floor.dataset.gridFloor.split(',').map(Number);
+      onMoveFloor?.(col, row);
+      return;
+    }
+    const ceil = e.target.closest?.('[data-grid-ceiling]');
+    if (ceil) onMoveCeiling?.(ceil.dataset.gridCeiling);
+  };
 
   if (mode === 'serious') return null; // Exam Mode hides all dragon visuals (legacy rule).
   return (
     <div>
-      <div ref={ref} dangerouslySetInnerHTML={{ __html: html }} />
+      <div ref={ref} onClick={handleRoomClick} dangerouslySetInnerHTML={{ __html: html }} />
       <p className="muted-sm" style={{ marginTop: 8 }}>
         {dragon.name} · Lv {lvl.level} {lvl.stage.name} — {dragon.lastActionText}
       </p>
