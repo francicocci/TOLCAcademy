@@ -115,8 +115,7 @@ export default function StatsView() {
       <article className="card">
         <div className="section-header" style={{ marginBottom: 12 }}>
           <div>
-            <h2 className="h2" style={{ margin: 0 }}>Knowledge &amp; Skills</h2>
-            <div className="muted-sm">Skill-by-skill accuracy — bands 6–7 ≈ Confident/Mastered in Learn</div>
+            <h2 className="h2" style={{ margin: 0 }} title="Skill-by-skill accuracy. Bands 6–7 ≈ Confident/Mastered in Learn.">Knowledge &amp; Skills</h2>
           </div>
         </div>
         <div className="stats2-skill-list stats-skills-scroll">
@@ -145,28 +144,25 @@ export default function StatsView() {
         <article className="card">
           <div className="section-header" style={{ marginBottom: 12 }}>
             <div>
-              <h2 className="h2" style={{ margin: 0 }}>How to Improve</h2>
-              <div className="muted-sm">Highest-impact next steps based on your scores</div>
+              <h2 className="h2" style={{ margin: 0 }} title="Highest-impact next steps based on your scores.">How to Improve</h2>
             </div>
           </div>
           {snap.recommendations.length === 0 ? (
             <div>
               <p style={{ marginTop: 0 }}><strong>Great standing across current topics!</strong></p>
-              <p className="muted-sm">Run another timed simulation or add custom questions to push further.</p>
-              <button type="button" className="btn btn-sm btn-primary" onClick={() => navigate('exam', { trackId: state.selectedTrackId })}>Start an exam →</button>
+              <button type="button" className="btn btn-sm btn-primary" title="Run another timed simulation or add custom questions to push further." onClick={() => navigate('exam', { trackId: state.selectedTrackId })}>Start an exam →</button>
             </div>
           ) : (
             <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
               {snap.recommendations.map((rec) => (
-                <div key={rec.title} className="stats-rec-card">
+                <div key={rec.title} className="stats-rec-card" title={rec.detail}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
                     <span className="chip">{rec.priority}</span>
                     <button type="button" className="btn btn-sm btn-primary" onClick={() => navigate(rec.nav, { trackId: rec.trackId, skillId: rec.skillId })}>
                       <Icon d={rec.nav === 'exam' ? ICON_CLOCK : ICON_PLAY} /> {rec.actionLabel}
                     </button>
                   </div>
-                  <div style={{ fontWeight: 700, marginTop: 6 }}>{rec.title}</div>
-                  <div className="muted-sm clamp-2" style={{ marginTop: 2 }} title={rec.detail}>{rec.detail}</div>
+                  <div style={{ fontWeight: 700, marginTop: 6 }} title={rec.detail}>{rec.title}</div>
                 </div>
               ))}
             </div>
@@ -179,8 +175,7 @@ export default function StatsView() {
           <h2 className="h3" style={{ marginTop: 0 }}>Accuracy by Difficulty (Exams)</h2>
           {['Easy', 'Medium', 'Hard'].every((k) => diffs[k].total === 0) ? (
             <div>
-              <p className="muted-sm">Complete a timed exam to see Easy / Medium / Hard accuracy.</p>
-              <button type="button" className="btn btn-sm btn-primary" onClick={() => navigate('exam', { trackId: state.selectedTrackId })}>Start your first exam →</button>
+              <button type="button" className="btn btn-sm btn-primary" title="Complete a timed exam to see Easy / Medium / Hard accuracy." onClick={() => navigate('exam', { trackId: state.selectedTrackId })}>Start your first exam →</button>
             </div>
           ) : (
             <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
@@ -219,15 +214,13 @@ export default function StatsView() {
         <article className="card">
           <div className="section-header" style={{ marginBottom: 10 }}>
             <div>
-              <h2 className="h2" style={{ margin: 0 }}>Score Trend Across Exams</h2>
-              <div className="muted-sm">Percentage score trajectory over timed simulations</div>
+              <h2 className="h2" style={{ margin: 0 }} title="Percentage score trajectory over timed simulations.">Score Trend Across Exams</h2>
             </div>
             {ov.examDeltaPct !== null && <span className={`chip ${ov.examDeltaPct >= 0 ? 'chip-mastered' : ''}`}>{ov.examDeltaPct >= 0 ? '+' : ''}{ov.examDeltaPct}%</span>}
           </div>
           {snap.examTrend.length === 0 ? (
             <div>
-              <p className="muted-sm">No timed exams yet — your trend line appears here after your first simulation.</p>
-              <button type="button" className="btn btn-sm btn-primary" onClick={() => navigate('exam', { trackId: state.selectedTrackId })}>Start your first exam →</button>
+              <button type="button" className="btn btn-sm btn-primary" title="Your trend line appears here after your first simulation." onClick={() => navigate('exam', { trackId: state.selectedTrackId })}>Start your first exam →</button>
             </div>
           ) : (
             <BarChart items={snap.examTrend.map((e) => ({ label: `${e.trackName} ${e.dateLabel}`, sub: e.dateLabel || e.trackName, value: Math.max(0, Math.min(100, Math.round(e.pct || 0))) }))} unit="%" />
@@ -237,15 +230,13 @@ export default function StatsView() {
         <article className="card">
           <div className="section-header" style={{ marginBottom: 10 }}>
             <div>
-              <h2 className="h2" style={{ margin: 0 }}>General Growth &amp; Activity</h2>
-              <div className="muted-sm">Questions solved per active day (last 10)</div>
+              <h2 className="h2" style={{ margin: 0 }} title="Questions solved per active day (last 10).">General Growth &amp; Activity</h2>
             </div>
             <span className="chip">{ov.totalSolved} Solved</span>
           </div>
           {snap.dailyGrowth.length === 0 ? (
             <div>
-              <p className="muted-sm">No practice activity logged yet — solve a few questions and your daily rhythm will chart here.</p>
-              <button type="button" className="btn btn-sm btn-primary" onClick={() => navigate('learn', { trackId: state.selectedTrackId, skillId: state.activeSkillId })}>Solve a question →</button>
+              <button type="button" className="btn btn-sm btn-primary" title="Your daily rhythm charts here after you solve a few questions." onClick={() => navigate('learn', { trackId: state.selectedTrackId, skillId: state.activeSkillId })}>Solve a question →</button>
             </div>
           ) : (
             <BarChart gold items={snap.dailyGrowth.map((d) => ({ label: d.label, sub: d.label, value: d.solved }))} unit="" />
@@ -257,8 +248,7 @@ export default function StatsView() {
       <article className="card">
         <div className="section-header" style={{ marginBottom: 12 }}>
           <div>
-            <h2 className="h2" style={{ margin: 0 }}>Cross-Exam Comparison</h2>
-            <div className="muted-sm">Compare mastery, practice accuracy, and exam growth across all tracks</div>
+            <h2 className="h2" style={{ margin: 0 }} title="Compare mastery, practice accuracy, and exam growth across all tracks.">Cross-Exam Comparison</h2>
           </div>
         </div>
         <details className="stats-disclosure"><summary>Show comparison table</summary>
@@ -297,8 +287,7 @@ export default function StatsView() {
       <article className="card">
         <div className="section-header" style={{ marginBottom: 12 }}>
           <div>
-            <h2 className="h2" style={{ margin: 0 }}>Exam Score Details</h2>
-            <div className="muted-sm">Your most recent timed simulations</div>
+            <h2 className="h2" style={{ margin: 0 }} title="Your most recent timed simulations.">Exam Score Details</h2>
           </div>
           <button type="button" className="btn btn-sm" onClick={() => navigate('exam', { trackId: state.selectedTrackId })}><Icon d={ICON_BOOK} /> New exam</button>
         </div>
@@ -336,8 +325,7 @@ export default function StatsView() {
       {/* Share diagnostic with a tutor */}
       <article className="card">
         <span className="card-tag">Share with your tutor</span>
-        <h2 className="h2" style={{ margin: '0 0 6px' }}>Send this snapshot to your tutor</h2>
-        <p className="muted-sm" style={{ marginTop: 0 }}>Readiness, weakest topics, badges, and recent exams — copy it or email it so lesson time goes straight to the gaps.</p>
+        <h2 className="h2" style={{ margin: '0 0 6px' }} title="Readiness, weakest topics, badges, and recent exams — copy it or email it so lesson time goes straight to the gaps.">Send this snapshot to your tutor</h2>
         <DiagnosticExport state={state} snap={snap} />
       </article>
       </>)}
@@ -356,8 +344,8 @@ function DiagnosticExport({ state, snap }) {
     `Recent exams: ${snap.examsNewest.slice(0, 3).map((ex) => `${ex.trackName} ${ex.netScore}/${ex.maxScore}`).join('; ') || 'none yet'}`,
   ].join('\n');
   const copy = async () => {
-    try { await navigator.clipboard.writeText(summary); setStatus('Copied — paste it into any message to your tutor.'); }
-    catch { setStatus('Copy was blocked by the browser — use “Email to tutor” instead.'); }
+    try { await navigator.clipboard.writeText(summary); setStatus('Copied. Paste it anywhere.'); }
+    catch { setStatus('Copy blocked — use Email to tutor instead.'); }
   };
   return (
     <div>

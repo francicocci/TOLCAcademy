@@ -57,7 +57,7 @@ function QotdCard() {
   };
   return (
     <article className="card" style={{ marginBottom: 16 }}>
-      <span className="card-tag">Question of the Day {done ? (state.qotd?.correct ? `· +${state.qotd?.xpAwarded || 0} XP earned` : `· +${state.qotd?.xpAwarded || 5} Effort XP earned`) : 'Correct = +25 XP · Effort XP either way'}</span>
+      <span className="card-tag" title="Correct earns +25 XP · any attempt earns Effort XP · refreshes at midnight">Question of the Day {done ? (state.qotd?.correct ? `· +${state.qotd?.xpAwarded || 0} XP earned` : `· +${state.qotd?.xpAwarded || 5} Effort XP earned`) : ''}</span>
       <MathText as="p">{qotd.question}</MathText>
       <div className="options-grid">
         {displayed.options.map((opt, i) => {
@@ -77,16 +77,15 @@ function QotdCard() {
         })}
       </div>
       {!done && picked === null && (
-        <>
-          <button type="button" className="btn btn-primary btn-sm qotd-check" disabled={sel === null} onClick={checkAnswer}>Check answer</button>
-          {sel === null && <span className="muted-sm" style={{ marginLeft: 8 }}>Select an option first.</span>}
-        </>
+        <span title={sel === null ? 'Select an option first' : undefined}>
+          <button type="button" className="btn btn-primary btn-sm qotd-check" disabled={sel === null} aria-label={sel === null ? 'Check answer (select an option first)' : 'Check answer'} onClick={checkAnswer}>Check answer</button>
+        </span>
       )}
       {(done || picked !== null) && (
         <div className={`mq-feedback ${picked === displayed.correctIndex || (done && state.qotd?.correct) ? 'is-correct' : 'is-wrong'}`}>
           <div style={{ minWidth: 0 }}>
             <p style={{ margin: 0, fontWeight: 700 }}>
-              {picked === displayed.correctIndex || (done && state.qotd?.correct) ? 'Correct — great work!' : 'Not quite — Effort XP earned.'}
+              {picked === displayed.correctIndex || (done && state.qotd?.correct) ? 'Correct.' : 'Not quite. Effort XP earned.'}
             </p>
             {showExpl && <MathText as="p" style={{ margin: '6px 0 0' }}>{qotd.explanation}</MathText>}
             <button type="button" className="btn btn-sm mq-solution-toggle" aria-expanded={showExpl} onClick={() => setShowExpl((v) => !v)}>
@@ -152,10 +151,10 @@ function DragonCarousel({ previewForm, onPreview, onSwitchSpecies }) {
               onFocus={() => setHoverIdx(i)}
               onBlur={() => setHoverIdx(null)}
               onClick={() => tap(species, stage)}
+              title={`${s.name} — ${s.unlock}`}
             >
               <img src={hoverIdx === i ? s.blink : s.idle} alt="" />
               <strong>{s.name}</strong>
-              <span className="muted-sm">{s.unlock}</span>
               {isCurrent && <span className="chip">Current form</span>}
               {!isCurrent && locked && <span className="chip">Preview only · Lv {stageDef.minLevel}</span>}
             </button>
@@ -164,7 +163,7 @@ function DragonCarousel({ previewForm, onPreview, onSwitchSpecies }) {
       </div>
       {previewForm && previewSpecies !== d.species ? (
         <p className="muted-sm" style={{ margin: '2px 0 0' }}>
-          Previewing a {previewSpecies === 'volt' ? 'Volt' : 'Ember'} form — your dragon is unchanged.{' '}
+          Preview — dragon unchanged.{' '}
           {speciesUnlocked ? (
             confirming ? (
               <>
@@ -179,9 +178,7 @@ function DragonCarousel({ previewForm, onPreview, onSwitchSpecies }) {
             <span>Unlocks with more XP.</span>
           )}
         </p>
-      ) : (
-        <p className="muted-sm" style={{ margin: '2px 0 0' }}>Tap a form to preview it in the room — your dragon keeps its level and XP.</p>
-      )}
+      ) : null}
     </section>
   );
 }
@@ -243,13 +240,6 @@ function SanctuarySection() {
                 <> <button type="button" className="btn btn-sm sanctuary-undo" onClick={() => { undoCare(); setShowUndo(false); clearTimeout(undoTimer.current); }}>Undo</button></>
               )}
             </p>
-            {(d.starberries < 2 || d.essence < 1) && (
-              <p className="sanctuary-dock-hint">
-                {d.starberries < 1 && 'Feed needs 1 Starberry — earn them from correct answers. '}
-                {d.starberries === 1 && 'Honey Tea needs 2 Starberries. '}
-                {d.essence < 1 && 'Train needs 1 Essence — earn Essence from daily quests and streaks.'}
-              </p>
-            )}
             <div className="sanctuary-dock-row">
               <button type="button" className="sanctuary-cta" onClick={() => document.getElementById('sanctuary-shop')?.scrollIntoView({ behavior: 'smooth', block: 'start' })}>
                 <CareIcon name="bag" />
@@ -259,12 +249,16 @@ function SanctuarySection() {
                 <CareIcon name="move" />
                 <span className="sanctuary-cta-text"><strong>{editMode ? 'Done' : 'Arrange'}</strong><small>Furniture</small></span>
               </button>
-              {careBtns.map((b, i) => (
-                <button key={b.action} type="button" className={`sanctuary-cta ${i === 3 ? 'sanctuary-cta--primary' : ''}`} disabled={b.disabled} title={b.disabled ? `${b.label} unavailable — ${b.action === 'train' ? 'needs 1 Essence' : b.action === 'treat' ? 'needs 2 Starberries' : 'needs 1 Starberry'}` : undefined} onClick={() => handleCare(b.action)}>
-                  <CareIcon name={b.icon} />
-                  <span className="sanctuary-cta-text"><strong>{b.label}</strong><small>{b.sub}</small></span>
-                </button>
-              ))}
+              {careBtns.map((b, i) => {
+                const reason = b.action === 'train' ? 'needs 1 Essence' : b.action === 'treat' ? 'needs 2 Starberries' : 'needs 1 Starberry';
+                const btn = (
+                  <button key={b.action} type="button" className={`sanctuary-cta ${i === 3 ? 'sanctuary-cta--primary' : ''}`} disabled={b.disabled} title={b.disabled ? `${b.label} unavailable — ${reason}` : undefined} onClick={() => handleCare(b.action)}>
+                    <CareIcon name={b.icon} />
+                    <span className="sanctuary-cta-text"><strong>{b.label}</strong><small>{b.sub}</small></span>
+                  </button>
+                );
+                return b.disabled ? <span key={b.action} title={`${b.label} unavailable — ${reason}`} style={{ display: 'contents' }}>{btn}</span> : btn;
+              })}
             </div>
           </div>
         )}
@@ -274,21 +268,16 @@ function SanctuarySection() {
 
       <div className="sanctuary-arrange-bar" style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap', marginBottom: 10 }}>
         <button type="button" className={`btn btn-sm ${editMode ? 'btn-primary' : ''}`} aria-pressed={editMode}
+          title={editMode ? (selectedDef ? `${selectedDef.name} selected — tap a highlighted tile or hook to move it` : 'Tap furniture in the room to select it') : 'Rearrange decor on the room grid'}
           onClick={() => { setEditMode((v) => !v); setSelectedId(null); }}>
           {editMode ? 'Done arranging' : 'Arrange furniture'}
         </button>
-        <span className="muted-sm">
-          {editMode
-            ? (selectedDef ? `${selectedDef.name} selected — tap a highlighted floor tile or ceiling hook to move it.` : 'Tap a piece of furniture in the room to select it.')
-            : 'Rearrange decor on the room grid.'}
-        </span>
       </div>
 
       {editMode && selectedDef && (
         <article className="card" style={{ marginTop: 12 }}>
           <span className="card-tag">Selected furniture</span>
-          <h2 style={{ marginTop: 0 }}>{selectedDef.name}</h2>
-          <p className="muted-sm">{selectedDef.desc}</p>
+          <h2 style={{ marginTop: 0 }} title={selectedDef.desc}>{selectedDef.name}</h2>
           {selectedDef.wallHugging && (
             <p style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
               <span className="muted-sm">Facing:</span>
@@ -299,7 +288,7 @@ function SanctuarySection() {
             </p>
           )}
           <label className="muted-sm">Colour palette{' '}
-            <select className="lp-select" style={{ width: 'auto' }} value={d.room.palettes?.[selectedDef.id] || 'default'}
+            <select className="lp-select" value={d.room.palettes?.[selectedDef.id] || 'default'}
               onChange={(e) => setRoomItemPalette(selectedDef.id, e.target.value)}>
               {OBJECT_PALETTES.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
             </select>
@@ -315,7 +304,7 @@ function SanctuarySection() {
             );
             return (
               <div style={{ marginTop: 10 }}>
-                <span className="muted-sm">Move one tile at a time (keyboard-friendly): </span>
+                <span className="muted-sm">Move: </span>
                 <span className="furniture-nudge" role="group" aria-label="Move furniture one tile">
                   <button type="button" className="btn btn-sm" disabled={blocked(0, -1)} aria-label="Move north" onClick={() => move(0, -1)}>{arrow(0)}</button>
                   <button type="button" className="btn btn-sm" disabled={blocked(-1, 0)} aria-label="Move west" onClick={() => move(-1, 0)}>{arrow(270)}</button>
@@ -334,7 +323,7 @@ function SanctuarySection() {
               else { const [col, row] = moveTarget.split(',').map(Number); moveRoomItem(selectedDef.id, { zone: 'floor', col, row }); }
             }}>
             <label className="muted-sm">Move {selectedDef.name} to{' '}
-              <select className="lp-select" style={{ width: 'auto' }} value={moveTarget} onChange={(e) => setMoveTarget(e.target.value)} required>
+              <select className="lp-select" value={moveTarget} onChange={(e) => setMoveTarget(e.target.value)} required>
                 <option value="" disabled>Choose destination…</option>
                 {selectedDef.zone === 'ceiling'
                   ? CEILING_HOOKS.map((h) => <option key={h.id} value={h.id}>Ceiling hook {h.id}</option>)
@@ -350,7 +339,7 @@ function SanctuarySection() {
 
       {editMode && !selectedDef && (
         <div style={{ marginTop: 8 }}>
-          <p className="muted-sm" style={{ margin: '0 0 6px' }}>Placed items — select one to move or restyle it with keyboard:</p>
+          <p className="muted-sm" style={{ margin: '0 0 6px' }} title="Select one to move or restyle it with the keyboard.">Placed items</p>
           <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
             {placedItems.length === 0 && <span className="muted-sm">None yet — buy decor in the shop below.</span>}
             {placedItems.map((i) => (
@@ -375,7 +364,6 @@ function SanctuarySection() {
             );
           })}
         </div>
-        <p className="muted-sm" style={{ margin: '8px 0 0' }}>{activeTheme.unlockHint} · unlock more themes by climbing leagues and finishing exams.</p>
       </article>
 
       <DragonCarePanel showShop showCare={false} />
@@ -561,10 +549,10 @@ export default function AppPage({ goLanding, goAbout }) {
                         ))}
                       </div>
                       <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginTop: 10 }}>
-                        <span className="tool-pill">{state.dragon.starberries} Starberries</span>
-                        <span className="tool-pill">{state.dragon.essence} essence</span>
-                        <span className="tool-pill">Streak {state.dragon.streak}</span>
-                        <span className="tool-pill">Daily {state.dragon.daily?.solved ?? 0}/{state.dragon.daily?.goal ?? 5}</span>
+                        <span className="tool-pill" title="Starberries — earned from correct answers, spent on food and decor">{state.dragon.starberries} Starberries</span>
+                        <span className="tool-pill" title="Essence — earned from daily quests and streaks, spent on training">{state.dragon.essence} essence</span>
+                        <span className="tool-pill" title="Consecutive correct answers">Streak {state.dragon.streak}</span>
+                        <span className="tool-pill" title="Daily quest progress">Daily {state.dragon.daily?.solved ?? 0}/{state.dragon.daily?.goal ?? 5}</span>
                       </div>
                       <div style={{ display: 'flex', flexDirection: 'column', gap: 2, marginTop: 10 }}>
                         <button type="button" className="profile-action profile-action--primary" onClick={() => { setProfileOpen(false); navigate('learn', { trackId: state.selectedTrackId, skillId: nextSkill?.id }); }}>Continue learning</button>
@@ -636,8 +624,7 @@ export default function AppPage({ goLanding, goAbout }) {
           )}
           {effectiveView === 'qotd' && (
             <div>
-              <h2 style={{ marginTop: 0 }}>Question of the Day</h2>
-              <p className="muted-sm">One daily question — correct earns +25 XP, any attempt earns Effort XP. It refreshes every midnight.</p>
+              <h2 style={{ marginTop: 0 }} title="Correct earns +25 XP · any attempt earns Effort XP · refreshes at midnight">Question of the Day</h2>
               <QotdCard />
             </div>
           )}

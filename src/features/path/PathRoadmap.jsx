@@ -92,7 +92,6 @@ export default function PathRoadmap() {
           </Fragment>
         ))}
       </ol>
-      {skills.length <= 2 && <p className="muted-sm path-more-note">More skills for this path are being added.</p>}
     </section>
   );
 }

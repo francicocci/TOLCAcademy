@@ -159,7 +159,7 @@ export default function MathQuestionCard({ question, trackId, onNext, onAnswered
               </button>
             )}
           </span>
-          <button type="button" className="btn btn-primary btn-sm mq-check" disabled={selected === null} onClick={checkAnswer}>
+          <button type="button" className="btn btn-primary btn-sm mq-check" disabled={selected === null} title={selected === null ? 'Select an option first' : 'A–F select · Enter checks'} aria-label={selected === null ? 'Check answer (select an option first)' : 'Check answer'} onClick={checkAnswer}>
             Check answer
           </button>
         </div>
@@ -169,18 +169,12 @@ export default function MathQuestionCard({ question, trackId, onNext, onAnswered
           {question.hints.slice(0, hintsUsed).map((h) => <li key={h}><MathText>{h}</MathText></li>)}
         </ul>
       )}
-      {picked === null && (
-        <p className="muted-sm" style={{ marginTop: 8 }}>
-          {selected === null ? 'Select an option first, then Check.' : 'Keys: A–F select · Enter checks your answer.'}
-        </p>
-      )}
-
       {picked !== null && (
         <div className={`mq-feedback ${correct ? 'is-correct' : 'is-wrong'}`} aria-live="polite" ref={feedbackRef} tabIndex={-1}>
           <span className="mq-feedback-icon" aria-hidden="true">{correct ? ICON_CHECK : ICON_BANG}</span>
           <div style={{ minWidth: 0 }}>
             <p style={{ margin: '0 0 4px', fontWeight: 700 }}>
-              {correct ? 'Correct — great work!' : 'Not quite — Effort XP earned, no shame.'} {dragon.lastActionText}
+              {correct ? 'Correct.' : 'Not quite. Effort XP earned.'} {dragon.lastActionText}
             </p>
             {steps.length > 1 ? (
               <>
@@ -201,7 +195,7 @@ export default function MathQuestionCard({ question, trackId, onNext, onAnswered
               <button type="button" className="btn btn-sm" aria-pressed={rating === 'easy'} onClick={() => setRating('easy')}>Too easy</button>
               <button type="button" className="btn btn-sm" aria-pressed={rating === 'hard'} onClick={() => setRating('hard')}>Too difficult</button>
               <button type="button" className="btn btn-sm" aria-pressed={rating === 'reported'} onClick={() => setRating('reported')}>Report a problem</button>
-              {(rating === 'easy' || rating === 'hard') && <span className="muted-sm" role="status">Thanks — noted for your next set.</span>}
+              {(rating === 'easy' || rating === 'hard') && <span className="muted-sm" role="status">Noted.</span>}
             </div>
             {rating === 'reported' && !reportRef && (
               <div style={{ marginTop: 8, display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'flex-start' }}>
@@ -227,7 +221,7 @@ export default function MathQuestionCard({ question, trackId, onNext, onAnswered
             )}
             {reportRef && (
               <p className="muted-sm" style={{ marginTop: 8 }} role="status">
-                Report {reportRef} saved on this device.{' '}
+                Report {reportRef} saved.{' '}
                 <button type="button" className="btn btn-sm" onClick={() => { removeReport(reportRef); setReportRef(null); setRating(null); setReportDetail(''); }}>Undo</button>
               </p>
             )}

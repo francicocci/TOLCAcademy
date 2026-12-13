@@ -60,8 +60,8 @@ export default function LearnView() {
   };
 
   return (
-    <div>
-      <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center', marginBottom: 14 }}>
+    <div className="learn-view">
+      <div className="learn-topbar" style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center', marginBottom: 14 }}>
         <label className="muted-sm learn-track-label">Track{' '}
           <select className="lp-select" value={state.selectedTrackId}
             onChange={(e) => {
@@ -80,16 +80,16 @@ export default function LearnView() {
         <button type="button" className="btn btn-sm" onClick={() => toggleAssetsDrawer(true, 'calculator')} aria-label="Open calculator and formulas">Tools</button>
       </div>
 
-      <div className="mastery-legend" aria-label="Mastery levels">
+      <div className="mastery-legend" aria-label="Mastery levels. Mastered = 3 different questions correct at 75%+ accuracy on this skill." title="Mastered = 3 different questions correct at 75%+ accuracy on this skill.">
         {LEVELS.map((lv) => (
           <span key={lv} className="mastery-legend-item">
             <span className={`mastery-swatch mastery-swatch--${lv}`} aria-hidden="true" />
             {LEVEL_LABEL[lv]}
           </span>
         ))}
-        <span className="muted-sm mastery-rule">Mastered = 3 different questions correct at 75%+ accuracy on this skill.</span>
       </div>
 
+      <div className="learn-groups">
       {groups.map(([unit, unitSkills]) => (
         <div key={unit} style={{ marginBottom: 10 }}>
           <h2 style={{ margin: '0 0 6px', fontSize: '1rem' }}>{unit}</h2>
@@ -106,16 +106,17 @@ export default function LearnView() {
           </div>
         </div>
       ))}
+      </div>
 
       {skill && (
-        <>
+        <div className="learn-skill-block">
           <p className="muted-sm" style={{ margin: '14px 0 8px' }}>
             <strong>{skill.title}</strong> · {mastery ? `${LEVEL_LABEL[mastery.level] || mastery.level} · ${mastery.correct}/${mastery.attempts} correct` : 'Not started'}
             {questions.length > 0 && !setDone && <> · Question {Math.min(qIdx + 1, questions.length)} of {questions.length}</>}
           </p>
 
           <button type="button" className="btn btn-sm" aria-expanded={showLesson} onClick={() => setShowLesson((v) => !v)} style={{ marginBottom: 12 }}>
-            {showLesson ? 'Hide lesson' : 'Need the lesson? Show it'}
+            {showLesson ? 'Hide lesson' : 'Show lesson'}
           </button>
 
           {showLesson && (
@@ -150,7 +151,6 @@ export default function LearnView() {
                   <span className="tool-pill">Accuracy <strong>{questions.length ? Math.round((setCorrect / questions.length) * 100) : 0}%</strong></span>
                   <span className="tool-pill">Mastery now <strong>{LEVEL_LABEL[mastery?.level] || 'Learning'}</strong></span>
                 </div>
-                <p className="muted-sm">Mastery Box for “{skill.title}” updated: {LEVEL_LABEL[mastery?.level] || 'Learning'}.</p>
                 <div className="scorecard-tiles">
                   {results.map((r, i) => (
                     <div key={r.questionId} className={`scorecard-tile ${r.skipped ? 'is-skipped' : r.correct ? 'is-correct' : 'is-wrong'}`}>
@@ -172,10 +172,9 @@ export default function LearnView() {
             ) : (
               <>
                 <div className="mq-set-progress">
-                  <div className="mq-progress-track" role="progressbar" aria-label="Set progress" aria-valuemin="0" aria-valuemax={questions.length} aria-valuenow={results.length}>
+                  <div className="mq-progress-track" role="progressbar" aria-label={`Set progress: ${results.length} of ${questions.length} answered, ${setCorrect} correct`} title={`${results.length}/${questions.length} answered · ${setCorrect} correct`} aria-valuemin="0" aria-valuemax={questions.length} aria-valuenow={results.length}>
                     <div className="mq-progress-fill" style={{ width: `${questions.length ? (results.length / questions.length) * 100 : 0}%` }} />
                   </div>
-                  <p className="muted-sm" style={{ margin: '8px 0 0' }}>Do {questions.length} problems · Question {Math.min(qIdx + 1, questions.length)} of {questions.length} · {setCorrect} correct so far</p>
                   <ol className="mq-dots">
                     {questions.map((q, i) => {
                       const r = results.find((x) => x.questionId === q.id);
@@ -203,9 +202,9 @@ export default function LearnView() {
               </>
             )
           ) : (
-            <p className="muted-sm">New questions for this skill are on the way — try another skill in the meantime.</p>
+            <p className="muted-sm">No questions for this skill yet — pick another skill.</p>
           )}
-        </>
+        </div>
       )}
     </div>
   );

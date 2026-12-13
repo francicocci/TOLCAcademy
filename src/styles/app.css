@@ -7250,7 +7250,7 @@ body[data-device="mobile"] .sanctuary-arrange-bar {
 }
 @media (max-width: 640px) {
   .profile-avatar-label {
-    display: none;
+    font-size: 0.55rem;
   }
 }
 .mobile-more-sheet {
@@ -7314,3 +7314,38 @@ body[data-device="mobile"] .sanctuary-arrange-bar {
 /* Single overlay tools toggle (FAB): reachable everywhere, sits above mobile tab bar */
 .fab-tools { bottom: 24px; }
 body[data-device="mobile"] .fab-tools { bottom: calc(86px + env(safe-area-inset-bottom, 0px)); }
+
+/* Tooltip-copy pass (2026-12-13): explanations live in title tooltips now.
+   Screen-reader-only text, Learn question-first order on mobile (F8),
+   carousel peek on mobile (F7), 44px dock targets (F32). */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+.learn-view {
+  display: flex;
+  flex-direction: column;
+}
+body[data-device="mobile"] .sanctuary-cta {
+  min-height: 44px;
+}
+@media (max-width: 640px) {
+  .learn-skill-block { order: 1; }
+  .mastery-legend { order: 2; }
+  .learn-groups { order: 3; }
+  .learn-chips {
+    overflow-x: auto;
+    flex-wrap: nowrap !important;
+    padding-bottom: 4px;
+  }
+  .dragon-carousel-row {
+    scroll-padding: 0 24px;
+    -webkit-mask-image: linear-gradient(to right, black calc(100% - 40px), transparent);
+    mask-image: linear-gradient(to right, black calc(100% - 40px), transparent);
+  }
+  .dragon-carousel-card { flex-basis: 132px; }
+}

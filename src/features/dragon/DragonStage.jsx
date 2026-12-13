@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { renderDragonRoom, wireDragonRoomAnimations } from '../../components/DragonArt.js';
-import { computeLevelInfo } from '../../state/store.js';
+import { computeLevelInfo, ROOM_DECOR_ITEMS } from '../../state/store.js';
 
 /**
  * Sanctuary stage. The isometric room renderer (habboIsoEngine projection +
@@ -36,12 +36,10 @@ export default function DragonStage({ dragon, mode = 'gamified', sanctuary = fal
   };
 
   if (mode === 'serious') return null; // Exam Mode hides all dragon visuals (legacy rule).
+  const placedNames = (dragon.room?.placedItems || []).map((id) => ROOM_DECOR_ITEMS.find((i) => i.id === id)?.name).filter(Boolean);
   return (
-    <div className="dragon-stage-root" role={editGrid ? 'region' : 'img'} aria-label={`${dragon.name} the ${lvl.stage.name} dragon in its room. Bond ${Math.round(dragon.bond)} percent, energy ${Math.round(dragon.energy)} percent.${dragon.isSleeping ? ' Sleeping.' : ''} ${dragon.lastActionText || ''}`}>
+    <div className="dragon-stage-root" role={editGrid ? 'region' : 'img'} aria-label={`${dragon.name} the ${lvl.stage.name} dragon in its room. Bond ${Math.round(dragon.bond)} percent, energy ${Math.round(dragon.energy)} percent.${dragon.isSleeping ? ' Sleeping.' : ''}${placedNames.length ? ` Placed items: ${placedNames.join(', ')}.` : ''} ${dragon.lastActionText || ''}`}>
       <div ref={ref} onClick={handleRoomClick} dangerouslySetInnerHTML={{ __html: html }} />
-      <p className="muted-sm dragon-stage-caption" style={{ marginTop: 8 }}>
-        {dragon.name} · Lv {lvl.level} {lvl.stage.name} — {dragon.lastActionText}
-      </p>
     </div>
   );
 }

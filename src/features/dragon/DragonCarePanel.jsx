@@ -37,26 +37,20 @@ export default function DragonCarePanel({ showShop = true, showCare = true }) {
       {showCare && <><StatBar label="Bond" value={d.bond} color="#f43f5e" />
       <StatBar label="Energy" value={d.energy} color="#f29f2e" />
       <p className="muted-sm" aria-label={`${d.starberries} Starberries, ${d.essence} Essence, ${d.streak} answer streak, ${day.days} day study streak, daily quest ${d.daily?.solved ?? 0} of ${d.daily?.goal ?? 5}`}>
-        🍓 {d.starberries} Starberries · ◆ {d.essence} Essence · Answer streak {d.streak} (best {d.bestStreak}) · Studied {day.days} day{day.days === 1 ? '' : 's'} in a row ·
+        <span title="Starberries — earned from correct answers, spent on food and decor">🍓 {d.starberries} Starberries</span> ·{' '}
+        <span title="Essence — earned from daily quests and streaks, spent on training">◆ {d.essence} Essence</span> ·{' '}
+        <span title="Consecutive correct answers">Answer streak {d.streak} (best {d.bestStreak})</span> · Studied {day.days} day{day.days === 1 ? '' : 's'} in a row ·
         Daily quest {d.daily?.solved ?? 0}/{d.daily?.goal ?? 5}
       </p>
-      <p className="muted-sm">Starberries = earned from correct answers, spent on food &amp; decor · Essence = daily quests &amp; streaks, spent on training · Bond/Energy rise with care.</p>
       <p className="muted-sm">{d.lastActionText}</p>
 
       <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', margin: '10px 0' }}>
-        <button type="button" className="btn btn-sm" onClick={() => care('feed')} disabled={d.starberries < 1}>Feed · −1 berry · +18 energy · +15 XP</button>
-        <button type="button" className="btn btn-sm" onClick={() => care('treat')} disabled={d.starberries < 2}>Honey Tea · −2 berries · +35 energy</button>
-        <button type="button" className="btn btn-sm" onClick={() => care('train')} disabled={d.essence < 1}>Train · −1 essence · +45 XP · −8 energy</button>
-        <button type="button" className="btn btn-sm" onClick={() => care('pet')}>Pet · free · +bond</button>
-        <button type="button" className="btn btn-sm" onClick={() => care('sleep')}>{d.isSleeping ? 'Wake up' : 'Sleep · +20% energy'}</button>
+        <button type="button" className="btn btn-sm" onClick={() => care('feed')} disabled={d.starberries < 1} title={d.starberries < 1 ? 'Feed needs 1 Starberry — correct answers earn Starberries' : '−1 Starberry · +18 energy · +15 XP'}>Feed</button>
+        <button type="button" className="btn btn-sm" onClick={() => care('treat')} disabled={d.starberries < 2} title={d.starberries < 2 ? 'Honey Tea needs 2 Starberries' : '−2 Starberries · +35 energy'}>Honey Tea</button>
+        <button type="button" className="btn btn-sm" onClick={() => care('train')} disabled={d.essence < 1} title={d.essence < 1 ? 'Train needs 1 Essence — daily quests and streaks earn Essence' : '−1 Essence · +45 XP · −8 energy'}>Train</button>
+        <button type="button" className="btn btn-sm" onClick={() => care('pet')} title="Free · +Bond">Pet</button>
+        <button type="button" className="btn btn-sm" onClick={() => care('sleep')} title="+20% energy">{d.isSleeping ? 'Wake up' : 'Sleep'}</button>
       </div>
-      {(d.starberries < 2 || d.essence < 1) && (
-        <p className="muted-sm" style={{ margin: '0 0 8px' }}>
-          {d.starberries < 1 && 'Feed needs 1 Starberry — earn berries by answering questions correctly. '}
-          {d.starberries === 1 && 'Honey Tea needs 2 Starberries. '}
-          {d.essence < 1 && 'Train needs 1 Essence — earn Essence from daily quests and streaks.'}
-        </p>
-      )}
 
       </>}
 
@@ -68,13 +62,13 @@ export default function DragonCarePanel({ showShop = true, showCare = true }) {
       <details style={{ marginTop: 12 }}>
         <summary className="muted-sm" style={{ cursor: 'pointer' }}>Customize room &amp; element</summary>
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 8 }}>
-          <label className="muted-sm">Element <select className="lp-select" style={{ width: 'auto' }} value={d.element} onChange={(e) => updateDragonProfile({ element: e.target.value })}>
+          <label className="muted-sm">Element <select className="lp-select" value={d.element} onChange={(e) => updateDragonProfile({ element: e.target.value })}>
             {DRAGON_ELEMENTS.filter((el) => !el.chapterOnly || d.unlockedTints?.includes(el.id)).map((el) => <option key={el.id} value={el.id}>{el.name}</option>)}
           </select></label>
-          <label className="muted-sm">Rug <select className="lp-select" style={{ width: 'auto' }} value={d.room.rug} onChange={(e) => setRoomStyle({ rug: e.target.value })}>
+          <label className="muted-sm">Rug <select className="lp-select" value={d.room.rug} onChange={(e) => setRoomStyle({ rug: e.target.value })}>
             {ROOM_RUGS.map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}
           </select></label>
-          <label className="muted-sm">Rug colour <select className="lp-select" style={{ width: 'auto' }} value={d.room.rugPalette} onChange={(e) => setRoomStyle({ rugPalette: e.target.value })}>
+          <label className="muted-sm">Rug colour <select className="lp-select" value={d.room.rugPalette} onChange={(e) => setRoomStyle({ rugPalette: e.target.value })}>
             {ROOM_CARPET_PALETTES.map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}
           </select></label>
         </div>
@@ -94,17 +88,16 @@ export default function DragonCarePanel({ showShop = true, showCare = true }) {
               const owned = d.room.unlockedItems?.includes(item.id);
               const placed = d.room.placedItems?.includes(item.id);
               return (
-                <div key={item.id} className="card" style={{ padding: 12, display: 'flex', flexDirection: 'column', gap: 6 }}>
+                <div key={item.id} className="card" style={{ padding: 12, display: 'flex', flexDirection: 'column', gap: 6 }} title={item.desc}>
                   <img src={item.sprite} alt="" width="56" height="56" style={{ objectFit: 'contain' }} />
                   <strong style={{ fontSize: '0.92rem' }}>{item.name}</strong>
-                  <span className="muted-sm clamp-2" title={item.desc}>{item.desc}</span>
                   <span className="muted-sm">
                     {owned ? (placed ? 'Placed in room' : 'Owned — tucked away')
-                      : `Price: ${item.costBerries} berries${item.costEssence ? ` + ${item.costEssence} essence` : ''}`}
+                      : `${item.costBerries} berries${item.costEssence ? ` + ${item.costEssence} essence` : ''}`}
                   </span>
                   {placed && (
                     <label className="muted-sm">Colour{' '}
-                      <select aria-label={`Palette for ${item.name}`} className="lp-select" style={{ width: 'auto', padding: '4px 6px' }} value={d.room.palettes?.[item.id] || 'default'} onChange={(e) => setRoomItemPalette(item.id, e.target.value)}>
+                      <select aria-label={`Palette for ${item.name}`} className="lp-select" style={{ padding: '4px 6px' }} value={d.room.palettes?.[item.id] || 'default'} onChange={(e) => setRoomItemPalette(item.id, e.target.value)}>
                         {OBJECT_PALETTES.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
                       </select>
                     </label>
@@ -128,12 +121,6 @@ export default function DragonCarePanel({ showShop = true, showCare = true }) {
               );
             })}
           </div>
-          {ROOM_DECOR_ITEMS.filter((i) => d.room.unlockedItems?.includes(i.id)).length > 0 && !showOwned && (
-            <p className="muted-sm">Owned items live under the Owned tab.</p>
-          )}
-          {showOwned && ROOM_DECOR_ITEMS.filter((i) => d.room.unlockedItems?.includes(i.id)).length === 0 && (
-            <p className="muted-sm">Nothing owned yet — correct answers earn Starberries for the Buy tab.</p>
-          )}
         </>
       )}
     </div>
