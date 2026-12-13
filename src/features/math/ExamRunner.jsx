@@ -312,14 +312,13 @@ export default function ExamRunner() {
       )}
       {sectionBanner && (
         <p role="status" style={{ background: 'var(--accent-soft)', border: '1px solid var(--border)', borderRadius: 10, padding: '8px 12px', fontWeight: 700 }}>
-          Section: {sectionBanner}
+          Section: {sectionBanner}{questions[qIndex]?.sectionCalc ? ' · calculator allowed' : ' · no calculator in this section'}
         </p>
       )}
       {/* Sticky exam header: timer + progress */}
       <div className="exam-sticky-head" style={{ position: 'sticky', top: 8, zIndex: 5, background: 'var(--bg-card)', border: '1px solid var(--border)', borderRadius: 12, padding: '10px 14px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, flexWrap: 'wrap', marginBottom: 12 }}>
         <strong>{track?.shortName}</strong>
         {state.mode === 'serious' && <span className="chip">Serious Exam Mode — timed</span>}
-        {!q.sectionCalc && <span className="chip">No calculator</span>}
         <span className="muted-sm exam-sticky-progress">{q.sectionName} · Question {qIndex + 1} of {questions.length} · {answeredCount}/{questions.length} answered</span>
         <span aria-label={`${Math.floor(left / 60)} minutes ${left % 60} seconds remaining`} style={{ fontWeight: 800, color: left < 60 ? 'var(--danger)' : 'inherit', fontFamily: 'var(--font-mono)' }}>⏱ {fmt(left)}</span>
       </div>

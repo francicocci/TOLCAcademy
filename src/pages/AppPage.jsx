@@ -77,7 +77,10 @@ function QotdCard() {
         })}
       </div>
       {!done && picked === null && (
-        <button type="button" className="btn btn-primary btn-sm" disabled={sel === null} onClick={checkAnswer}>Check answer</button>
+        <>
+          <button type="button" className="btn btn-primary btn-sm qotd-check" disabled={sel === null} onClick={checkAnswer}>Check answer</button>
+          {sel === null && <span className="muted-sm" style={{ marginLeft: 8 }}>Select an option first.</span>}
+        </>
       )}
       {(done || picked !== null) && (
         <div className={`mq-feedback ${picked === displayed.correctIndex || (done && state.qotd?.correct) ? 'is-correct' : 'is-wrong'}`}>
@@ -222,10 +225,10 @@ function SanctuarySection() {
         <div className="sanctuary-hud-top">
           <span className="sanctuary-pill"><strong>{d.name}</strong><span>Lv {lvl.level} · {lvl.stage.name}</span></span>
           <span className="sanctuary-hud-right">
-            <span className="sanctuary-pill"><CareIcon name="berry" />{d.starberries} Starberries</span>
-            <span className="sanctuary-pill sanctuary-hud-optional"><CareIcon name="gem" />{d.essence} essence</span>
-            <span className="sanctuary-pill sanctuary-hud-optional"><CareIcon name="flame" />{d.streak} streak</span>
-            <span className="sanctuary-pill"><CareIcon name="heart" />{Math.round(d.bond)}% bond</span>
+            <span className="sanctuary-pill" title="Starberries — earned from correct answers, spent on food and decor"><CareIcon name="berry" />{d.starberries} Starberries</span>
+            <span className="sanctuary-pill sanctuary-hud-optional" title="Essence — earned from daily quests and streaks, spent on training"><CareIcon name="gem" />{d.essence} essence</span>
+            <span className="sanctuary-pill sanctuary-hud-optional" title="Answer streak — consecutive correct answers"><CareIcon name="flame" />{d.streak} streak</span>
+            <span className="sanctuary-pill" title="Bond — grows when you care for your dragon"><CareIcon name="heart" />{Math.round(d.bond)}% bond</span>
           </span>
         </div>
         <DragonStage dragon={previewForm ? { ...d, species: previewForm.species, previewStage: previewForm.stage } : d} mode={state.mode} sanctuary editGrid={editMode} selectedItemId={selectedId}
@@ -581,7 +584,7 @@ export default function AppPage({ goLanding, goAbout }) {
                 onClick={() => { toggleTesterBar(); setTesterTick((n) => n + 1); }}>BETA</button>
             )}
           </div>
-          <nav className="nav-pills" aria-label="Main Navigation">
+          {!state.examInProgress && <nav className="nav-pills" aria-label="Main Navigation">
             {visibleTabs.map(([v, label, icon]) => (
               <button key={v} type="button" aria-current={effectiveView === v ? 'page' : undefined} className={`nav-btn ${effectiveView === v ? 'active' : ''}`} onClick={() => navigate(v)}>
                 <img className="ui-icon ui-icon-gamified" src={icon} alt="" aria-hidden="true" />
@@ -607,7 +610,7 @@ export default function AppPage({ goLanding, goAbout }) {
                 </div>
               )}
             </div>
-          </nav>
+          </nav>}
           <div className="header-actions">
             <div className="exam-mode-toggle mode-segmented" role="group" aria-label="Exam mode">
               <button type="button" className={`mode-seg${!serious ? ' is-active' : ''}`} aria-pressed={!serious} disabled={state.examInProgress} title={state.examInProgress ? 'Locked until you submit or leave the exam' : 'Dragon Mode (Alt+M)'} onClick={() => setMode('gamified')}>Dragon</button>

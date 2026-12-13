@@ -180,7 +180,18 @@ export default function LearnView() {
                     {questions.map((q, i) => {
                       const r = results.find((x) => x.questionId === q.id);
                       const state = r ? (r.skipped ? 'skipped' : r.correct ? 'correct' : 'wrong') : i === qIdx ? 'current' : 'todo';
-                      return <li key={q.id} className={`mq-dot is-${state}`} role="img" aria-label={`Question ${i + 1}: ${state === 'todo' ? 'not reached' : state}`} />;
+                      return (
+                        <li key={q.id}>
+                          <button
+                            type="button"
+                            className={`mq-dot is-${state}`}
+                            disabled={state === 'todo'}
+                            aria-label={`Question ${i + 1}: ${state === 'todo' ? 'not reached' : state}${state !== 'todo' && i !== qIdx ? '. Jump to this question' : ''}`}
+                            aria-current={i === qIdx ? 'true' : undefined}
+                            onClick={() => setQIdx(i)}
+                          />
+                        </li>
+                      );
                     })}
                   </ol>
                 </div>

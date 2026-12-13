@@ -6716,6 +6716,53 @@ body[data-device="mobile"] .sanctuary-stage-frame {
   margin-top: 10px;
 }
 
+/* Critique-5 remainder (2026-12-13): wizard sticky actions, tap targets,
+   QOTD disabled state, dot buttons, chip contrast, HUD pill truncation. */
+.onboard-actions {
+  position: sticky;
+  bottom: 0;
+  background: var(--bg-card);
+  padding: 10px 0 2px;
+}
+button.mq-dot {
+  padding: 0;
+  font: inherit;
+  cursor: pointer;
+}
+button.mq-dot:disabled {
+  cursor: default;
+  opacity: 0.55;
+}
+.qotd-check:disabled {
+  background: var(--bg-subtle);
+  border: 1px solid var(--border);
+  color: var(--text-muted);
+}
+.chip-mastered {
+  color: var(--success);
+  font-weight: 700;
+}
+.stats-page .h2 {
+  font-family: var(--font-sans);
+}
+.exam-sticky-head .chip {
+  font-family: var(--font-sans);
+  text-transform: none;
+  letter-spacing: 0.02em;
+}
+.sanctuary-hud-top .sanctuary-pill:first-child {
+  max-width: 44%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+body[data-device="mobile"] .mode-seg {
+  min-height: 44px;
+}
+body[data-device="mobile"] details > summary {
+  min-height: 44px;
+}
+
 /* Critique-4 mobile shell (2026-12-11): dock wrap, exam compaction, tap targets */
 select.lp-select {
   max-width: 100%;

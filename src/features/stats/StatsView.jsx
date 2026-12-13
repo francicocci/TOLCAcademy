@@ -73,7 +73,7 @@ export default function StatsView() {
         <div className="stats-overview-top">
           <div>
             <span className="card-tag">Readiness</span>
-            <div className="stats-headline">{isZeroData ? 'Your stats start here' : `${ov.readinessPct}% overall`}</div>
+            <div className="stats-headline">{ov.totalSolved < 3 ? 'Your stats start here' : `${ov.readinessPct}% overall`}</div>
             <p className="muted-sm" style={{ margin: 0 }}>
               {ov.examsTaken} exams finished · {Object.keys(state.mastery).length} skills attempted · {earnedBadges.length}/{BADGE_DEFS.length} badges · {dayStreak.days}-day study streak
             </p>
@@ -106,9 +106,6 @@ export default function StatsView() {
           )}
           <button type="button" className="btn btn-sm" onClick={() => navigate('exam', { trackId: state.selectedTrackId })}>
             <Icon d={ICON_CLOCK} /> Take an exam
-          </button>
-          <button type="button" className="btn btn-sm" onClick={() => navigate('learn', { trackId: state.selectedTrackId, skillId: state.activeSkillId })}>
-            <Icon d={ICON_PLAY} /> Open Learn
           </button>
           <button type="button" className="btn btn-sm" onClick={() => navigate('league')}><Icon d={ICON_TARGET} /> League</button>
         </div>
