@@ -62,8 +62,8 @@ export default function LearnView() {
   return (
     <div>
       <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center', marginBottom: 14 }}>
-        <label className="muted-sm">Track{' '}
-          <select className="lp-select" style={{ width: 'auto' }} value={state.selectedTrackId}
+        <label className="muted-sm learn-track-label">Track{' '}
+          <select className="lp-select" value={state.selectedTrackId}
             onChange={(e) => {
               const nextSkills = getAllSkills(e.target.value);
               navigate('learn', { trackId: e.target.value, skillId: nextSkills[0]?.id });
