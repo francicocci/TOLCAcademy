@@ -18,6 +18,7 @@ import ExamRunner from '../features/math/ExamRunner.jsx';
 import MathText from '../components/MathText.jsx';
 import { shuffleOptions } from '../utils/shuffleOptions.js';
 import OnboardingWizard from '../features/onboarding/OnboardingWizard.jsx';
+import NavTour from '../features/onboarding/NavTour.jsx';
 import PathRoadmap from '../features/path/PathRoadmap.jsx';
 import StatsView from '../features/stats/StatsView.jsx';
 import { SLIDES as DRAGON_SLIDES } from './LandingPage.jsx';
@@ -450,6 +451,7 @@ export default function AppPage({ goLanding, goAbout }) {
   const [profileOpen, setProfileOpen] = useState(false);
   const [moreOpen, setMoreOpen] = useState(false);
   const [wizardActive, setWizardActive] = useState(false);
+  const [tourOpen, setTourOpen] = useState(false);
   const [mobileMoreOpen, setMobileMoreOpen] = useState(false);
   const profileRef = useRef(null);
   const moreRef = useRef(null);
@@ -491,6 +493,19 @@ export default function AppPage({ goLanding, goAbout }) {
     document.body.classList.toggle('wizard-active', wizardActive);
     return () => document.body.classList.remove('wizard-active');
   }, [wizardActive]);
+  // Kid navigation tour: starts after the placement wizard (pending flag /
+  // event from OnboardingWizard) and from the profile "App tour" button.
+  useEffect(() => {
+    const start = () => setTourOpen(true);
+    window.addEventListener('prepdragon:start-tour', start);
+    try {
+      if (localStorage.getItem('prepdragon-nav-tour-pending') === '1') {
+        localStorage.removeItem('prepdragon-nav-tour-pending');
+        setTourOpen(true);
+      }
+    } catch { /* private mode */ }
+    return () => window.removeEventListener('prepdragon:start-tour', start);
+  }, []);
   const inExam = effectiveView === 'exam';
   // Tester tools are QA-only: never render them on the production host (F25).
   const testerEnabled = isTesterModeEnabled() && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1');
@@ -559,6 +574,7 @@ export default function AppPage({ goLanding, goAbout }) {
                         <button type="button" className="profile-action" onClick={() => { setProfileOpen(false); navigate('sanctuary'); }}>Visit Sanctuary</button>
                         <button type="button" className="profile-action" onClick={() => { setProfileOpen(false); navigate('stats'); }}>View statistics</button>
                         <button type="button" className="profile-action" onClick={() => { setProfileOpen(false); navigate('exam'); }}>Take an exam</button>
+                        <button type="button" className="profile-action" onClick={() => { setProfileOpen(false); setTourOpen(true); }}>App tour</button>
                         <button type="button" className="profile-action" onClick={() => { try { localStorage.removeItem('onboarding-completed:v1:prepdragon'); } catch { /* private mode */ } setProfileOpen(false); navigate('dashboard'); window.location.reload(); }}>Replay tutorial</button>
                         <button type="button" className="profile-action" onClick={async () => { try { const r = await navigator.serviceWorker?.getRegistration(); if (r) await r.update(); } catch { /* offline */ } window.location.reload(); }}>Reload app (get latest version)</button>
                       </div>
@@ -682,6 +698,7 @@ export default function AppPage({ goLanding, goAbout }) {
           <span className="tab-item-label">More</span>
         </button>
       </nav>}
+      {tourOpen && <NavTour onClose={() => setTourOpen(false)} />}
     </div>
   );
 }

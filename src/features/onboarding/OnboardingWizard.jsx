@@ -48,7 +48,12 @@ export default function OnboardingWizard({ onActiveChange }) {
   const headingRef = useRef(null);
   const [skipped, setSkipped] = useState(false); // Esc soft-skip: resumable, not permanently done
   const active = !done && !skipped && state.mode !== 'serious';
-  useEffect(() => { onActiveChange?.(active); }, [active, onActiveChange]);
+  useEffect(() => {
+    onActiveChange?.(active);
+    // Reset on unmount too: finishing navigates to Learn, which would
+    // otherwise leave the app stuck thinking the wizard is still up.
+    return () => onActiveChange?.(false);
+  }, [active, onActiveChange]);
   useEffect(() => {
     if (!active) return undefined;
     const prev = document.body.style.overflow;
@@ -93,6 +98,9 @@ export default function OnboardingWizard({ onActiveChange }) {
     if (apply) {
       setDailyGoal(goal);
       navigate('learn', { trackId, skillId: startSkill?.id });
+      // Hand off to the kid navigation tour once setup is done.
+      try { localStorage.setItem('prepdragon-nav-tour-pending', '1'); } catch { /* private mode */ }
+      window.dispatchEvent(new Event('prepdragon:start-tour'));
     }
   };
 

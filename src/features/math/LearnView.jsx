@@ -62,7 +62,7 @@ export default function LearnView() {
   return (
     <div className="learn-view">
       <div className="learn-topbar" style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center', marginBottom: 14 }}>
-        <label className="muted-sm learn-track-label">Track{' '}
+        <label className="muted-sm learn-track-label">Exam{' '}
           <select className="lp-select" value={state.selectedTrackId}
             onChange={(e) => {
               const nextSkills = getAllSkills(e.target.value);
@@ -78,34 +78,6 @@ export default function LearnView() {
           </button>
         )}
         <button type="button" className="btn btn-sm" onClick={() => toggleAssetsDrawer(true, 'calculator')} aria-label="Open calculator and formulas">Tools</button>
-      </div>
-
-      <div className="mastery-legend" aria-label="Mastery levels. Mastered = 3 different questions correct at 75%+ accuracy on this skill." title="Mastered = 3 different questions correct at 75%+ accuracy on this skill.">
-        {LEVELS.map((lv) => (
-          <span key={lv} className="mastery-legend-item">
-            <span className={`mastery-swatch mastery-swatch--${lv}`} aria-hidden="true" />
-            {LEVEL_LABEL[lv]}
-          </span>
-        ))}
-      </div>
-
-      <div className="learn-groups">
-      {groups.map(([unit, unitSkills]) => (
-        <div key={unit} style={{ marginBottom: 10 }}>
-          <h2 style={{ margin: '0 0 6px', fontSize: '1rem' }}>{unit}</h2>
-          <div className="learn-chips" style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-            {unitSkills.map((s) => {
-              const m = state.mastery[s.id];
-              return (
-                <button key={s.id} type="button" aria-label={`${s.title}, ${LEVEL_LABEL[state.mastery[s.id]?.level || 'new']}`} className={`btn btn-sm skill-chip ${skill?.id === s.id ? 'btn-primary' : ''}`} onClick={() => pickSkill(s.id)}>
-                  <span className={`mastery-swatch mastery-swatch--${m?.level || 'new'}`} aria-hidden="true" />
-                  {s.title}
-                </button>
-              );
-            })}
-          </div>
-        </div>
-      ))}
       </div>
 
       {skill && (
@@ -206,6 +178,36 @@ export default function LearnView() {
           )}
         </div>
       )}
+
+      <details className="learn-topics">
+        <summary>All topics</summary>
+        <div className="mastery-legend" aria-label="Mastery levels. Mastered = 3 different questions correct at 75%+ accuracy on this skill." title="Mastered = 3 different questions correct at 75%+ accuracy on this skill.">
+          {LEVELS.map((lv) => (
+            <span key={lv} className="mastery-legend-item">
+              <span className={`mastery-swatch mastery-swatch--${lv}`} aria-hidden="true" />
+              {LEVEL_LABEL[lv]}
+            </span>
+          ))}
+        </div>
+        <div className="learn-groups">
+          {groups.map(([unit, unitSkills]) => (
+            <div key={unit} style={{ marginBottom: 10 }}>
+              <h2 style={{ margin: '0 0 6px', fontSize: '1rem' }}>{unit}</h2>
+              <div className="learn-chips" style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                {unitSkills.map((s) => {
+                  const m = state.mastery[s.id];
+                  return (
+                    <button key={s.id} type="button" aria-label={`${s.title}, ${LEVEL_LABEL[state.mastery[s.id]?.level || 'new']}`} className={`btn btn-sm skill-chip ${skill?.id === s.id ? 'btn-primary' : ''}`} onClick={() => pickSkill(s.id)}>
+                      <span className={`mastery-swatch mastery-swatch--${m?.level || 'new'}`} aria-hidden="true" />
+                      {s.title}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          ))}
+        </div>
+      </details>
     </div>
   );
 }
