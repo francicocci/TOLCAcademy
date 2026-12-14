@@ -1,12 +1,14 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { getAllSkills } from '../../data/curriculum.js';
+import { computeLevelInfo } from '../../state/store.js';
+import AnimatedDragon from '../../components/AnimatedDragon.jsx';
 import usePrepStore from '../../state/usePrepStore.js';
 
 const LEVEL_ORDER = { new: 0, familiar: 1, proficient: 2, mastered: 3 };
 
 function NodeIcon({ level, isCurrent, boss = false }) {
   if (boss) return <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M5 3h14v2h3v4a5 5 0 0 1-5 5h-.42A6 6 0 0 1 13 17.92V20h4v2H7v-2h4v-2.08A6 6 0 0 1 7.42 14H7a5 5 0 0 1-5-5V5h3V3zm14 4v2.5A3 3 0 0 0 19 7zm-14 0H5v2.5A3 3 0 0 1 5 7z" /></svg>;
-  if (isCurrent) return <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style={{ marginLeft: -2 }}><path d="M7 4.5v15l13-7.5Z" /></svg>;
+  if (isCurrent) return <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l13-7.5Z" /></svg>;
   if (level === 'mastered' || level === 'proficient') return <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 12.5 9.5 18 20 6.5" /></svg>;
   if (level === 'familiar') return <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" strokeWidth="2.4" /><path d="M12 3.5a8.5 8.5 0 0 1 0 17Z" fill="currentColor" /></svg>;
   return <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 11V7a5 5 0 0 1 10 0v4h3v9H4v-9h3zm2 0h6V7a3 3 0 0 0-6 0v4z" /></svg>;
@@ -81,6 +83,7 @@ export default function PathRoadmap() {
   }, [unitIdx, state.selectedTrackId]);
 
   if (!skills.length || !groups.length) return null;
+  const dragonLvl = computeLevelInfo(state.dragon.xp, state.dragon.species, state.dragon.everstoneEquipped ? state.dragon.everstoneStageId : null);
   const [unit, unitSkills] = groups[unitIdx];
   const masteredInUnit = unitSkills.filter((s) => state.mastery[s.id]?.level === 'mastered').length;
   const offsetFor = (i) => Math.round(Math.sin(i * 1.15) * 46);
@@ -115,12 +118,11 @@ export default function PathRoadmap() {
                 <div className="path-node-wrap" style={{ transform: `translateX(${off}px)` }}>
                   {isCurrent && <span className="path-start-bubble">START</span>}
                   {!serious && isCurrent && (
-                    <img
+                    <AnimatedDragon
+                      species={state.dragon.species}
+                      stageId={dragonLvl.stage.id}
                       className="path-mascot"
                       style={off >= 0 ? { left: '-64px', right: 'auto' } : { right: '-64px', left: 'auto' }}
-                      src="./assets/sprites/icon-dragon-head-cut.png?v=1"
-                      alt=""
-                      aria-hidden="true"
                     />
                   )}
                   <button

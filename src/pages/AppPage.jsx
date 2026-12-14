@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import usePrepStore from '../state/usePrepStore.js';
 import { computeLevelInfo, BADGE_DEFS, getDragonSpecies, isSpeciesUnlocked } from '../state/store.js';
 import { EXAM_TRACKS, getAllSkills } from '../data/curriculum.js';
@@ -19,6 +20,7 @@ import MathText from '../components/MathText.jsx';
 import { shuffleOptions } from '../utils/shuffleOptions.js';
 import OnboardingWizard from '../features/onboarding/OnboardingWizard.jsx';
 import NavTour from '../features/onboarding/NavTour.jsx';
+import AnimatedDragon from '../components/AnimatedDragon.jsx';
 import PathRoadmap from '../features/path/PathRoadmap.jsx';
 import StatsView from '../features/stats/StatsView.jsx';
 import { SLIDES as DRAGON_SLIDES } from './LandingPage.jsx';
@@ -379,7 +381,7 @@ function DragonGlance() {
   const state = usePrepStore((s) => s.state);
   const { navigate, careForDragon } = usePrepStore.getState();
   const d = state.dragon;
-  const lvl = computeLevelInfo(d.xp, d.species);
+  const lvl = computeLevelInfo(d.xp, d.species, d.everstoneEquipped ? d.everstoneStageId : null);
   const next = getAllSkills(state.selectedTrackId).find((sk) => state.mastery[sk.id]?.level !== 'mastered');
   const [petFx, setPetFx] = useState(false);
   const petTimer = useRef(null);
@@ -414,7 +416,7 @@ function DragonGlance() {
           </div>
         </div>
         <button type="button" className="glance-pet" onClick={pet} aria-label={`Pet ${d.name}`} title="Pet your dragon · +Bond">
-          <img className="glance-pet-img" src="./assets/sprites/icon-dragon-head-cut.png?v=1" alt="" aria-hidden="true" />
+          <AnimatedDragon species={d.species} stageId={lvl.stage.id} className="glance-pet-img" />
           {petFx && <span className="glance-pet-heart" aria-hidden="true">+Bond</span>}
         </button>
       </div>
@@ -477,7 +479,7 @@ function AssetsDrawer() {
 export default function AppPage({ goLanding, goAbout }) {
   const state = usePrepStore((s) => s.state);
   const [, setTesterTick] = useState(0);
-  const { navigate, toggleMode, setMode, toggleAssetsDrawer } = usePrepStore.getState();
+  const { navigate, toggleMode, setMode, toggleAssetsDrawer, setDailyGoal } = usePrepStore.getState();
   const serious = state.mode === 'serious';
   const isIb = String(state.selectedTrackId || '').startsWith('ib-');
   const lvl = computeLevelInfo(state.dragon.xp, state.dragon.species);
@@ -486,8 +488,21 @@ export default function AppPage({ goLanding, goAbout }) {
   const [moreOpen, setMoreOpen] = useState(false);
   const [wizardActive, setWizardActive] = useState(false);
   const [tourOpen, setTourOpen] = useState(false);
+  const [avatar, setAvatar] = useState(() => {
+    try { return JSON.parse(localStorage.getItem('prepdragon-avatar:v1') || 'null') || { src: './assets/sprites/icon-dragon-head-cut.png?v=1', name: 'Your dragon' }; }
+    catch { return { src: './assets/sprites/icon-dragon-head-cut.png?v=1', name: 'Your dragon' }; }
+  });
+  const [planMsg, setPlanMsg] = useState('');
+  const chooseAvatar = (slide) => {
+    const next = { src: slide.idle, name: slide.name };
+    setAvatar(next);
+    try { localStorage.setItem('prepdragon-avatar:v1', JSON.stringify(next)); } catch { /* private mode */ }
+  };
+  const latestReceipt = state.billing?.receipts?.length ? state.billing.receipts[state.billing.receipts.length - 1] : null;
+  const dailyGoal = state.dragon.daily?.goal ?? 5;
   const [mobileMoreOpen, setMobileMoreOpen] = useState(false);
   const profileRef = useRef(null);
+  const overlayRef = useRef(null); // profile sheet is portaled to <body> (header backdrop-filter would trap fixed positioning)
   const moreRef = useRef(null);
   const profileBtnRef = useRef(null);
   const moreBtnRef = useRef(null);
@@ -496,7 +511,7 @@ export default function AppPage({ goLanding, goAbout }) {
   useEffect(() => {
     if (!profileOpen && !moreOpen) return undefined;
     const onDown = (e) => {
-      if (profileRef.current && !profileRef.current.contains(e.target)) setProfileOpen(false);
+      if (profileRef.current && !profileRef.current.contains(e.target) && !overlayRef.current?.contains(e.target)) setProfileOpen(false);
       if (moreRef.current && !moreRef.current.contains(e.target)) setMoreOpen(false);
     };
     const onKey = (e) => {
@@ -556,13 +571,14 @@ export default function AppPage({ goLanding, goAbout }) {
                 {serious ? (
                   <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4" /><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5" /></svg>
                 ) : (
-                  <img className="profile-avatar-img" src="./assets/sprites/icon-dragon-head-cut.png?v=1" alt="" />
+                  <img className="profile-avatar-img" src={avatar.src} alt="" />
                 )}
                 {!serious && <span className="profile-level-badge" aria-hidden="true">{lvl.level}</span>}
               </button>
               <span className="profile-avatar-label" aria-hidden="true">Profile</span>
-              {profileOpen && (
-                <div className="profile-panel" role="menu" aria-label="Your profile">
+              {profileOpen && createPortal((
+                <div className="profile-overlay" ref={overlayRef} onClick={(e) => { if (e.target === e.currentTarget) setProfileOpen(false); }}>
+                <div className="card profile-sheet" role="dialog" aria-modal="true" aria-label="Your profile">
                   {serious ? (
                     <>
                       <div className="profile-panel-head">
@@ -570,6 +586,9 @@ export default function AppPage({ goLanding, goAbout }) {
                           <strong>Serious Exam Mode</strong>
                           <div className="muted-sm">{state.selectedTrackId ? String(state.selectedTrackId).toUpperCase() : ''} · distraction-free</div>
                         </div>
+                        <button type="button" className="btn btn-sm profile-close" aria-label="Close profile" onClick={() => setProfileOpen(false)}>
+                          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg>
+                        </button>
                       </div>
                       <div style={{ display: 'flex', flexDirection: 'column', gap: 2, marginTop: 10 }}>
                         <button type="button" className="profile-action profile-action--primary" onClick={() => { setProfileOpen(false); navigate('learn', { trackId: state.selectedTrackId, skillId: nextSkill?.id }); }}>Continue learning</button>
@@ -580,11 +599,17 @@ export default function AppPage({ goLanding, goAbout }) {
                   ) : (
                     <>
                       <div className="profile-panel-head">
-                        <img className="profile-panel-avatar" src="./assets/sprites/icon-dragon-head-cut.png?v=1" alt="" />
-                        <div style={{ minWidth: 0 }}>
-                          <strong>{state.dragon.name}</strong>
+                        <img className="profile-panel-avatar" src={avatar.src} alt="" />
+                        <div style={{ minWidth: 0, flex: 1 }}>
+                          <div className="glance-name-row">
+                            <strong style={{ fontSize: '1.1rem' }}>{state.dragon.name}</strong>
+                            <span className="profile-plan-badge">{latestReceipt ? 'PLUS' : 'FREE'}</span>
+                          </div>
                           <div className="muted-sm">Lv {lvl.level} · {lvl.stage.name} · {state.dragon.xp} XP</div>
                         </div>
+                        <button type="button" className="btn btn-sm profile-close" aria-label="Close profile" onClick={() => setProfileOpen(false)}>
+                          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg>
+                        </button>
                       </div>
                       <div className="xp-bar" style={{ marginTop: 12 }} role="progressbar" aria-label="Level progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow={Math.round(lvl.pct)}><div className="xp-fill" style={{ width: `${lvl.pct}%` }} /></div>
                       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16, marginTop: 10 }}>
@@ -603,7 +628,44 @@ export default function AppPage({ goLanding, goAbout }) {
                         <span className="tool-pill" title="Consecutive correct answers">Streak {state.dragon.streak}</span>
                         <span className="tool-pill" title="Daily quest progress">Daily {state.dragon.daily?.solved ?? 0}/{state.dragon.daily?.goal ?? 5}</span>
                       </div>
-                      <div style={{ display: 'flex', flexDirection: 'column', gap: 2, marginTop: 10 }}>
+                      <div className="profile-section">
+                        <div className="profile-section-head"><span className="profile-section-label">Choose avatar</span><span className="muted-sm">{avatar.name}</span></div>
+                        <div className="profile-avatar-grid" role="group" aria-label="Choose avatar">
+                          {DRAGON_SLIDES.map((s) => (
+                            <button key={s.name} type="button" className={`profile-avatar-opt${avatar.src === s.idle ? ' is-selected' : ''}`} aria-pressed={avatar.src === s.idle} aria-label={`${s.name} avatar`} title={s.name} onClick={() => chooseAvatar(s)}>
+                              <img src={s.idle} alt="" />
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                      <div className="profile-plan-card">
+                        <div className="profile-plan-row">
+                          <div style={{ minWidth: 0 }}>
+                            <strong>{latestReceipt ? latestReceipt.planName : 'Free plan'}</strong>
+                            <div className="muted-sm">{latestReceipt ? `${latestReceipt.cycle || ''}${latestReceipt.last4 ? ` · •• ${latestReceipt.last4}` : ''}${latestReceipt.email ? ` · ${latestReceipt.email}` : ''}` : 'Upgrade for unlimited exams & stats'}</div>
+                          </div>
+                          <span className="material-symbols-outlined profile-plan-icon" aria-hidden="true">verified</span>
+                        </div>
+                        <div className="profile-plan-actions">
+                          <button type="button" className="btn btn-primary btn-sm" onClick={() => { setProfileOpen(false); navigate('billing'); }}>{latestReceipt ? 'Manage plan' : 'View plans'}</button>
+                          <button type="button" className="btn btn-sm" onClick={() => setPlanMsg(latestReceipt ? 'Plan active on this device.' : 'No purchase found on this device.')}>Restore</button>
+                        </div>
+                        {planMsg && <p className="muted-sm" role="status" style={{ margin: 0 }}>{planMsg}</p>}
+                      </div>
+                      <div className="profile-section">
+                        <span className="profile-section-label">Exam &amp; daily goal</span>
+                        <div className="profile-chip-row" role="group" aria-label="Exam track">
+                          {EXAM_TRACKS.map((t) => (
+                            <button key={t.id} type="button" className={`btn btn-sm${state.selectedTrackId === t.id ? ' btn-primary' : ''}`} aria-pressed={state.selectedTrackId === t.id} onClick={() => { setProfileOpen(false); navigate('learn', { trackId: t.id, skillId: getAllSkills(t.id)[0]?.id }); }}>{t.shortName || t.name}</button>
+                          ))}
+                        </div>
+                        <div className="profile-chip-row" role="group" aria-label="Daily goal">
+                          {[5, 10, 15, 20].map((g) => (
+                            <button key={g} type="button" className={`btn btn-sm${dailyGoal === g ? ' btn-primary' : ''}`} aria-pressed={dailyGoal === g} title={`${g} questions a day`} onClick={() => setDailyGoal(g)}>{g}/day</button>
+                          ))}
+                        </div>
+                      </div>
+                      <div style={{ display: 'flex', flexDirection: 'column', gap: 2, marginTop: 16 }}>
                         <button type="button" className="profile-action profile-action--primary" onClick={() => { setProfileOpen(false); navigate('learn', { trackId: state.selectedTrackId, skillId: nextSkill?.id }); }}>Continue learning</button>
                         <button type="button" className="profile-action" onClick={() => { setProfileOpen(false); navigate('sanctuary'); }}>Visit Sanctuary</button>
                         <button type="button" className="profile-action" onClick={() => { setProfileOpen(false); navigate('stats'); }}>View statistics</button>
@@ -612,10 +674,19 @@ export default function AppPage({ goLanding, goAbout }) {
                         <button type="button" className="profile-action" onClick={() => { try { localStorage.removeItem('onboarding-completed:v1:prepdragon'); } catch { /* private mode */ } setProfileOpen(false); navigate('dashboard'); window.location.reload(); }}>Replay tutorial</button>
                         <button type="button" className="profile-action" onClick={async () => { try { const r = await navigator.serviceWorker?.getRegistration(); if (r) await r.update(); } catch { /* offline */ } window.location.reload(); }}>Reload app (get latest version)</button>
                       </div>
+                      <div className="profile-footer">
+                        <div style={{ display: 'flex', gap: 14 }}>
+                          <button type="button" className="profile-footer-link" onClick={() => { setProfileOpen(false); goAbout(); }}>Privacy</button>
+                          <button type="button" className="profile-footer-link" onClick={() => { setProfileOpen(false); goAbout(); }}>Terms</button>
+                          <button type="button" className="profile-footer-link" onClick={() => { setProfileOpen(false); goAbout(); }}>Support</button>
+                        </div>
+                        <button type="button" className="profile-footer-link" onClick={() => setProfileOpen(false)}>Close</button>
+                      </div>
                     </>
                   )}
                 </div>
-              )}
+                </div>
+              ), document.body)}
             </div>}
             {testerEnabled && !inExam && (
               <button type="button" className="tester-header-badge" title="Open Beta Tester Tools"

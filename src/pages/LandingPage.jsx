@@ -15,6 +15,13 @@ export const SLIDES = [
   { name: 'Tempest Drake', lineage: 'Electro Lineage', unlock: 'Evolves at Lv 10', desc: 'Storm-teal Sovereign vanguard earned by mastering syllabus units and helping your league climb.', idle: './assets/sprites/volt-drake-idle.png', blink: './assets/sprites/volt-drake-blink.png' },
 ];
 
+/** Slide for a species+stage (ember 0-2, volt 3-5) — the equipped dragon's sprite set. */
+export function dragonSlideFor(species, stageId) {
+  const base = species === 'volt' ? 3 : 0;
+  const stageIdx = stageId === 'wyvern' ? 1 : stageId === 'drake' ? 2 : 0;
+  return SLIDES[base + stageIdx] || SLIDES[0];
+}
+
 export function ExamModeSwitch({ compact = false }) {
   const mode = usePrepStore((s) => s.state.mode);
   const toggleMode = usePrepStore((s) => s.toggleMode);
