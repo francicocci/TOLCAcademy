@@ -195,7 +195,7 @@ function defaultState() {
         palettes: {}
       }
     },
-    qotd: { date: null, answeredIdx: null, correct: null, xpAwarded: 0 },
+    qotd: { date: null, answeredIdx: null, correct: null, xpAwarded: 0, solveSecs: null, rank: null, bonusBerries: 0, boostNext: false },
     bannerTheme: 'ember-hearth',
     mastery: {},
     examHistory: [],
@@ -544,6 +544,13 @@ class Store {
       dragon.lastActionText = `+5 Effort XP. Review the worked steps and try again!`;
     }
 
+    // QOTD first-place gift token: double this answer's XP exactly once.
+    if (dragon.xpBoostNext) {
+      dragon.xpBoostNext = false;
+      dragon.xp += xpGain;
+      dragon.lastActionText = `${dragon.lastActionText} 2× boost applied (+${xpGain} XP extra)!`;
+    }
+
     const lvlInfo = computeLevelInfo(dragon.xp);
     if (lvlInfo.level >= 3 && dragon.bond >= 90) badges.add('dragon-bond');
 
@@ -649,7 +656,7 @@ class Store {
    * Question of the Day — award XP exactly once per day.
    * Returns false if already answered today.
    */
-  completeQuestionOfTheDay({ correct, xpAwarded }) {
+  completeQuestionOfTheDay({ correct, xpAwarded, solveSecs = null, rank = null, bonusBerries = 0, boostNext = false }) {
     const today = new Date().toDateString();
     if (this.state.qotd?.date === today) return false;
 
@@ -657,17 +664,22 @@ class Store {
     dragon.xp += xpAwarded;
     dragon.bond = Math.min(100, dragon.bond + 3);
     if (correct) dragon.energy = Math.min(100, dragon.energy + 5);
+    if (bonusBerries) dragon.starberries = (dragon.starberries || 0) + bonusBerries;
+    if (boostNext) dragon.xpBoostNext = true;
     dragon.lastReaction = { type: 'qotd', ts: Date.now() };
     dragon.lastActionText = correct
       ? `Question of the Day solved! (+${xpAwarded} XP)`
       : `Question of the Day done — I'll remember that one! (+${xpAwarded} XP)`;
+    if (bonusBerries || boostNext) {
+      dragon.lastActionText += ` First-place gift: +${bonusBerries} Starberries & 2× XP on your next Learn answer!`;
+    }
 
     const prevDaily = dragon.daily?.date === today ? dragon.daily : { date: today, solved: 0, goal: 5 };
     dragon.daily = { ...prevDaily, solved: prevDaily.solved + 1 };
 
     this.state = {
       ...this.state,
-      qotd: { date: today, answeredIdx: this.state.qotd?.answeredIdx ?? null, correct: !!correct, xpAwarded },
+      qotd: { date: today, answeredIdx: this.state.qotd?.answeredIdx ?? null, correct: !!correct, xpAwarded, solveSecs, rank, bonusBerries, boostNext },
       dragon
     };
     this._commit();

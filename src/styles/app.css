@@ -7660,3 +7660,18 @@ button.mq-dot.is-correct, button.mq-dot.is-wrong { color: #fff; }
 .profile-avatar-opt { flex-direction: column; gap: 2px; }
 .profile-avatar-tag { font-size: 0.68rem; font-weight: 700; color: var(--text-muted); }
 .profile-avatar-opt.is-locked { opacity: 0.65; }
+
+/* Timed QOTD + daily leaderboard (2026-12-14) */
+.qotd-timer-row { display: flex; align-items: center; gap: 10px; margin: 0 0 12px; }
+.qotd-timer-readout { font-family: var(--font-mono); font-weight: 800; white-space: nowrap; }
+.qotd-timer-track { flex: 1; height: 10px; border-radius: 999px; background: var(--bg-subtle); border: 1px solid var(--border); overflow: hidden; }
+.qotd-timer-fill { height: 100%; background: linear-gradient(90deg, var(--primary), var(--accent)); border-radius: 999px; transition: width 0.1s linear; }
+.qotd-quota-line { margin: 6px 0 0; font-weight: 700; color: var(--accent); }
+.qotd-gift-line { margin: 6px 0 0; font-weight: 700; }
+.qotd-board { margin-top: 14px; border-top: 1px solid var(--border); padding-top: 12px; }
+.qotd-board-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+.qotd-board ol { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.qotd-board-row { display: flex; align-items: center; gap: 10px; padding: 7px 10px; border-radius: 12px; background: var(--bg-subtle); }
+.qotd-board-row.is-self { border: 1px solid var(--accent); font-weight: 700; }
+.qotd-board-rank { font-family: var(--font-mono); width: 22px; text-align: center; }
+.qotd-board-name { flex: 1; min-width: 0; }

@@ -275,3 +275,22 @@ export function isBannerThemeUnlocked(theme, state) {
 export function getUnlockedBannerThemes(state) {
   return BANNER_THEMES.filter(t => isBannerThemeUnlocked(t, state)).map(t => t.id);
 }
+
+// Daily leaderboard (same rivals as the League standings). Rival solve
+// times are seeded by date+name so the board is stable all day and across
+// reloads; correct = solved within 21s. `you` = { time, correct }.
+const QOTD_RIVAL_NAMES = ['Lyra', 'Matteo', 'Sofia', 'Leo'];
+function hashStr(s) {
+  let h = 0x811c9dc5;
+  for (let i = 0; i < s.length; i += 1) { h = Math.imul(h ^ s.charCodeAt(i), 0x01000193) >>> 0; }
+  return h;
+}
+export function buildQotdBoard(dateStr, you) {
+  const rivals = QOTD_RIVAL_NAMES.map((name) => {
+    const time = +(6.5 + (hashStr(`${dateStr}:${name}`) % 180) / 10).toFixed(1);
+    return { name, time, correct: time <= 21, isSelf: false };
+  });
+  return [...rivals, { name: 'You', time: you.time, correct: you.correct, isSelf: true }]
+    .sort((a, b) => (Number(b.correct) - Number(a.correct)) || (a.time - b.time))
+    .map((row, i) => ({ ...row, rank: i + 1 }));
+}
