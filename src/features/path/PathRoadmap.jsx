@@ -41,6 +41,11 @@ export default function PathRoadmap() {
   if (!skills.length) return null;
   const bannerSkill = recommended || skills[0];
   const bannerUnit = bannerSkill.moduleTitle;
+  const unitIdx = Math.max(0, groups.findIndex(([u]) => u === bannerUnit));
+  const scrollToUnit = (i) => {
+    const el = document.getElementById(`path-unit-${i}`) || document.querySelector('.path-roadmap');
+    el?.scrollIntoView?.({ behavior: 'smooth', block: 'start' });
+  };
   const masteredCount = skills.filter((s) => state.mastery[s.id]?.level === 'mastered').length;
   // Node offsets along the winding path (the artwork's stone trail is the
   // connector — no drawn segments needed).
@@ -51,10 +56,16 @@ export default function PathRoadmap() {
     <section className="path-roadmap" aria-label="Learning path" style={{ backgroundImage: 'url(./assets/roadmap-background.png)' }}>
       <div className="path-banner">
         <div style={{ minWidth: 0 }}>
-          <span className="path-banner-kicker">{state.selectedTrackId ? String(state.selectedTrackId).toUpperCase() : ''} · YOUR PATH</span>
+          <span className="path-banner-kicker">{state.selectedTrackId ? String(state.selectedTrackId).toUpperCase() : ''} · UNIT {unitIdx + 1} OF {groups.length}</span>
           <div className="path-banner-title">{bannerUnit}</div>
           <div className="path-banner-sub">{masteredCount} of {skills.length} skills mastered</div>
         </div>
+        <button type="button" className="path-guide-btn path-unit-btn" disabled={unitIdx <= 0} aria-label="Previous unit" title="Previous unit" onClick={() => scrollToUnit(unitIdx - 1)}>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m14 6-6 6 6 6" /></svg>
+        </button>
+        <button type="button" className="path-guide-btn path-unit-btn" disabled={unitIdx >= groups.length - 1} aria-label="Next unit" title="Next unit" onClick={() => scrollToUnit(unitIdx + 1)}>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m10 6 6 6-6 6" /></svg>
+        </button>
         <button type="button" className="path-guide-btn" aria-label={`Start: ${bannerSkill.title}`} onClick={() => navigate('learn', { trackId: state.selectedTrackId, skillId: bannerSkill.id })}>
           <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l13-7.5Z" /></svg>
           Start: {bannerSkill.title}
@@ -64,7 +75,7 @@ export default function PathRoadmap() {
       <ol className="path-list">
         {groups.map(([unit, unitSkills], gi) => (
           <Fragment key={unit}>
-            {gi > 0 && <li className="path-divider" aria-hidden="true"><span>{unit}</span></li>}
+            {gi > 0 && <li className="path-divider" id={`path-unit-${gi}`} aria-hidden="true"><span>{unit}</span></li>}
             {unitSkills.map((s) => {
               const level = state.mastery[s.id]?.level || 'new';
               const isCurrent = recommended?.id === s.id;

@@ -27,6 +27,7 @@ export default function ExamRunner() {
   const [phase, setPhase] = useState('brief'); // brief | exam | confirm | leaveconfirm | result
   const [qIndex, setQIndex] = useState(0);
   const [answers, setAnswers] = useState({});
+  const [flagged, setFlagged] = useState({});
   const [finished, setFinished] = useState(null);
   const [announce, setAnnounce] = useState('');
   const [navOpen, setNavOpen] = useState(() => (typeof window === 'undefined' ? true : window.matchMedia('(min-width: 641px)').matches));
@@ -103,8 +104,8 @@ export default function ExamRunner() {
   // Autosave in-progress exam.
   useEffect(() => {
     if (phase !== 'exam' && phase !== 'confirm' && phase !== 'leaveconfirm') return;
-    try { localStorage.setItem(AUTOSAVE_KEY, JSON.stringify({ trackId, sectionMode, answers, qIndex, left, savedAt: Date.now() })); } catch { /* full/blocked */ }
-  }, [phase, trackId, sectionMode, answers, qIndex, left]);
+    try { localStorage.setItem(AUTOSAVE_KEY, JSON.stringify({ trackId, sectionMode, answers, flagged, qIndex, left, savedAt: Date.now() })); } catch { /* full/blocked */ }
+  }, [phase, trackId, sectionMode, answers, flagged, qIndex, left]);
 
   // Calculator lock follows the current section (F2): the header Tools drawer
   // reads examCalcLocked and disables its calculator in no-calculator sections.
@@ -123,13 +124,14 @@ export default function ExamRunner() {
   const start = (resume = null) => {
     if (resume?.sectionMode) setSectionMode(resume.sectionMode);
     setAnswers(resume?.answers || {});
+    setFlagged(resume?.flagged || {});
     setQIndex(resume?.qIndex || 0);
     setLeft(resume?.left ?? budget);
     setFinished(null);
     warnedRef.current = new Set();
     setPhase('exam');
   };
-  const abandon = () => { clearAutosave(); setAnswers({}); setQIndex(0); setLeft(budget); setPhase('brief'); };
+  const abandon = () => { clearAutosave(); setAnswers({}); setFlagged({}); setQIndex(0); setLeft(budget); setPhase('brief'); };
 
   const finish = (timedOut = false) => {
     const wrongPenalty = isTolc ? 0.25 : 0;
@@ -159,6 +161,7 @@ export default function ExamRunner() {
     };
     completeExam(summary);
     clearAutosave();
+    setFlagged({});
     setFinished({ ...summary, timedOut });
     setPhase('result');
   };
@@ -202,6 +205,8 @@ export default function ExamRunner() {
     return () => window.removeEventListener('keydown', onKey);
   }, [phase, qIndex, questions]);
   const firstSkipped = questions.findIndex((_, i) => answers[i] === undefined);
+  const firstFlagged = questions.findIndex((_, i) => flagged[i]);
+  const flaggedCount = Object.values(flagged).filter(Boolean).length;
 
   if (phase === 'flash' && flash) {
     const fq = flashQs[flash.idx];
@@ -245,6 +250,12 @@ export default function ExamRunner() {
             ))}
           </select>
         </label>
+        <div className="exam-rule-chips" aria-label="Scoring rules">
+          <span className="tool-pill" title="Correct answer">+1 Hit</span>
+          <span className="tool-pill" title={isTolc ? 'Wrong answer on TOLC tracks' : 'Wrong answer'}>{isTolc ? '−0.25 Miss' : '0 Miss'}</span>
+          <span className="tool-pill" title="Skipped question">0 Skip</span>
+          <span className="tool-pill" title="Calculator availability depends on the section">{sectionMode === 'all' ? 'Calc varies' : (sectionCounts.find((s) => s.id === sectionMode)?.calculator ? 'Calculator ok' : 'No Calc')}</span>
+        </div>
         <ul className="clean-list">
           <li><strong>{questions.length} questions</strong> · ~{Math.max(1, Math.round(budget / 60))} min</li>
           {sectionCounts.map((s) => (
@@ -367,9 +378,9 @@ export default function ExamRunner() {
               <span className="muted-sm" style={{ minWidth: 110 }}>{g.name.replace(/\s*\(\d+ Qs\)/, '')} ({g.items.length})</span>
               {g.items.map((i) => (
                 <button key={i} type="button" className={`btn btn-sm exam-nav-btn ${i === qIndex ? 'btn-primary' : ''} ${answers[i] !== undefined && i !== qIndex ? 'exam-nav-answered' : ''}`}
-                  aria-label={`Question ${i + 1}${answers[i] !== undefined ? ', answered' : ', skipped'}`}
+                  aria-label={`Question ${i + 1}${answers[i] !== undefined ? ', answered' : ', skipped'}${flagged[i] ? ', flagged' : ''}`}
                   aria-current={i === qIndex ? 'true' : undefined}
-                  onClick={() => setQIndex(i)}>{answers[i] !== undefined ? `${i + 1} ✓` : i + 1}</button>
+                  onClick={() => setQIndex(i)}>{answers[i] !== undefined ? `${i + 1} ✓` : i + 1}{flagged[i] ? ' ⚑' : ''}</button>
               ))}
             </div>
           ))}
@@ -384,6 +395,17 @@ export default function ExamRunner() {
           Review<span className="exam-bar-label"> &amp; submit</span>
         </button>
         <span className="muted-sm exam-bar-count" style={{ alignSelf: 'center' }} title="Autosaved · A–F answer · ←/→ move">{answeredCount}/{questions.length} answered · autosaved</span>
+        <button
+          type="button"
+          className="btn btn-sm"
+          aria-pressed={!!flagged[qIndex]}
+          aria-label={flagged[qIndex] ? 'Flagged for review — tap to unflag' : 'Flag question for review'}
+          title={flagged[qIndex] ? 'Flagged — tap to unflag' : 'Flag for review'}
+          onClick={() => setFlagged((f) => ({ ...f, [qIndex]: !f[qIndex] }))}
+        >
+          <svg width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" fill={flagged[qIndex] ? 'currentColor' : 'none'} aria-hidden="true"><path d="M7 3h10a1 1 0 0 1 1 1v17l-6-4.5L6 21V4a1 1 0 0 1 1-1Z" /></svg>
+          <span className="exam-bar-label"> Flag</span>
+        </button>
         <button
           type="button"
           className="btn btn-sm exam-calc-fab"
@@ -411,6 +433,11 @@ export default function ExamRunner() {
                 Review skipped ({skippedCount})
               </button>
             )}
+            {firstFlagged >= 0 && (
+              <button type="button" className="btn btn-sm" onClick={() => { setQIndex(firstFlagged); setPhase('exam'); }}>
+                Review flagged ({flaggedCount})
+              </button>
+            )}
             <button type="button" className="btn btn-sm btn-primary" autoFocus onClick={() => setPhase('exam')}>Back to exam</button>
             <button type="button" className="btn btn-sm" onClick={() => finish(false)}>Submit exam</button>
           </div>
@@ -428,7 +455,7 @@ export default function ExamRunner() {
           <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
             <button type="button" className="btn btn-sm btn-primary" autoFocus onClick={() => setPhase('exam')}>Back to exam</button>
             <button type="button" className="btn btn-sm" onClick={() => {
-              try { localStorage.setItem(AUTOSAVE_KEY, JSON.stringify({ trackId, sectionMode, answers, qIndex, left, savedAt: Date.now() })); setSavedExam(JSON.parse(localStorage.getItem(AUTOSAVE_KEY))); } catch { /* noop */ }
+              try { localStorage.setItem(AUTOSAVE_KEY, JSON.stringify({ trackId, sectionMode, answers, flagged, qIndex, left, savedAt: Date.now() })); setSavedExam(JSON.parse(localStorage.getItem(AUTOSAVE_KEY))); } catch { /* noop */ }
               setPhase('brief');
             }}>Save &amp; resume later</button>
             <button type="button" className="btn btn-sm" style={{ borderColor: 'var(--danger)', color: 'var(--danger)' }} onClick={abandon}>Discard exam</button>

@@ -372,31 +372,65 @@ function SanctuarySection() {
   );
 }
 
-/** Compact status strip for Overview: one clear next action first; the
- *  roadmap below is the learning hierarchy, care lives in Sanctuary. */
+/** Compact dragon card for Overview (Stitch home pattern): name + level,
+ *  XP bar, bond/currency stats, tap-the-dragon pet button, one primary
+ *  Continue CTA, and four quick-action tiles. */
 function DragonGlance() {
   const state = usePrepStore((s) => s.state);
-  const { navigate } = usePrepStore.getState();
+  const { navigate, careForDragon } = usePrepStore.getState();
   const d = state.dragon;
   const lvl = computeLevelInfo(d.xp, d.species);
   const next = getAllSkills(state.selectedTrackId).find((sk) => state.mastery[sk.id]?.level !== 'mastered');
+  const [petFx, setPetFx] = useState(false);
+  const petTimer = useRef(null);
+  const pet = () => {
+    careForDragon('pet');
+    setPetFx(true);
+    clearTimeout(petTimer.current);
+    petTimer.current = setTimeout(() => setPetFx(false), 1100);
+  };
+  const tiles = [
+    { label: 'Blitz', icon: 'bolt', title: 'Timed flash practice in Exam', onClick: () => navigate('exam') },
+    { label: 'Feed', icon: 'nutrition', sub: '−1', title: d.starberries < 1 ? 'Feed needs 1 Starberry' : 'Feed your dragon · −1 Starberry', disabled: d.starberries < 1, onClick: () => careForDragon('feed') },
+    { label: 'Exam', icon: 'timer', title: 'Timed exam practice', onClick: () => navigate('exam') },
+    { label: 'League', icon: 'emoji_events', title: 'Weekly XP league', onClick: () => navigate('league') },
+  ];
   return (
-    <article className="card overview-status">
-      <div className="overview-status-top">
-        <div style={{ minWidth: 0 }}>
-          <span className="card-tag">Your dragon</span>
-          <h2 style={{ margin: '2px 0 6px' }}>{d.name} · Lv {lvl.level} {lvl.stage.name}</h2>
-          <div className="xp-bar" style={{ maxWidth: 280 }} role="progressbar" aria-label="Level progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow={Math.round(lvl.pct)}><div className="xp-fill" style={{ width: `${lvl.pct}%` }} /></div>
+    <article className="card overview-status glance-card">
+      <div className="glance-top">
+        <div style={{ minWidth: 0, flex: 1 }}>
+          <div className="glance-name-row">
+            <h2 style={{ margin: 0 }}>{d.name}</h2>
+            <span className="glance-lv" title={`${lvl.stage.name} stage`}>Lv {lvl.level}</span>
+          </div>
+          <div className="glance-xp-row">
+            <div className="xp-bar glance-xp" role="progressbar" aria-label="Level progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow={Math.round(lvl.pct)}><div className="xp-fill" style={{ width: `${lvl.pct}%` }} /></div>
+            <span className="glance-xp-num">{lvl.currentInLevel}/{lvl.nextStep} XP</span>
+          </div>
+          <div className="glance-stats">
+            <span title="Bond — grows when you care for your dragon"><CareIcon name="heart" />{Math.round(d.bond)}%</span>
+            <span title="Starberries — earned from correct answers, spent on food and decor"><CareIcon name="berry" />{d.starberries}</span>
+            <span title="Essence — earned from daily quests and streaks, spent on training"><CareIcon name="gem" />{d.essence}</span>
+          </div>
         </div>
+        <button type="button" className="glance-pet" onClick={pet} aria-label={`Pet ${d.name}`} title="Pet your dragon · +Bond">
+          <img className="glance-pet-img" src="./assets/sprites/icon-dragon-head-cut.png?v=1" alt="" aria-hidden="true" />
+          {petFx && <span className="glance-pet-heart" aria-hidden="true">+Bond</span>}
+        </button>
       </div>
-      <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 10 }}>
-        {next && (
-          <button type="button" className="btn btn-sm btn-primary" onClick={() => navigate('learn', { trackId: state.selectedTrackId, skillId: next.id })}>
-            Continue learning: {next.title} →
+      {next && (
+        <button type="button" className="btn btn-primary glance-cta" onClick={() => navigate('learn', { trackId: state.selectedTrackId, skillId: next.id })}>
+          Continue · {next.title} →
+        </button>
+      )}
+      <div className="glance-tiles">
+        {tiles.map((t) => (
+          <button key={t.label} type="button" className="glance-tile" disabled={t.disabled} title={t.title} onClick={t.onClick}>
+            <span className="material-symbols-outlined glance-tile-icon" aria-hidden="true">{t.icon}</span>
+            <span className="glance-tile-label">{t.label}</span>
+            {t.sub && <span className="glance-tile-sub">{t.sub}</span>}
           </button>
-        )}
-        <button type="button" className="btn btn-sm" onClick={() => navigate('sanctuary')}>Visit Sanctuary →</button>
-        <button type="button" className="btn btn-sm" onClick={() => navigate('qotd')}>Question of the Day</button>
+        ))}
       </div>
     </article>
   );
