@@ -7458,3 +7458,50 @@ body[data-device="mobile"] .sanctuary-cta {
   }
   .dragon-carousel-card { flex-basis: 132px; }
 }
+
+/* Roadmap rebuilt (Stitch adaptive path, 2026-12-14): artwork background
+   removed; card surface, unit banner nav, S-curve canvas + node states. */
+.path-roadmap {
+  background-image: none;
+  background-color: var(--bg-card);
+  background-blend-mode: normal;
+  box-shadow: var(--shadow-md);
+  border: 1px solid var(--border);
+  padding: 14px 12px 20px;
+  margin-inline: 0;
+}
+@media (max-width: 640px) {
+  .path-roadmap { background-color: var(--bg-card); }
+}
+.path-banner { border-bottom: 4px solid var(--primary-hover); }
+.path-banner-nav { display: flex; gap: 6px; flex: none; }
+.path-unit-btn { min-width: 42px; min-height: 42px; padding: 8px; }
+.path-canvas { position: relative; padding: 16px 0 2px; }
+.path-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  color: var(--accent);
+}
+.path-steps {
+  position: relative;
+  z-index: 1;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 26px;
+}
+.path-steps .path-item { min-height: 0; }
+.path-item::after { display: none; }
+.path-caption {
+  display: block;
+  max-width: 150px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.path-node.is-new { background: var(--bg-subtle); color: var(--text-muted); opacity: 0.8; }
+.path-node-boss { background: var(--bg-subtle); border-color: var(--border); color: var(--accent); }
