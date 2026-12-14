@@ -115,8 +115,8 @@ export default function OnboardingWizard({ onActiveChange }) {
               <div className="onboard-group-label" title={label.includes('CISIA') ? 'CISIA — the consortium behind the TOLC admissions tests' : undefined}>{label}</div>
               <div className="onboard-options">
                 {tracks.map((t) => (
-                  <button key={t.id} type="button" className={`opt-chip onboard-option ${trackId === t.id ? 'selected' : ''}`} aria-pressed={trackId === t.id} title={t.tagline} onClick={() => setTrackId(t.id)}>
-                    <strong>{t.name}</strong>
+                  <button key={t.id} type="button" className={`opt-chip onboard-option ${trackId === t.id ? 'selected' : ''}`} aria-pressed={trackId === t.id} onClick={() => setTrackId(t.id)}>
+                    <span><strong>{t.name}</strong><br /><span className="muted-sm">{t.tagline.split('·')[0].trim()}</span></span>
                   </button>
                 ))}
               </div>
@@ -144,8 +144,8 @@ export default function OnboardingWizard({ onActiveChange }) {
       content: (
         <div className="onboard-options">
           {LEVELS.map((l) => (
-            <button key={l.id} type="button" className={`opt-chip onboard-option ${level === l.id ? 'selected' : ''}`} aria-pressed={level === l.id} title={l.hint} onClick={() => { setLevel(l.id); setStartMode(l.id === 'scratch' ? 'scratch' : l.id === 'confident' ? 'challenge' : 'recommended'); }}>
-              <strong>{l.label}</strong>
+            <button key={l.id} type="button" className={`opt-chip onboard-option ${level === l.id ? 'selected' : ''}`} aria-pressed={level === l.id} onClick={() => { setLevel(l.id); setStartMode(l.id === 'scratch' ? 'scratch' : l.id === 'confident' ? 'challenge' : 'recommended'); }}>
+              <span><strong>{l.label}</strong><br /><span className="muted-sm">{l.hint}</span></span>
             </button>
           ))}
         </div>
@@ -158,8 +158,8 @@ export default function OnboardingWizard({ onActiveChange }) {
       content: (
         <div className="onboard-options">
           {GOALS.map((g) => (
-            <button key={g.goal} type="button" className={`opt-chip onboard-option onboard-option-row ${goal === g.goal ? 'selected' : ''}`} aria-pressed={goal === g.goal} title={g.hint} onClick={() => setGoal(g.goal)}>
-              <strong>{g.label}</strong>
+            <button key={g.goal} type="button" className={`opt-chip onboard-option onboard-option-row ${goal === g.goal ? 'selected' : ''}`} aria-pressed={goal === g.goal} onClick={() => setGoal(g.goal)}>
+              <strong>{g.label}</strong><span className="muted-sm">{g.hint}</span>
             </button>
           ))}
         </div>
@@ -172,8 +172,8 @@ export default function OnboardingWizard({ onActiveChange }) {
       content: (
         <div className="onboard-options">
           {STARTS.map((s) => (
-            <button key={s.id} type="button" className={`opt-chip onboard-option ${startMode === s.id ? 'selected' : ''}`} aria-pressed={startMode === s.id} title={s.hint} onClick={() => setStartMode(s.id)}>
-              <strong>{s.label}</strong>
+            <button key={s.id} type="button" className={`opt-chip onboard-option ${startMode === s.id ? 'selected' : ''}`} aria-pressed={startMode === s.id} onClick={() => setStartMode(s.id)}>
+              <span><strong>{s.label}</strong><br /><span className="muted-sm">{s.hint}</span></span>
             </button>
           ))}
         </div>
@@ -196,9 +196,10 @@ export default function OnboardingWizard({ onActiveChange }) {
         <div className="mq-progress-fill" style={{ width: `${((step + 1) / steps.length) * 100}%` }} />
       </div>
       <h2 ref={headingRef} tabIndex={-1} style={{ margin: '14px 0 4px', outline: 'none' }}>{current.title}</h2>
-      <p className="sr-only">{current.body}</p>
+      <p className="muted-sm" style={{ margin: '0 0 10px' }}>{current.body}</p>
       {current.content}
       <div className="onboard-actions">
+        {!current.canContinue && <span className="muted-sm">Pick an option first</span>}
         <span style={{ display: 'flex', gap: 8 }}>
           {step > 0 && <button type="button" className="btn btn-sm" onClick={() => setStep((s) => s - 1)}>Back</button>}
           {last ? (

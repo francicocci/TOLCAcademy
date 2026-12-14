@@ -259,9 +259,8 @@ export default function ExamRunner() {
         <ul className="clean-list">
           <li><strong>{questions.length} questions</strong> · ~{Math.max(1, Math.round(budget / 60))} min</li>
           {sectionCounts.map((s) => (
-            <li key={s.id}>{s.name}: <strong>{s.available}</strong>/{s.questions} in bank · {s.calculator ? 'calculator allowed' : 'no calculator'}</li>
+            <li key={s.id}>{s.name}: <strong>{s.available}</strong>{s.available > s.questions ? ' questions available (incl. extras)' : ` of ${s.questions} official questions available`} · {s.calculator ? 'calculator allowed' : 'no calculator'}</li>
           ))}
-          <li><strong>Scoring:</strong> {track?.scoring.label}{isTolc ? ' Skip = 0 · wrong = −0.25.' : ' Skipped = 0.'}</li>
           <li>Calculator locks in no-calculator sections. Formulas stay available.</li>
           <li>Autosaves on this device — a refresh won’t lose your exam.</li>
         </ul>
@@ -353,7 +352,8 @@ export default function ExamRunner() {
       {/* Question navigator, grouped by section — outside the question card */}
       <nav style={{ marginTop: 4, marginBottom: 12 }} aria-label="Question navigator">
         <details className="exam-nav-details" open={navOpen} onToggle={(e) => setNavOpen(e.currentTarget.open)}>
-          <summary title="✓ answered · orange = current question · A–F answer · ←/→ move">Questions · {answeredCount}/{questions.length} answered</summary>
+          <summary>Questions · {answeredCount}/{questions.length} answered</summary>
+          <p className="muted-sm" style={{ margin: '8px 0' }}>✓ answered · orange = current · ⚑ flagged · A–F answer · ←/→ move</p>
           <form
             className="exam-jump"
             onSubmit={(e) => {
@@ -416,7 +416,7 @@ export default function ExamRunner() {
         >
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2" /><path d="M8.5 7.5h7" /><path d="M8.5 12h.01M12 12h.01M15.5 12h.01M8.5 15.5h.01M12 15.5h.01M15.5 15.5h.01" /></svg>
         </button>
-        <button type="button" className="btn btn-sm" style={{ marginLeft: 'auto' }} onClick={() => setPhase('leaveconfirm')}>Leave exam</button>
+        <button type="button" className="btn btn-sm" style={{ marginLeft: 'auto' }} title="Timer keeps running while you are away" onClick={() => setPhase('leaveconfirm')}>Leave exam<span className="exam-bar-label"> (timer running)</span></button>
       </div>
 
       {phase === 'confirm' && (
@@ -438,9 +438,9 @@ export default function ExamRunner() {
                 Review flagged ({flaggedCount})
               </button>
             )}
-            <button type="button" className="btn btn-sm btn-primary" autoFocus onClick={() => setPhase('exam')}>Back to exam</button>
-            <button type="button" className="btn btn-sm" onClick={() => finish(false)}>Submit exam</button>
+            <button type="button" className="btn btn-sm" autoFocus onClick={() => setPhase('exam')}>Back to exam</button>
           </div>
+          <button type="button" className="btn btn-sm btn-primary exam-submit-btn" onClick={() => finish(false)}>Submit exam</button>
         </dialog>
       )}
 

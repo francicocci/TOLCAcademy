@@ -93,9 +93,10 @@ export default function PathRoadmap() {
       <div className="path-banner">
         <div style={{ minWidth: 0, flex: 1 }}>
           <span className="path-banner-kicker">{state.selectedTrackId ? String(state.selectedTrackId).toUpperCase() : ''} · UNIT {unitIdx + 1} OF {groups.length} · {unitSkills.length} STEPS</span>
-          <div className="path-banner-title">{unit}</div>
+          <div className="path-banner-title" title={unit}>{unit}</div>
           <div className="path-banner-sub">{masteredInUnit} of {unitSkills.length} mastered in this unit</div>
         </div>
+        {groups.length > 1 && (
         <div className="path-banner-nav">
           <button type="button" className="path-guide-btn path-unit-btn" disabled={unitIdx <= 0} aria-label="Previous unit" title="Previous unit" onClick={() => setViewed(unitIdx - 1)}>
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m14 6-6 6 6 6" /></svg>
@@ -104,11 +105,12 @@ export default function PathRoadmap() {
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m10 6 6 6-6 6" /></svg>
           </button>
         </div>
+        )}
       </div>
 
       <div className="path-canvas" ref={canvasRef}>
         <svg ref={svgRef} className="path-svg" aria-hidden="true" />
-        <ol className="path-list path-steps">
+        <ol className={`path-list path-steps${unitSkills.length <= 2 ? ' path-steps-compact' : ''}`}>
           {unitSkills.map((s, i) => {
             const level = state.mastery[s.id]?.level || 'new';
             const isCurrent = recommended?.id === s.id;

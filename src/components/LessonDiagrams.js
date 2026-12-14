@@ -126,7 +126,10 @@ function renderSvgVisual(diagramType, step) {
       <line x1="35" y1="140" x2="270" y2="140" stroke="currentColor" stroke-opacity="0.35"/>
       <line x1="55" y1="18" x2="55" y2="152" stroke="currentColor" stroke-opacity="0.35"/>
       <path d="M58 134 Q145 128 245 30" fill="none" stroke="${primary}" stroke-width="3"/>
-      ${step >= 1 ? `<line x1="55" y1="120" x2="245" y2="62" stroke="${accent}" stroke-width="2" stroke-dasharray="5 3"/>` : ''}
+      <text x="258" y="152" font-size="11" fill="currentColor">x</text>
+      <text x="38" y="28" font-size="11" fill="currentColor">y</text>
+      <text x="96" y="52" font-size="11" fill="${primary}" font-weight="bold">curve</text>
+      ${step >= 1 ? `<line x1="55" y1="120" x2="245" y2="62" stroke="${accent}" stroke-width="2" stroke-dasharray="5 3"/><text x="120" y="112" font-size="10" fill="${accent}">compare</text>` : ''}
       ${step >= 2 ? `<circle cx="176" cy="83" r="5" fill="${success}"/><text x="184" y="88" font-size="11" fill="${success}">crossover</text>` : ''}
     </svg>`;
 }

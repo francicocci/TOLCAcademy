@@ -62,7 +62,7 @@ export default function LearnView() {
   return (
     <div className="learn-view">
       <div className="learn-topbar" style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center', marginBottom: 14 }}>
-        <label className="muted-sm learn-track-label">Exam{' '}
+        <label className="muted-sm learn-track-label">Track{' '}
           <select className="lp-select" value={state.selectedTrackId}
             onChange={(e) => {
               const nextSkills = getAllSkills(e.target.value);
@@ -72,9 +72,9 @@ export default function LearnView() {
             {EXAM_TRACKS.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
           </select>
         </label>
-        {recommended && (
-          <button type="button" className="btn btn-sm btn-primary" onClick={() => pickSkill(recommended.id)}>
-            Recommended next: {recommended.title} →
+        {recommended && recommended.id !== skill?.id && (
+          <button type="button" className="btn btn-sm" title={`Recommended next: ${recommended.title}`} onClick={() => pickSkill(recommended.id)}>
+            Next: {recommended.title} →
           </button>
         )}
         <button type="button" className="btn btn-sm" onClick={() => toggleAssetsDrawer(true, 'calculator')} aria-label="Open calculator and formulas">Tools</button>
@@ -86,32 +86,6 @@ export default function LearnView() {
             <strong>{skill.title}</strong> · {mastery ? `${LEVEL_LABEL[mastery.level] || mastery.level} · ${mastery.correct}/${mastery.attempts} correct` : 'Not started'}
             {questions.length > 0 && !setDone && <> · Question {Math.min(qIdx + 1, questions.length)} of {questions.length}</>}
           </p>
-
-          <button type="button" className="btn btn-sm" aria-expanded={showLesson} onClick={() => setShowLesson((v) => !v)} style={{ marginBottom: 12 }}>
-            {showLesson ? 'Hide lesson' : 'Show lesson'}
-          </button>
-
-          {showLesson && (
-            <article className="card" style={{ marginBottom: 16 }}>
-              <span className="card-tag">{getTrackById(state.selectedTrackId)?.shortName} lesson</span>
-              {skill.lesson?.summary && <MathText as="p">{skill.lesson.summary}</MathText>}
-              <ul className="clean-list">
-                {(skill.lesson?.keyPoints || []).map((kp) => <li key={kp}><MathText>{kp}</MathText></li>)}
-              </ul>
-              {skill.lesson?.diagramType && (
-                <div style={{ marginTop: 12 }} role="img" aria-label={`${skill.title} diagram — see the worked example below for the same steps in text`} dangerouslySetInnerHTML={{ __html: renderConceptPlayer(skill.lesson.diagramType) }} />
-              )}
-              {skill.lesson?.workedExample && (
-                <div className="math-snippet" style={{ marginTop: 12, display: 'block' }}>
-                  <strong>Worked example</strong>
-                  <MathText as="p">{skill.lesson.workedExample.problem}</MathText>
-                  <ol className="clean-list" style={{ marginTop: 4 }}>
-                    {skill.lesson.workedExample.steps.map((step) => <li key={step}><MathText>{step}</MathText></li>)}
-                  </ol>
-                </div>
-              )}
-            </article>
-          )}
 
           {questions.length > 0 ? (
             setDone ? (
@@ -144,10 +118,7 @@ export default function LearnView() {
             ) : (
               <>
                 <div className="mq-set-progress">
-                  <div className="mq-progress-track" role="progressbar" aria-label={`Set progress: ${results.length} of ${questions.length} answered, ${setCorrect} correct`} title={`${results.length}/${questions.length} answered · ${setCorrect} correct`} aria-valuemin="0" aria-valuemax={questions.length} aria-valuenow={results.length}>
-                    <div className="mq-progress-fill" style={{ width: `${questions.length ? (results.length / questions.length) * 100 : 0}%` }} />
-                  </div>
-                  <ol className="mq-dots">
+                  <ol className="mq-dots" role="progressbar" aria-label={`Set progress: ${results.length} of ${questions.length} answered, ${setCorrect} correct`} aria-valuemin="0" aria-valuemax={questions.length} aria-valuenow={results.length}>
                     {questions.map((q, i) => {
                       const r = results.find((x) => x.questionId === q.id);
                       const state = r ? (r.skipped ? 'skipped' : r.correct ? 'correct' : 'wrong') : i === qIdx ? 'current' : 'todo';
@@ -156,11 +127,13 @@ export default function LearnView() {
                           <button
                             type="button"
                             className={`mq-dot is-${state}`}
-                            disabled={state === 'todo'}
-                            aria-label={`Question ${i + 1}: ${state === 'todo' ? 'not reached' : state}${state !== 'todo' && i !== qIdx ? '. Jump to this question' : ''}`}
+                            title={`Question ${i + 1} of ${questions.length}`}
+                            aria-label={`Question ${i + 1}: ${state === 'todo' ? 'not reached yet' : state}${i !== qIdx ? '. Tap to jump to this question' : ''}`}
                             aria-current={i === qIdx ? 'true' : undefined}
                             onClick={() => setQIdx(i)}
-                          />
+                          >
+                            <span aria-hidden="true">{i + 1}</span>
+                          </button>
                         </li>
                       );
                     })}
@@ -175,6 +148,32 @@ export default function LearnView() {
             )
           ) : (
             <p className="muted-sm">No questions for this skill yet — pick another skill.</p>
+          )}
+
+          <button type="button" className="btn btn-sm" aria-expanded={showLesson} onClick={() => setShowLesson((v) => !v)} style={{ marginTop: 14, marginBottom: 12 }}>
+            {showLesson ? 'Hide lesson' : 'Show lesson'}
+          </button>
+
+          {showLesson && (
+            <article className="card" style={{ marginBottom: 16 }}>
+              <span className="card-tag">{getTrackById(state.selectedTrackId)?.shortName} lesson</span>
+              {skill.lesson?.summary && <MathText as="p">{skill.lesson.summary}</MathText>}
+              <ul className="clean-list">
+                {(skill.lesson?.keyPoints || []).map((kp) => <li key={kp}><MathText>{kp}</MathText></li>)}
+              </ul>
+              {skill.lesson?.diagramType && (
+                <div style={{ marginTop: 12 }} role="img" aria-label={`${skill.title} diagram — see the worked example below for the same steps in text`} dangerouslySetInnerHTML={{ __html: renderConceptPlayer(skill.lesson.diagramType) }} />
+              )}
+              {skill.lesson?.workedExample && (
+                <div className="math-snippet" style={{ marginTop: 12, display: 'block' }}>
+                  <strong>Worked example</strong>
+                  <MathText as="p">{skill.lesson.workedExample.problem}</MathText>
+                  <ol className="clean-list" style={{ marginTop: 4 }}>
+                    {skill.lesson.workedExample.steps.map((step) => <li key={step}><MathText>{step}</MathText></li>)}
+                  </ol>
+                </div>
+              )}
+            </article>
           )}
         </div>
       )}

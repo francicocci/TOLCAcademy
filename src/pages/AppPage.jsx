@@ -45,7 +45,6 @@ function QotdCard() {
   );
   const [picked, setPicked] = useState(state.qotd?.answeredIdx ?? null);
   const [sel, setSel] = useState(state.qotd?.answeredIdx ?? null);
-  const [showExpl, setShowExpl] = useState(false);
   const done = qotdCompletedToday(state.qotd);
   // Select-then-Check (F6): tap selects, Check records — no misclick locks.
   const choose = (i) => {
@@ -61,6 +60,7 @@ function QotdCard() {
   return (
     <article className="card" style={{ marginBottom: 16 }}>
       <span className="card-tag" title="Correct earns +25 XP · any attempt earns Effort XP · refreshes at midnight">Question of the Day {done ? (state.qotd?.correct ? `· +${state.qotd?.xpAwarded || 0} XP earned` : `· +${state.qotd?.xpAwarded || 5} Effort XP earned`) : ''}</span>
+      {!done && <p className="muted-sm" style={{ margin: '0 0 8px' }}>Correct +25 XP · any attempt earns Effort XP · refreshes at midnight</p>}
       <MathText as="p">{qotd.question}</MathText>
       <div className="options-grid">
         {displayed.options.map((opt, i) => {
@@ -80,9 +80,12 @@ function QotdCard() {
         })}
       </div>
       {!done && picked === null && (
-        <span title={sel === null ? 'Select an option first' : undefined}>
-          <button type="button" className="btn btn-primary btn-sm qotd-check" disabled={sel === null} aria-label={sel === null ? 'Check answer (select an option first)' : 'Check answer'} onClick={checkAnswer}>Check answer</button>
-        </span>
+        <>
+          <span title={sel === null ? 'Select an option first' : undefined}>
+            <button type="button" className="btn btn-primary btn-sm qotd-check" disabled={sel === null} aria-label={sel === null ? 'Check answer (select an option first)' : 'Check answer'} onClick={checkAnswer}>Check answer</button>
+          </span>
+          {sel === null && <span className="muted-sm" style={{ marginLeft: 8 }}>Select an option first.</span>}
+        </>
       )}
       {(done || picked !== null) && (
         <div className={`mq-feedback ${picked === displayed.correctIndex || (done && state.qotd?.correct) ? 'is-correct' : 'is-wrong'}`}>
@@ -90,10 +93,7 @@ function QotdCard() {
             <p style={{ margin: 0, fontWeight: 700 }}>
               {picked === displayed.correctIndex || (done && state.qotd?.correct) ? 'Correct.' : 'Not quite. Effort XP earned.'}
             </p>
-            {showExpl && <MathText as="p" style={{ margin: '6px 0 0' }}>{qotd.explanation}</MathText>}
-            <button type="button" className="btn btn-sm mq-solution-toggle" aria-expanded={showExpl} onClick={() => setShowExpl((v) => !v)}>
-              {showExpl ? 'Hide explanation' : 'Show explanation'}
-            </button>
+            <MathText as="p" style={{ margin: '6px 0 0' }}>{qotd.explanation}</MathText>
           </div>
         </div>
       )}
@@ -243,6 +243,13 @@ function SanctuarySection() {
                 <> <button type="button" className="btn btn-sm sanctuary-undo" onClick={() => { undoCare(); setShowUndo(false); clearTimeout(undoTimer.current); }}>Undo</button></>
               )}
             </p>
+            {(d.starberries < 2 || d.essence < 1) && (
+              <p className="sanctuary-dock-hint">
+                {d.starberries < 1 && 'Feed needs 1 Starberry — earn them from correct answers. '}
+                {d.starberries === 1 && 'Honey Tea needs 2 Starberries. '}
+                {d.essence < 1 && 'Train needs 1 Essence.'}
+              </p>
+            )}
             <div className="sanctuary-dock-row">
               <button type="button" className="sanctuary-cta" onClick={() => document.getElementById('sanctuary-shop')?.scrollIntoView({ behavior: 'smooth', block: 'start' })}>
                 <CareIcon name="bag" />
@@ -410,9 +417,9 @@ function DragonGlance() {
             <span className="glance-xp-num">{lvl.currentInLevel}/{lvl.nextStep} XP</span>
           </div>
           <div className="glance-stats">
-            <span title="Bond — grows when you care for your dragon"><CareIcon name="heart" />{Math.round(d.bond)}%</span>
-            <span title="Starberries — earned from correct answers, spent on food and decor"><CareIcon name="berry" />{d.starberries}</span>
-            <span title="Essence — earned from daily quests and streaks, spent on training"><CareIcon name="gem" />{d.essence}</span>
+            <span title="Bond — grows when you care for your dragon"><CareIcon name="heart" />Bond {Math.round(d.bond)}%</span>
+            <span title="Starberries — earned from correct answers, spent on food and decor"><CareIcon name="berry" />{d.starberries} Starberries</span>
+            <span title="Essence — earned from daily quests and streaks, spent on training"><CareIcon name="gem" />{d.essence} essence</span>
           </div>
         </div>
         <button type="button" className="glance-pet" onClick={pet} aria-label={`Pet ${d.name}`} title="Pet your dragon · +Bond">
@@ -499,6 +506,7 @@ export default function AppPage({ goLanding, goAbout }) {
     try { localStorage.setItem('prepdragon-avatar:v1', JSON.stringify(next)); } catch { /* private mode */ }
   };
   const latestReceipt = state.billing?.receipts?.length ? state.billing.receipts[state.billing.receipts.length - 1] : null;
+  const hasPreviewAccess = !latestReceipt && (state.billing?.unlockedBundles?.length ?? 0) > 1;
   const dailyGoal = state.dragon.daily?.goal ?? 5;
   const [mobileMoreOpen, setMobileMoreOpen] = useState(false);
   const profileRef = useRef(null);
@@ -603,9 +611,9 @@ export default function AppPage({ goLanding, goAbout }) {
                         <div style={{ minWidth: 0, flex: 1 }}>
                           <div className="glance-name-row">
                             <strong style={{ fontSize: '1.1rem' }}>{state.dragon.name}</strong>
-                            <span className="profile-plan-badge">{latestReceipt ? 'PLUS' : 'FREE'}</span>
+                            <span className="profile-plan-badge">{latestReceipt ? 'PLUS' : hasPreviewAccess ? 'PREVIEW' : 'FREE'}</span>
                           </div>
-                          <div className="muted-sm">Lv {lvl.level} · {lvl.stage.name} · {state.dragon.xp} XP</div>
+                          <div className="muted-sm">Lv {lvl.level} · {lvl.stage.name} · {state.dragon.xp} XP total</div>
                         </div>
                         <button type="button" className="btn btn-sm profile-close" aria-label="Close profile" onClick={() => setProfileOpen(false)}>
                           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg>
@@ -631,24 +639,33 @@ export default function AppPage({ goLanding, goAbout }) {
                       <div className="profile-section">
                         <div className="profile-section-head"><span className="profile-section-label">Choose avatar</span><span className="muted-sm">{avatar.name}</span></div>
                         <div className="profile-avatar-grid" role="group" aria-label="Choose avatar">
-                          {DRAGON_SLIDES.map((s) => (
-                            <button key={s.name} type="button" className={`profile-avatar-opt${avatar.src === s.idle ? ' is-selected' : ''}`} aria-pressed={avatar.src === s.idle} aria-label={`${s.name} avatar`} title={s.name} onClick={() => chooseAvatar(s)}>
-                              <img src={s.idle} alt="" />
-                            </button>
-                          ))}
+                          {DRAGON_SLIDES.map((s, idx) => {
+                            const sp = idx < 3 ? 'ember' : 'volt';
+                            const stg = ['hatchling', 'wyvern', 'drake'][idx % 3];
+                            const minLevel = getDragonSpecies(sp).stages.find((st) => st.id === stg)?.minLevel ?? 0;
+                            const locked = lvl.level < minLevel;
+                            const selected = avatar.src === s.idle;
+                            return (
+                              <button key={s.name} type="button" className={`profile-avatar-opt${selected ? ' is-selected' : ''}${locked ? ' is-locked' : ''}`} aria-pressed={selected} aria-label={`${s.name} avatar${locked ? `, unlocks at level ${minLevel}` : ''}${selected ? ', current' : ''}`} title={locked ? `${s.name} — unlocks at Lv ${minLevel}` : s.name} onClick={() => chooseAvatar(s)}>
+                                <img src={s.idle} alt="" />
+                                {selected && <span className="profile-avatar-tag">Current</span>}
+                                {!selected && locked && <span className="profile-avatar-tag">Lv {minLevel}</span>}
+                              </button>
+                            );
+                          })}
                         </div>
                       </div>
                       <div className="profile-plan-card">
                         <div className="profile-plan-row">
                           <div style={{ minWidth: 0 }}>
-                            <strong>{latestReceipt ? latestReceipt.planName : 'Free plan'}</strong>
-                            <div className="muted-sm">{latestReceipt ? `${latestReceipt.cycle || ''}${latestReceipt.last4 ? ` · •• ${latestReceipt.last4}` : ''}${latestReceipt.email ? ` · ${latestReceipt.email}` : ''}` : 'Upgrade for unlimited exams & stats'}</div>
+                            <strong>{latestReceipt ? latestReceipt.planName : hasPreviewAccess ? 'Preview access' : 'Free plan'}</strong>
+                            <div className="muted-sm">{latestReceipt ? `${latestReceipt.cycle || ''}${latestReceipt.last4 ? ` · •• ${latestReceipt.last4}` : ''}${latestReceipt.email ? ` · ${latestReceipt.email}` : ''}` : hasPreviewAccess ? 'All bundles unlocked in preview' : 'Upgrade for unlimited exams & stats'}</div>
                           </div>
                           <span className="material-symbols-outlined profile-plan-icon" aria-hidden="true">verified</span>
                         </div>
                         <div className="profile-plan-actions">
                           <button type="button" className="btn btn-primary btn-sm" onClick={() => { setProfileOpen(false); navigate('billing'); }}>{latestReceipt ? 'Manage plan' : 'View plans'}</button>
-                          <button type="button" className="btn btn-sm" onClick={() => setPlanMsg(latestReceipt ? 'Plan active on this device.' : 'No purchase found on this device.')}>Restore</button>
+                          <button type="button" className="btn btn-sm" onClick={() => setPlanMsg(latestReceipt ? 'Plan active on this device.' : hasPreviewAccess ? 'Preview access is active on this device.' : 'No purchase found on this device.')}>Restore</button>
                         </div>
                         {planMsg && <p className="muted-sm" role="status" style={{ margin: 0 }}>{planMsg}</p>}
                       </div>
@@ -667,7 +684,7 @@ export default function AppPage({ goLanding, goAbout }) {
                       </div>
                       <div style={{ display: 'flex', flexDirection: 'column', gap: 2, marginTop: 16 }}>
                         <button type="button" className="profile-action profile-action--primary" onClick={() => { setProfileOpen(false); navigate('learn', { trackId: state.selectedTrackId, skillId: nextSkill?.id }); }}>Continue learning</button>
-                        <button type="button" className="profile-action" onClick={() => { setProfileOpen(false); navigate('sanctuary'); }}>Visit Sanctuary</button>
+                        <button type="button" className="profile-action" onClick={() => { setProfileOpen(false); navigate('sanctuary'); }}>Visit Room</button>
                         <button type="button" className="profile-action" onClick={() => { setProfileOpen(false); navigate('stats'); }}>View statistics</button>
                         <button type="button" className="profile-action" onClick={() => { setProfileOpen(false); navigate('exam'); }}>Take an exam</button>
                         <button type="button" className="profile-action" onClick={() => { setProfileOpen(false); setTourOpen(true); }}>App tour</button>
@@ -731,7 +748,7 @@ export default function AppPage({ goLanding, goAbout }) {
 
       <main className={`main-wrap ${state.assetsDrawerOpen ? 'with-drawer' : ''}`}>
         <h1 style={{ position: 'absolute', width: 1, height: 1, overflow: 'hidden', clip: 'rect(0 0 0 0)', whiteSpace: 'nowrap' }}>
-          {{ dashboard: 'Overview', learn: 'Learn', sanctuary: 'Sanctuary', exam: 'Exam', stats: 'Stats', league: 'League', billing: 'Plans', builder: 'Question Builder', qotd: 'Question of the Day' }[effectiveView] || 'PrepDragon'}
+          {{ dashboard: 'Overview', learn: 'Learn', sanctuary: 'Room', exam: 'Exam', stats: 'Stats', league: 'League', billing: 'Plans', builder: 'Question Builder', qotd: 'Question of the Day' }[effectiveView] || 'PrepDragon'}
         </h1>
         <div>
           {effectiveView === 'dashboard' && (
@@ -739,6 +756,20 @@ export default function AppPage({ goLanding, goAbout }) {
               {!serious && <OnboardingWizard onActiveChange={setWizardActive} />}
               <div inert={wizardActive || undefined} aria-hidden={wizardActive || undefined}>
                 {!serious && <div style={{ marginBottom: 16 }}><DragonGlance /></div>}
+                {!serious && (
+                  <div style={{ marginBottom: 16 }}>
+                    <button type="button" className="qotd-home-row" onClick={() => navigate('qotd')}>
+                      <span style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 0 }}>
+                        <span className="material-symbols-outlined" aria-hidden="true">auto_awesome</span>
+                        <span>
+                          <strong>Question of the Day</strong>
+                          <span className="muted-sm" style={{ display: 'block' }}>{qotdCompletedToday(state.qotd) ? `Done today · +${state.qotd?.xpAwarded || 0} XP` : '1 question · correct +25 XP'}</span>
+                        </span>
+                      </span>
+                      <span aria-hidden="true">→</span>
+                    </button>
+                  </div>
+                )}
                 <div style={{ marginBottom: 20 }}><PathRoadmap /></div>
               </div>
             </>
@@ -787,6 +818,7 @@ export default function AppPage({ goLanding, goAbout }) {
           <button type="button" className="mobile-more-item" onClick={() => { setMobileMoreOpen(false); navigate('qotd'); }}>Question of the Day</button>
           <button type="button" className="mobile-more-item" onClick={() => { setMobileMoreOpen(false); goLanding(); }}>Landing Page</button>
           <button type="button" className="mobile-more-item" onClick={() => { setMobileMoreOpen(false); goAbout(); }}>About Us</button>
+          <span className="mobile-more-item" style={{ cursor: 'default' }}>A–F answer · Enter check · Alt+M mode</span>
         </div>
       )}
       {!state.examInProgress && <nav className="mobile-tabbar" style={{ gridTemplateColumns: `repeat(${visibleTabs.length + 1}, minmax(0, 1fr))` }} aria-label="Quick navigation">
@@ -803,7 +835,7 @@ export default function AppPage({ goLanding, goAbout }) {
           <span className="tab-item-label">More</span>
         </button>
       </nav>}
-      {tourOpen && <NavTour onClose={() => setTourOpen(false)} />}
+      {tourOpen && <NavTour onClose={() => setTourOpen(false)} onNavigate={(v) => navigate(v)} />}
     </div>
   );
 }

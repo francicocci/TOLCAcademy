@@ -51,6 +51,13 @@ export default function DragonCarePanel({ showShop = true, showCare = true }) {
         <button type="button" className="btn btn-sm" onClick={() => care('pet')} title="Free · +Bond">Pet</button>
         <button type="button" className="btn btn-sm" onClick={() => care('sleep')} title="+20% energy">{d.isSleeping ? 'Wake up' : 'Sleep'}</button>
       </div>
+      {(d.starberries < 2 || d.essence < 1) && (
+        <p className="muted-sm" style={{ margin: '0 0 8px' }}>
+          {d.starberries < 1 && 'Feed needs 1 Starberry — earn Starberries from correct answers. '}
+          {d.starberries === 1 && 'Honey Tea needs 2 Starberries. '}
+          {d.essence < 1 && 'Train needs 1 Essence — daily quests and streaks earn Essence.'}
+        </p>
+      )}
 
       </>}
 
@@ -93,7 +100,7 @@ export default function DragonCarePanel({ showShop = true, showCare = true }) {
                   <strong style={{ fontSize: '0.92rem' }}>{item.name}</strong>
                   <span className="muted-sm">
                     {owned ? (placed ? 'Placed in room' : 'Owned — tucked away')
-                      : `${item.costBerries} berries${item.costEssence ? ` + ${item.costEssence} essence` : ''}`}
+                      : `${item.costBerries} ${item.costBerries === 1 ? 'Starberry' : 'Starberries'}${item.costEssence ? ` + ${item.costEssence} essence` : ''}`}
                   </span>
                   {placed && (
                     <label className="muted-sm">Colour{' '}
@@ -106,7 +113,7 @@ export default function DragonCarePanel({ showShop = true, showCare = true }) {
                     <span style={{ marginTop: 'auto', display: 'flex', gap: 6, flexWrap: 'wrap' }}>
                       <button type="button" className="btn btn-sm btn-primary"
                         onClick={() => { buyOrToggleRoomItem(item.id); setConfirmBuyId(null); }}>
-                        Confirm · {d.starberries - item.costBerries} berries left
+                        Confirm · {d.starberries - item.costBerries} Starberries left
                       </button>
                       <button type="button" className="btn btn-sm" onClick={() => setConfirmBuyId(null)}>Cancel</button>
                     </span>

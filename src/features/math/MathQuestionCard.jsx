@@ -169,6 +169,10 @@ export default function MathQuestionCard({ question, trackId, onNext, onAnswered
           {question.hints.slice(0, hintsUsed).map((h) => <li key={h}><MathText>{h}</MathText></li>)}
         </ul>
       )}
+      {picked === null && selected === null && (
+        <p className="muted-sm" style={{ marginTop: 8 }}>Select an option first.</p>
+      )}
+
       {picked !== null && (
         <div className={`mq-feedback ${correct ? 'is-correct' : 'is-wrong'}`} aria-live="polite" ref={feedbackRef} tabIndex={-1}>
           <span className="mq-feedback-icon" aria-hidden="true">{correct ? ICON_CHECK : ICON_BANG}</span>
