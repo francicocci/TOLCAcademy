@@ -92,7 +92,7 @@ export default function PathRoadmap() {
     <section className="path-roadmap" aria-label="Learning path">
       <div className="path-banner">
         <div style={{ minWidth: 0, flex: 1 }}>
-          <span className="path-banner-kicker">{state.selectedTrackId ? String(state.selectedTrackId).toUpperCase() : ''} · UNIT {unitIdx + 1} OF {groups.length} · {unitSkills.length} STEPS</span>
+          <span className="path-banner-kicker">{state.selectedTrackId ? String(state.selectedTrackId).toUpperCase() : ''} · UNIT {unitIdx + 1} OF {groups.length} · {unitSkills.length} {unitSkills.length === 1 ? 'STEP' : 'STEPS'}</span>
           <div className="path-banner-title" title={unit}>{unit}</div>
           <div className="path-banner-sub">{masteredInUnit} of {unitSkills.length} mastered in this unit</div>
         </div>

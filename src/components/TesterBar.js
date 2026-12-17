@@ -150,14 +150,7 @@ export function buildFeedbackReport(state, note = '', meta = {}) {
 
 export function renderTesterBar(state) {
   if (!ui.open) {
-    return `
-      <div class="tester-fab-wrap" data-tester-bar>
-        <button type="button" class="tester-pill" data-tester-action="toggle" title="Open Beta Tester Tools">
-          <span class="tester-dot" aria-hidden="true"></span>
-          Beta Tools
-        </button>
-      </div>
-    `;
+    return '';
   }
 
   const lvlInfo = computeLevelInfo(state.dragon.xp, state.dragon.species);

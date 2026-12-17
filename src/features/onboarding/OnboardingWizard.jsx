@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { EXAM_TRACKS, getAllSkills } from '../../data/curriculum.js';
 import usePrepStore from '../../state/usePrepStore.js';
 
@@ -185,7 +186,7 @@ export default function OnboardingWizard({ onActiveChange }) {
   const current = steps[step];
   const last = step === steps.length - 1;
 
-  return (
+  return createPortal((
     <div className="onboard-overlay">
     <div ref={modalRef} tabIndex={-1} className="card onboard-modal" role="dialog" aria-modal="true" aria-label="Welcome to PrepDragon — set up your path">
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
@@ -211,5 +212,5 @@ export default function OnboardingWizard({ onActiveChange }) {
       </div>
     </div>
     </div>
-  );
+  ), document.body);
 }

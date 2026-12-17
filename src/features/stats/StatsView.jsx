@@ -79,7 +79,7 @@ export default function StatsView() {
             <span className="card-tag">Readiness</span>
             <div className="stats-headline">{ov.totalSolved < 3 ? 'Your stats start here' : `${ov.readinessPct}% overall`}</div>
             <p className="muted-sm" style={{ margin: 0 }}>
-              {ov.examsTaken} exams finished · {Object.keys(state.mastery).length} skills attempted · {earnedBadges.length}/{BADGE_DEFS.length} badges · {dayStreak.days}-day study streak
+              {ov.examsTaken} {ov.examsTaken === 1 ? 'exam' : 'exams'} finished · {Object.keys(state.mastery).length} {Object.keys(state.mastery).length === 1 ? 'skill' : 'skills'} attempted · {earnedBadges.length}/{BADGE_DEFS.length} badges · {dayStreak.days}-day study streak
             </p>
           </div>
           <div className="stats-kpi-grid">
@@ -119,7 +119,7 @@ export default function StatsView() {
       <article className="card">
         <div className="section-header" style={{ marginBottom: 12 }}>
           <div>
-            <h2 className="h2" style={{ margin: 0 }}>Knowledge &amp; Skills{' '}<InfoTip text="Skill-by-skill accuracy. Bands 6–7 ≈ Confident/Mastered in Learn." label="About Knowledge and Skills" /></h2>
+            <h2 className="h2" style={{ margin: 0 }}>Knowledge and <span style={{ whiteSpace: 'nowrap' }}>Skills <InfoTip text="Skill-by-skill accuracy. Bands 6–7 ≈ Confident/Mastered in Learn." label="About Knowledge and Skills" /></span></h2>
           </div>
         </div>
         <div className="stats-track-chips" role="group" aria-label="Filter skills by track">
@@ -160,7 +160,7 @@ export default function StatsView() {
         <article className="card">
           <div className="section-header" style={{ marginBottom: 12 }}>
             <div>
-              <h2 className="h2" style={{ margin: 0 }}>How to Improve{' '}<InfoTip text="Highest-impact next steps based on your scores." label="About How to Improve" /></h2>
+              <h2 className="h2" style={{ margin: 0 }}>How to <span style={{ whiteSpace: 'nowrap' }}>Improve <InfoTip text="Highest-impact next steps based on your scores." label="About How to Improve" /></span></h2>
             </div>
           </div>
           {snap.recommendations.length === 0 ? (
@@ -231,7 +231,7 @@ export default function StatsView() {
         <article className="card">
           <div className="section-header" style={{ marginBottom: 10 }}>
             <div>
-              <h2 className="h2" style={{ margin: 0 }}>Score Trend Across Exams{' '}<InfoTip text="Percentage score trajectory over timed simulations." label="About Score Trend" /></h2>
+              <h2 className="h2" style={{ margin: 0 }}>Score Trend Across <span style={{ whiteSpace: 'nowrap' }}>Exams <InfoTip text="Percentage score trajectory over timed simulations." label="About Score Trend" /></span></h2>
             </div>
             {ov.examDeltaPct !== null && <span className={`chip ${ov.examDeltaPct >= 0 ? 'chip-mastered' : ''}`}>{ov.examDeltaPct >= 0 ? '+' : ''}{ov.examDeltaPct}%</span>}
           </div>
@@ -247,7 +247,7 @@ export default function StatsView() {
         <article className="card">
           <div className="section-header" style={{ marginBottom: 10 }}>
             <div>
-              <h2 className="h2" style={{ margin: 0 }}>General Growth &amp; Activity{' '}<InfoTip text="Questions solved per active day (last 10)." label="About General Growth" /></h2>
+              <h2 className="h2" style={{ margin: 0 }}>General Growth and <span style={{ whiteSpace: 'nowrap' }}>Activity <InfoTip text="Questions solved per active day (last 10)." label="About General Growth" /></span></h2>
             </div>
             <span className="chip">{ov.totalSolved} Solved</span>
           </div>
@@ -265,7 +265,7 @@ export default function StatsView() {
       <article className="card">
         <div className="section-header" style={{ marginBottom: 12 }}>
           <div>
-            <h2 className="h2" style={{ margin: 0 }}>Cross-Exam Comparison{' '}<InfoTip text="Compare mastery, practice accuracy, and exam growth across all tracks." label="About Cross-Exam Comparison" /></h2>
+            <h2 className="h2" style={{ margin: 0 }}>Cross-Exam <span style={{ whiteSpace: 'nowrap' }}>Comparison <InfoTip text="Compare mastery, practice accuracy, and exam growth across all tracks." label="About Cross-Exam Comparison" /></span></h2>
           </div>
         </div>
         <details className="stats-disclosure"><summary>Show comparison table</summary>
@@ -304,7 +304,7 @@ export default function StatsView() {
       <article className="card">
         <div className="section-header" style={{ marginBottom: 12 }}>
           <div>
-            <h2 className="h2" style={{ margin: 0 }}>Exam Score Details{' '}<InfoTip text="Your most recent timed simulations." label="About Exam Score Details" /></h2>
+            <h2 className="h2" style={{ margin: 0 }}>Exam Score <span style={{ whiteSpace: 'nowrap' }}>Details <InfoTip text="Your most recent timed simulations." label="About Exam Score Details" /></span></h2>
           </div>
           <button type="button" className="btn btn-sm" onClick={() => navigate('exam', { trackId: state.selectedTrackId })}><Icon d={ICON_BOOK} /> New exam</button>
         </div>
@@ -342,7 +342,7 @@ export default function StatsView() {
       {/* Share diagnostic with a tutor */}
       <article className="card">
         <span className="card-tag">Share with your tutor</span>
-        <h2 className="h2" style={{ margin: '0 0 6px' }}>Send this snapshot to your tutor{' '}<InfoTip text="Readiness, weakest topics, badges, and recent exams — copy it or email it so lesson time goes straight to the gaps." label="About sending to your tutor" /></h2>
+        <h2 className="h2" style={{ margin: '0 0 6px' }}>Send this snapshot to your <span style={{ whiteSpace: 'nowrap' }}>tutor <InfoTip text="Readiness, weakest topics, badges, and recent exams — copy it or email it so lesson time goes straight to the gaps." label="About sending to your tutor" /></span></h2>
         <DiagnosticExport state={state} snap={snap} />
       </article>
       </>)}

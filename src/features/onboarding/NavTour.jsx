@@ -20,7 +20,7 @@ const STEPS = [
   { title: 'Stats', body: 'Stats shows how much you have learned.', view: 'stats', find: () => findTab('Stats') },
   { title: 'More', body: 'League, plans and Question of the Day hide in More.', view: null, find: () => document.querySelector('.mobile-tabbar .tab-item[aria-label="More navigation"]') || findTab('More') },
   { title: 'Your dragon face', body: 'Tap this to see your profile, your coins and your level.', view: 'dashboard', find: () => document.querySelector('.profile-avatar-btn') },
-  { title: 'Calculator button', body: 'Tap this for the calculator and formulas. Some exam questions lock it.', view: 'dashboard', find: () => document.querySelector('.fab-tools') },
+  { title: 'Calculator button', body: 'Tap this for the calculator and formulas. Some exam questions lock it.', view: 'learn', find: () => document.querySelector('.learn-topbar [aria-label="Open calculator and formulas"]') || document.querySelector('.fab-tools') },
   { title: 'Dragon or Serious', body: 'Serious mode hides your dragon. Use it for real exam practice.', view: 'dashboard', find: () => document.querySelector('.mode-segmented') },
   { title: 'You did it!', body: 'Now try Learn. Your dragon believes in you!', view: 'learn', find: () => findTab('Learn') },
 ];

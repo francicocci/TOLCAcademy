@@ -15,9 +15,10 @@ const AUTOSAVE_KEY = 'prepdragon_exam_autosave_v1';
  * counts and −0.25 exposure → result breakdown. Answers autosave to
  * localStorage so a refresh or app-switch never destroys a timed exam.
  */
-export default function ExamRunner() {
+export default function ExamRunner({ autoFlash = false, onConsumedAutoFlash } = {}) {
   const state = usePrepStore((s) => s.state);
   const completeExam = usePrepStore((s) => s.completeExam);
+  const setMode = usePrepStore((s) => s.setMode);
   const navigate = usePrepStore((s) => s.navigate);
   const toggleAssetsDrawer = usePrepStore((s) => s.toggleAssetsDrawer);
   const setExamCalcLocked = usePrepStore((s) => s.setExamCalcLocked);
@@ -34,6 +35,12 @@ export default function ExamRunner() {
   const [flash, setFlash] = useState(null); // { idx, left, done, correct }
   const allQs = useMemo(() => [...QUESTION_BANK, ...((state.customQuestions || []))], [state.customQuestions]);
   const flashQs = useMemo(() => allQs.filter((q) => q.trackId === trackId).slice(0, 5), [allQs, trackId]);
+  useEffect(() => {
+    if (!autoFlash || flashQs.length === 0) return;
+    setFlash({ idx: 0, left: 300, done: false, correct: 0 });
+    setPhase('flash');
+    onConsumedAutoFlash?.();
+  }, [autoFlash, flashQs.length, onConsumedAutoFlash]);
   useEffect(() => {
     if (phase !== 'flash' || !flash || flash.done) return undefined;
     const t = setInterval(() => setFlash((f) => (f.left <= 1 ? { ...f, left: 0, done: true } : { ...f, left: f.left - 1 })), 1000);
@@ -155,9 +162,13 @@ export default function ExamRunner() {
       elapsedSec, timestamp: Date.now(), dateLabel: new Date().toLocaleDateString(), items,
       strategyNote: timedOut
         ? "Time ran out — next time, move on after ~90 seconds on a stuck question."
-        : wrongCount > 0 && isTolc
-          ? 'Review the −0.25 items in Learn: guess only when you can eliminate options.'
-          : 'Solid risk discipline — skipped questions protected your score.',
+        : correctCount + wrongCount === 0
+          ? 'No questions were answered — next time, answer confident items first and skip only uncertain guesses.'
+          : correctCount === 0
+            ? 'No correct answers yet — review worked steps in Learn before retaking.'
+            : wrongCount > 0 && isTolc
+              ? 'Review the −0.25 items in Learn: guess only when you can eliminate options.'
+              : 'Solid risk discipline — skipped questions protected your score.',
     };
     completeExam(summary);
     clearAutosave();
@@ -233,37 +244,37 @@ export default function ExamRunner() {
   }
 
   if (phase === 'brief') {
+    const desktopBrief = typeof window === 'undefined' ? true : window.matchMedia('(min-width: 641px)').matches;
     return (
       <article className="card">
-        <span className="card-tag">Serious Exam Mode</span>
-        <h2 style={{ marginTop: 0 }}>Before the timer starts</h2>
-        <label className="muted-sm">Track{' '}
-          <select className="lp-select" value={trackId} onChange={(e) => { setTrackId(e.target.value); setSectionMode('all'); }}>
-            {EXAM_TRACKS.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
-          </select>
-        </label>{' '}
-        <label className="muted-sm">Sections{' '}
-          <select className="lp-select" value={sectionMode} onChange={(e) => setSectionMode(e.target.value)}>
-            <option value="all">Full exam — all sections ({questions.length} questions available)</option>
-            {sectionCounts.map((s) => (
-              <option key={s.id} value={s.id} disabled={s.available === 0}>{s.name} ({s.available} available / {s.questions} official)</option>
-            ))}
-          </select>
-        </label>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+          <span className="card-tag">{state.mode === 'serious' ? 'Serious Exam Mode' : 'Timed Exam Simulation'}</span>
+          {state.mode !== 'serious' && (
+            <button type="button" className="btn btn-sm" onClick={() => setMode('serious')}>Switch to Serious Mode</button>
+          )}
+        </div>
+        <h2 style={{ marginTop: 8 }}>Before the timer starts</h2>
+        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
+          <label className="muted-sm">Track{' '}
+            <select className="lp-select" value={trackId} onChange={(e) => { setTrackId(e.target.value); setSectionMode('all'); }}>
+              {EXAM_TRACKS.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
+            </select>
+          </label>
+          <label className="muted-sm">Sections{' '}
+            <select className="lp-select" value={sectionMode} onChange={(e) => setSectionMode(e.target.value)}>
+              <option value="all">Full exam — all sections ({questions.length} Qs)</option>
+              {sectionCounts.map((s) => (
+                <option key={s.id} value={s.id} disabled={s.available === 0}>{s.name} ({s.available} / {s.questions})</option>
+              ))}
+            </select>
+          </label>
+        </div>
         <div className="exam-rule-chips" aria-label="Scoring rules">
           <span className="tool-pill" title="Correct answer">+1 Hit</span>
           <span className="tool-pill" title={isTolc ? 'Wrong answer on TOLC tracks' : 'Wrong answer'}>{isTolc ? '−0.25 Miss' : '0 Miss'}</span>
           <span className="tool-pill" title="Skipped question">0 Skip</span>
           <span className="tool-pill" title="Calculator availability depends on the section">{sectionMode === 'all' ? 'Calc varies' : (sectionCounts.find((s) => s.id === sectionMode)?.calculator ? 'Calculator ok' : 'No Calc')}</span>
         </div>
-        <ul className="clean-list">
-          <li><strong>{questions.length} questions</strong> · ~{Math.max(1, Math.round(budget / 60))} min</li>
-          {sectionCounts.map((s) => (
-            <li key={s.id}>{s.name}: <strong>{s.available}</strong>{s.available > s.questions ? ' questions available (incl. extras)' : ` of ${s.questions} official questions available`} · {s.calculator ? 'calculator allowed' : 'no calculator'}</li>
-          ))}
-          <li>Calculator locks in no-calculator sections. Formulas stay available.</li>
-          <li>Autosaves on this device — a refresh won’t lose your exam.</li>
-        </ul>
         {savedExam && savedExam.trackId === trackId && (
           <p className="muted-sm" style={{ marginTop: 10 }}>
             Unfinished exam saved ({Object.keys(savedExam.answers || {}).length} answered{savedExam.left != null ? ` · ${fmt(savedExam.left)} left` : ''}).{' '}
@@ -277,6 +288,16 @@ export default function ExamRunner() {
             5-minute Flash practice ({flashQs.length} Qs)
           </button>
         </div>
+        <details className="exam-brief-details" open={desktopBrief} style={{ marginTop: 12 }}>
+          <summary>Sections &amp; rules ({questions.length} Qs · ~{Math.max(1, Math.round(budget / 60))} min)</summary>
+          <ul className="clean-list" style={{ marginTop: 6 }}>
+            {sectionCounts.map((s) => (
+              <li key={s.id}>{s.name}: <strong>{s.available}</strong>{s.available > s.questions ? ' questions available (incl. extras)' : ` of ${s.questions} official questions available`} · {s.calculator ? 'calculator allowed' : 'no calculator'}</li>
+            ))}
+            <li>Calculator locks in no-calculator sections. Formulas stay available.</li>
+            <li>Autosaves on this device — a refresh won’t lose your exam.</li>
+          </ul>
+        </details>
       </article>
     );
   }
@@ -330,6 +351,7 @@ export default function ExamRunner() {
         <strong>{track?.shortName}</strong>
         {state.mode === 'serious' && <span className="chip">Serious Exam Mode — timed</span>}
         <span className="muted-sm exam-sticky-progress">{q.sectionName} · Question {qIndex + 1} of {questions.length} · {answeredCount}/{questions.length} answered</span>
+        <span className="muted-sm exam-sticky-progress-compact">Q{qIndex + 1}/{questions.length} · {q.sectionName.replace(/\s*\(\d+ Qs\)/, '')}{q.sectionCalc ? '' : ' · No Calc'}</span>
         <span aria-label={`${Math.floor(left / 60)} minutes ${left % 60} seconds remaining`} style={{ fontWeight: 800, color: left < 60 ? 'var(--danger)' : 'inherit', fontFamily: 'var(--font-mono)' }}>⏱ {fmt(left)}</span>
       </div>
 
@@ -364,7 +386,7 @@ export default function ExamRunner() {
             }}
           >
             <label className="muted-sm">Go to question{' '}
-              <input name="jump" type="number" min="1" max={questions.length} inputMode="numeric" aria-label="Question number" style={{ width: 72 }} />
+              <input className="input" name="jump" type="number" min="1" max={questions.length} inputMode="numeric" aria-label="Question number" style={{ width: 72 }} />
             </label>
             <button type="submit" className="btn btn-sm">Go</button>
           </form>
@@ -438,9 +460,9 @@ export default function ExamRunner() {
                 Review flagged ({flaggedCount})
               </button>
             )}
-            <button type="button" className="btn btn-sm" autoFocus onClick={() => setPhase('exam')}>Back to exam</button>
+            <button type="button" className={`btn btn-sm${skippedCount > 0 ? ' btn-primary' : ''}`} autoFocus onClick={() => setPhase('exam')}>Back to exam</button>
           </div>
-          <button type="button" className="btn btn-sm btn-primary exam-submit-btn" onClick={() => finish(false)}>Submit exam</button>
+          <button type="button" className={`btn btn-sm exam-submit-btn${skippedCount > 0 ? ' exam-submit-btn--caution' : ' btn-primary'}`} onClick={() => finish(false)}>Submit exam</button>
         </dialog>
       )}
 

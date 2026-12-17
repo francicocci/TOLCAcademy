@@ -118,6 +118,16 @@ export default function LearnView() {
             ) : (
               <>
                 <div className="mq-set-progress">
+                  <div className="mq-mobile-nav">
+                    <button type="button" className="btn btn-sm" disabled={qIdx === 0} aria-label="Previous question" onClick={() => setQIdx((n) => Math.max(0, n - 1))}>←</button>
+                    <div className="mq-mobile-track-wrap">
+                      <span className="muted-sm">Q{qIdx + 1}/{questions.length} · {results.length} done</span>
+                      <div className="mq-progress-track" aria-hidden="true">
+                        <div className="mq-progress-fill" style={{ width: `${questions.length ? ((qIdx + 1) / questions.length) * 100 : 0}%` }} />
+                      </div>
+                    </div>
+                    <button type="button" className="btn btn-sm" disabled={qIdx + 1 >= questions.length} aria-label="Next question" onClick={() => setQIdx((n) => Math.min(questions.length - 1, n + 1))}>→</button>
+                  </div>
                   <ol className="mq-dots" role="progressbar" aria-label={`Set progress: ${results.length} of ${questions.length} answered, ${setCorrect} correct`} aria-valuemin="0" aria-valuemax={questions.length} aria-valuenow={results.length}>
                     {questions.map((q, i) => {
                       const r = results.find((x) => x.questionId === q.id);

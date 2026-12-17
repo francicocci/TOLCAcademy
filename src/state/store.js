@@ -178,6 +178,7 @@ function defaultState() {
       unlockedTints: ['pyro', 'aero', 'crystal', 'void'],
       lastReaction: null,
       lastActionText: 'Ignis is cozy by the hearth and ready to study with you!',
+      lastCareText: 'Ignis is cozy by the hearth and ready to study with you!',
       daily: {
         date: new Date().toDateString(),
         solved: 0,
@@ -581,7 +582,7 @@ class Store {
     this._lastCareSnapshot = {
       starberries: dragon.starberries, essence: dragon.essence, xp: dragon.xp,
       bond: dragon.bond, energy: dragon.energy, isSleeping: dragon.isSleeping,
-      lastActionText: dragon.lastActionText, lastReaction: dragon.lastReaction,
+      lastActionText: dragon.lastActionText, lastCareText: dragon.lastCareText, lastReaction: dragon.lastReaction,
     };
     const badges = new Set(this.state.badges);
     if (action === 'feed') {
@@ -593,6 +594,7 @@ class Store {
       dragon.bond = Math.min(100, dragon.bond + 4);
       dragon.lastReaction = { type: 'feed', ts: Date.now() };
       dragon.lastActionText = `Yum! Starberry! (+18% Energy, +15 XP)`;
+      dragon.lastCareText = dragon.lastActionText;
     } else if (action === 'treat') {
       if (dragon.starberries < 2) return false;
       dragon.starberries -= 2;
@@ -602,6 +604,7 @@ class Store {
       dragon.bond = Math.min(100, dragon.bond + 10);
       dragon.lastReaction = { type: 'feed', ts: Date.now() };
       dragon.lastActionText = `Warm Honey Tea! (+35% Energy, +25 XP)`;
+      dragon.lastCareText = dragon.lastActionText;
     } else if (action === 'train') {
       if (dragon.essence <= 0) return false;
       dragon.essence -= 1;
@@ -611,12 +614,14 @@ class Store {
       dragon.bond = Math.min(100, dragon.bond + 8);
       dragon.lastReaction = { type: 'train', ts: Date.now() };
       dragon.lastActionText = `Essence Training! (+45 XP, +8% Bond)`;
+      dragon.lastCareText = dragon.lastActionText;
     } else if (action === 'pet') {
       dragon.isSleeping = false;
       dragon.bond = Math.min(100, dragon.bond + 6);
       dragon.xp += 5;
       dragon.lastReaction = { type: 'pet', ts: Date.now() };
       dragon.lastActionText = `Purr~ I love studying with you! ♥`;
+      dragon.lastCareText = dragon.lastActionText;
     } else if (action === 'sleep') {
       dragon.isSleeping = !dragon.isSleeping;
       if (dragon.isSleeping) {
@@ -627,6 +632,7 @@ class Store {
         dragon.lastReaction = null;
         dragon.lastActionText = `Good morning! Ready to study!`;
       }
+      dragon.lastCareText = dragon.lastActionText;
     }
     const lvlInfo = computeLevelInfo(dragon.xp);
     if (lvlInfo.level >= 3 && dragon.bond >= 90) badges.add('dragon-bond');
@@ -645,7 +651,7 @@ class Store {
         ...this.state.dragon,
         starberries: s.starberries, essence: s.essence, xp: s.xp,
         bond: s.bond, energy: s.energy, isSleeping: s.isSleeping,
-        lastReaction: s.lastReaction, lastActionText: 'Undone — costs refunded.',
+        lastReaction: s.lastReaction, lastActionText: 'Undone — costs refunded.', lastCareText: s.lastCareText || 'Undone — costs refunded.',
       },
     };
     this._commit();
@@ -762,7 +768,8 @@ class Store {
       dragon: {
         ...this.state.dragon,
         room,
-        lastActionText: `${this.state.dragon.name} admires the refreshed cozy room style!`
+        lastActionText: `${this.state.dragon.name} admires the refreshed cozy room style!`,
+        lastCareText: `${this.state.dragon.name} admires the refreshed cozy room style!`
       }
     };
     this._commit();
@@ -834,6 +841,7 @@ class Store {
       room.placedItems.push(itemId);
       dragon.lastActionText = `Placed ${def.name} back in ${dragon.name}'s cozy room!`;
     }
+    dragon.lastCareText = dragon.lastActionText;
 
     this.state = { ...this.state, dragon: { ...dragon, room } };
     this._commit();
@@ -883,6 +891,7 @@ class Store {
 
     if (!room.placedItems.includes(itemId)) room.placedItems.push(itemId);
     dragon.lastActionText = `Moved ${def.name} on the room grid!`;
+    dragon.lastCareText = dragon.lastActionText;
     this.state = { ...this.state, dragon: { ...dragon, room } };
     this._commit();
     return true;
@@ -916,6 +925,7 @@ class Store {
     }
     const label = OBJECT_ORIENTATIONS.find(o => o.id === orientation)?.label || orientation;
     dragon.lastActionText = `Turned ${def.name} to ${label} view!`;
+    dragon.lastCareText = dragon.lastActionText;
     this.state = { ...this.state, dragon: { ...dragon, room } };
     this._commit();
     return true;
@@ -931,6 +941,7 @@ class Store {
       palettes: { ...(dragon.room.palettes || {}), [itemId]: paletteId }
     };
     dragon.lastActionText = `Applied ${pal.name} palette to ${def.name}!`;
+    dragon.lastCareText = dragon.lastActionText;
     this.state = { ...this.state, dragon: { ...dragon, room } };
     this._commit();
     return true;

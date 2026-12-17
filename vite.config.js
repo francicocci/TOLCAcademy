@@ -8,6 +8,21 @@ import { VitePWA } from 'vite-plugin-pwa';
 export default defineConfig({
   base: './',
   plugins: [
+    {
+      name: 'spa-route-rewrite',
+      configureServer(server) {
+        server.middlewares.use((req, _res, next) => {
+          if (req.url && /^\/(app|about)(\/|\?|$)/.test(req.url)) req.url = '/index.html';
+          next();
+        });
+      },
+      configurePreviewServer(server) {
+        server.middlewares.use((req, _res, next) => {
+          if (req.url && /^\/(app|about)(\/|\?|$)/.test(req.url)) req.url = '/index.html';
+          next();
+        });
+      },
+    },
     react(),
     VitePWA({
       registerType: 'autoUpdate',

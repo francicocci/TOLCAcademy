@@ -80,14 +80,21 @@ export function computeStatsSnapshot(state, filterTrackId = 'all') {
         examBySkill[item.skillId] = { attempts: 0, correct: 0, wrong: 0, skipped: 0 };
       }
       const bucket = examBySkill[item.skillId];
-      bucket.attempts += 1;
-      if (item.status === 'correct') bucket.correct += 1;
-      else if (item.status === 'wrong') bucket.wrong += 1;
-      else bucket.skipped += 1;
+      if (item.status === 'correct') {
+        bucket.attempts += 1;
+        bucket.correct += 1;
+      } else if (item.status === 'wrong') {
+        bucket.attempts += 1;
+        bucket.wrong += 1;
+      } else {
+        bucket.skipped += 1;
+      }
 
       const diff = item.difficulty && difficulties[item.difficulty] ? item.difficulty : 'Medium';
-      difficulties[diff].total += 1;
-      if (item.status === 'correct') difficulties[diff].correct += 1;
+      if (item.status === 'correct' || item.status === 'wrong') {
+        difficulties[diff].total += 1;
+        if (item.status === 'correct') difficulties[diff].correct += 1;
+      }
     }
   }
   for (const d of Object.values(difficulties)) {
@@ -432,5 +439,31 @@ export function runStatsSelfCheck() {
   if (ibSnap.overview.examDeltaPct !== 50) throw new Error(`Expected +50% IB delta, got ${ibSnap.overview.examDeltaPct}`);
   const finSkill = ibSnap.skills.find(s => s.id === 'ib-ai-finance');
   if (!finSkill || finSkill.band !== 7) throw new Error('Expected ib-ai-finance band 7');
+
+  // Regression check: skipped TOLC exam items must not inflate attempts or lower accuracy to 0%
+  const skippedSnap = computeStatsSnapshot({
+    selectedTrackId: 'tolc-i',
+    mastery: {},
+    examHistory: [{
+      trackId: 'tolc-i',
+      trackName: 'TOLC-I',
+      totalQuestions: 2,
+      maxScore: 2,
+      netScore: 0,
+      correctCount: 0,
+      wrongCount: 0,
+      skippedCount: 2,
+      elapsedSec: 20,
+      dateLabel: '12/05/2026',
+      items: [
+        { skillId: 'ti-algebra-logs', difficulty: 'Easy', status: 'skipped' },
+        { skillId: 'ti-algebra-logs', difficulty: 'Medium', status: 'skipped' }
+      ]
+    }]
+  }, 'tolc-i');
+  const skippedSkill = skippedSnap.skills.find(s => s.id === 'ti-algebra-logs');
+  if (!skippedSkill || skippedSkill.totalAttempts !== 0 || skippedSkill.accuracyPct !== null || skippedSkill.examSkipped !== 2) {
+    throw new Error('Expected skipped TOLC items not to count as failed attempts');
+  }
   return true;
 }

@@ -3,6 +3,7 @@ import { getTrackById } from '../data/curriculum.js';
 import { renderMath, renderRichText } from '../utils/mathRender.js';
 import { renderGraphingCalc, wireGraphingCalcEvents } from './GraphingCalc.js';
 import { evaluateMathExpr } from '../utils/safeMathEval.js';
+import { store } from '../state/store.js';
 
 const isIbTrack = id => String(id || '').startsWith('ib-');
 
@@ -184,6 +185,13 @@ function renderScratchpadTab() {
 }
 
 export function wireAssetsEvents(root, rerender) {
+  // Switch asset tabs via store so React re-renders with new activeAssetTab
+  root.querySelectorAll('[data-asset-tab]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      store.toggleAssetsDrawer(true, btn.dataset.assetTab);
+    });
+  });
+
   const searchEl = root.querySelector('#formula-search');
   if (searchEl) {
     searchEl.addEventListener('input', e => {
