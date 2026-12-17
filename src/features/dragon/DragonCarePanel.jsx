@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import usePrepStore from '../../state/usePrepStore.js';
 import { computeLevelInfo, computeDayStreak, DRAGON_ELEMENTS, ROOM_DECOR_ITEMS, ROOM_RUGS, ROOM_CARPET_PALETTES, OBJECT_PALETTES } from '../../state/store.js';
 
@@ -21,10 +21,30 @@ export default function DragonCarePanel({ showShop = true, showCare = true }) {
   const d = state.dragon;
   const lvl = computeLevelInfo(d.xp, d.species, d.everstoneEquipped ? d.everstoneStageId : null);
   const day = computeDayStreak(state);
-  const [shopTab, setShopTab] = useState('buy'); // 'buy' | 'owned' (F29 sequencing)
-  const showOwned = shopTab === 'owned';
+  const [shopTab, setShopTab] = useState('buy'); // 'buy' | 'owned' | 'all'
+  const [zoneFilter, setZoneFilter] = useState('all'); // 'all' | 'floor' | 'ceiling'
+  const [previewPalettes, setPreviewPalettes] = useState({});
+  const [justToggledId, setJustToggledId] = useState(null);
+  const toggleTimer = useRef(null);
   const [confirmBuyId, setConfirmBuyId] = useState(null);
   const care = (action) => careForDragon(action);
+
+  const unlockedSet = new Set(d.room.unlockedItems || []);
+  const placedSet = new Set(d.room.placedItems || []);
+  const unownedCount = ROOM_DECOR_ITEMS.filter((i) => !unlockedSet.has(i.id)).length;
+  const ownedCount = ROOM_DECOR_ITEMS.length - unownedCount;
+  const shopItems = ROOM_DECOR_ITEMS.filter((item) => {
+    const owned = unlockedSet.has(item.id);
+    if (shopTab === 'buy' && owned) return false;
+    if (shopTab === 'owned' && !owned) return false;
+    if (zoneFilter !== 'all' && item.zone !== zoneFilter) return false;
+    return true;
+  });
+  const flashItem = (id) => {
+    setJustToggledId(id);
+    clearTimeout(toggleTimer.current);
+    toggleTimer.current = setTimeout(() => setJustToggledId(null), 1800);
+  };
 
   return (
     <div className="card">
@@ -82,53 +102,160 @@ export default function DragonCarePanel({ showShop = true, showCare = true }) {
       </details>
 
       {showShop && (
-        <>
-          <div id="sanctuary-shop" style={{ display: 'flex', alignItems: 'center', gap: 10, margin: '14px 0 6px', flexWrap: 'wrap', scrollMarginTop: 90 }}>
-            <h3 style={{ margin: 0 }}>Room shop</h3>
-            <span role="group" aria-label="Shop filter" style={{ display: 'flex', gap: 6 }}>
-              <button type="button" className={`btn btn-sm ${shopTab === 'buy' ? 'btn-primary' : ''}`} aria-pressed={shopTab === 'buy'} onClick={() => setShopTab('buy')}>Buy</button>
-              <button type="button" className={`btn btn-sm ${shopTab === 'owned' ? 'btn-primary' : ''}`} aria-pressed={shopTab === 'owned'} onClick={() => setShopTab('owned')}>Owned</button>
-            </span>
+        <section className="shop-panel" aria-label="Room Shop">
+          <div id="sanctuary-shop" className="shop-head" style={{ scrollMarginTop: 90 }}>
+            <div className="shop-title-row">
+              <h3 style={{ margin: 0 }}>Room Shop</h3>
+              <div className="shop-balances" aria-label="Your currencies">
+                <span className="tool-pill" title="Starberries">{d.starberries} 🍓</span>
+                <span className="tool-pill" title="Essence">{d.essence} ◆</span>
+              </div>
+            </div>
+            <div className="shop-controls">
+              <div className="shop-seg" role="group" aria-label="Shop filter">
+                <button type="button" className={`btn btn-sm${shopTab === 'buy' ? ' btn-primary' : ''}`} aria-pressed={shopTab === 'buy'} onClick={() => setShopTab('buy')}>Shop ({unownedCount})</button>
+                <button type="button" className={`btn btn-sm${shopTab === 'owned' ? ' btn-primary' : ''}`} aria-pressed={shopTab === 'owned'} onClick={() => setShopTab('owned')}>Owned ({ownedCount})</button>
+                <button type="button" className={`btn btn-sm${shopTab === 'all' ? ' btn-primary' : ''}`} aria-pressed={shopTab === 'all'} onClick={() => setShopTab('all')}>All ({ROOM_DECOR_ITEMS.length})</button>
+              </div>
+              <div className="shop-seg" role="group" aria-label="Placement zone">
+                {[['all', 'All zones'], ['floor', 'Floor'], ['ceiling', 'Ceiling']].map(([z, label]) => (
+                  <button key={z} type="button" className={`btn btn-sm${zoneFilter === z ? ' btn-primary' : ''}`} aria-pressed={zoneFilter === z} onClick={() => setZoneFilter(z)}>{label}</button>
+                ))}
+              </div>
+            </div>
           </div>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(180px, 1fr))', gap: 10 }}>
-            {ROOM_DECOR_ITEMS.filter((item) => showOwned || !d.room.unlockedItems?.includes(item.id)).map((item) => {
-              const owned = d.room.unlockedItems?.includes(item.id);
-              const placed = d.room.placedItems?.includes(item.id);
-              return (
-                <div key={item.id} className="card" style={{ padding: 12, display: 'flex', flexDirection: 'column', gap: 6 }} title={item.desc}>
-                  <img src={item.sprite} alt="" width="56" height="56" style={{ objectFit: 'contain' }} />
-                  <strong style={{ fontSize: '0.92rem' }}>{item.name}</strong>
-                  <span className="muted-sm">
-                    {owned ? (placed ? 'Placed in room' : 'Owned — tucked away')
-                      : `${item.costBerries} ${item.costBerries === 1 ? 'Starberry' : 'Starberries'}${item.costEssence ? ` + ${item.costEssence} essence` : ''}`}
-                  </span>
-                  {placed && (
-                    <label className="muted-sm">Colour{' '}
-                      <select aria-label={`Palette for ${item.name}`} className="lp-select" style={{ padding: '4px 6px' }} value={d.room.palettes?.[item.id] || 'default'} onChange={(e) => setRoomItemPalette(item.id, e.target.value)}>
-                        {OBJECT_PALETTES.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
-                      </select>
-                    </label>
-                  )}
-                  {!owned && confirmBuyId === item.id ? (
-                    <span style={{ marginTop: 'auto', display: 'flex', gap: 6, flexWrap: 'wrap' }}>
-                      <button type="button" className="btn btn-sm btn-primary"
-                        onClick={() => { buyOrToggleRoomItem(item.id); setConfirmBuyId(null); }}>
-                        Confirm · {d.starberries - item.costBerries} Starberries left
-                      </button>
-                      <button type="button" className="btn btn-sm" onClick={() => setConfirmBuyId(null)}>Cancel</button>
-                    </span>
-                  ) : (
-                    <button type="button" className="btn btn-sm" style={{ marginTop: 'auto' }}
-                      disabled={!owned && (d.starberries < item.costBerries || d.essence < item.costEssence)}
-                      onClick={() => (owned ? buyOrToggleRoomItem(item.id) : setConfirmBuyId(item.id))}>
-                      {!owned ? 'Buy & place' : placed ? 'Tuck away' : 'Place'}
-                    </button>
-                  )}
-                </div>
-              );
-            })}
-          </div>
-        </>
+
+          {shopItems.length === 0 ? (
+            <div className="shop-empty">
+              <span className="muted-sm">
+                {shopTab === 'buy' && unownedCount === 0
+                  ? 'You own every item in the sanctuary shop!'
+                  : 'No items match this filter.'}
+              </span>
+              {shopTab === 'buy' && unownedCount === 0 ? (
+                <button type="button" className="btn btn-sm btn-primary" onClick={() => { setShopTab('owned'); setZoneFilter('all'); }}>Browse Owned</button>
+              ) : (
+                <button type="button" className="btn btn-sm" onClick={() => setZoneFilter('all')}>Show all zones</button>
+              )}
+            </div>
+          ) : (
+            <div className="shop-grid">
+              {shopItems.map((item) => {
+                const owned = unlockedSet.has(item.id);
+                const placed = placedSet.has(item.id);
+                const canAfford = d.starberries >= item.costBerries && d.essence >= item.costEssence;
+                const activePalId = previewPalettes[item.id] || d.room.palettes?.[item.id] || 'default';
+                const activePal = OBJECT_PALETTES.find((p) => p.id === activePalId) || OBJECT_PALETTES[0];
+                const justUpdated = justToggledId === item.id;
+                return (
+                  <article
+                    key={item.id}
+                    className={`shop-item${placed ? ' is-placed' : ''}${!owned && !canAfford ? ' is-locked' : ''}`}
+                    title={item.desc}
+                  >
+                    <div className="shop-item-stage">
+                      <img src={item.sprite} alt="" width="64" height="64" style={{ filter: activePal.filter }} />
+                      <span className={`shop-badge${owned ? (placed ? ' is-placed' : ' is-stored') : ''}`}>
+                        {owned ? (justUpdated ? 'Updated!' : placed ? 'In room' : 'Stored') : (item.zone === 'ceiling' ? 'Ceiling' : 'Floor')}
+                      </span>
+                    </div>
+
+                    <div className="shop-item-body">
+                      <strong className="shop-item-name">{item.name}</strong>
+                      <p className="shop-item-desc muted-sm">{item.desc}</p>
+                    </div>
+
+                    {placed && (
+                      <div className="shop-swatches" role="group" aria-label={`Colour palette for ${item.name}`}>
+                        {OBJECT_PALETTES.map((p) => {
+                          const savedPal = d.room.palettes?.[item.id] || 'default';
+                          const active = savedPal === p.id;
+                          return (
+                            <button
+                              key={p.id}
+                              type="button"
+                              className={`shop-swatch${active ? ' is-active' : ''}`}
+                              style={{ background: p.swatch }}
+                              aria-label={`${p.name} colour for ${item.name}`}
+                              aria-pressed={active}
+                              title={p.name}
+                              onMouseEnter={() => setPreviewPalettes((prev) => ({ ...prev, [item.id]: p.id }))}
+                              onMouseLeave={() => setPreviewPalettes((prev) => {
+                                const next = { ...prev };
+                                delete next[item.id];
+                                return next;
+                              })}
+                              onClick={() => setRoomItemPalette(item.id, p.id)}
+                            />
+                          );
+                        })}
+                      </div>
+                    )}
+
+                    <div className="shop-item-foot">
+                      {!owned ? (
+                        confirmBuyId === item.id ? (
+                          <div className="shop-confirm-row">
+                            <button
+                              type="button"
+                              className="btn btn-sm btn-primary"
+                              onClick={() => {
+                                buyOrToggleRoomItem(item.id);
+                                setConfirmBuyId(null);
+                                flashItem(item.id);
+                              }}
+                            >
+                              Confirm ({d.starberries - item.costBerries} 🍓 left)
+                            </button>
+                            <button type="button" className="btn btn-sm" onClick={() => setConfirmBuyId(null)}>Cancel</button>
+                          </div>
+                        ) : (
+                          <>
+                            <span className="shop-price">
+                              {item.costBerries} 🍓{item.costEssence ? ` + ${item.costEssence} ◆` : ''}
+                            </span>
+                            <button
+                              type="button"
+                              className="btn btn-sm btn-primary"
+                              disabled={!canAfford}
+                              title={!canAfford ? `Needs ${item.costBerries} Starberries${item.costEssence ? ` + ${item.costEssence} Essence` : ''}` : `Buy & place ${item.name}`}
+                              onClick={() => setConfirmBuyId(item.id)}
+                            >
+                              Buy
+                            </button>
+                          </>
+                        )
+                      ) : (
+                        <>
+                          <button
+                            type="button"
+                            className={`btn btn-sm${placed ? '' : ' btn-primary'}`}
+                            onClick={() => {
+                              buyOrToggleRoomItem(item.id);
+                              flashItem(item.id);
+                            }}
+                          >
+                            {placed ? 'Tuck away' : 'Place in room'}
+                          </button>
+                          {(justUpdated || placed) && (
+                            <button
+                              type="button"
+                              className="btn btn-sm shop-view-btn"
+                              title="Scroll up to view in room"
+                              onClick={() => document.querySelector('.sanctuary-stage-frame')?.scrollIntoView({ behavior: 'smooth', block: 'center' })}
+                            >
+                              View ↑
+                            </button>
+                          )}
+                        </>
+                      )}
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
+          )}
+        </section>
       )}
     </div>
   );

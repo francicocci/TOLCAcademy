@@ -168,6 +168,7 @@ const CARE_ICONS = {
   gem: <><path d="M6 3h12l4 6-10 12L2 9Z" /><path d="M2 9h20M12 21 8 9l1.5-6M12 21l4-12L14.5 3M8 9l4 12 4-12" /></>,
   bag: <><path d="M6 8h12l1 12H5L6 8Z" /><path d="M9 8V6a3 3 0 0 1 6 0v2" /></>,
   move: <><path d="M12 3v18M3 12h18M12 3l-2.5 2.5M12 3l2.5 2.5M12 21l-2.5-2.5M12 21l2.5-2.5M3 12l2.5-2.5M3 12l2.5 2.5M21 12l-2.5-2.5M21 12l2.5 2.5" /></>,
+  undo: <><path d="M9 14 4 9l5-5" /><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11" /></>,
 };
 function CareIcon({ name }) {
   return (
@@ -254,12 +255,17 @@ function SanctuarySection() {
   const unlockedThemes = getUnlockedBannerThemes(state);
   const activeTheme = BANNER_THEMES.find((t) => t.id === state.bannerTheme) || BANNER_THEMES[0];
   const [showUndo, setShowUndo] = useState(false);
+  const [pulseAction, setPulseAction] = useState(null);
   const undoTimer = useRef(null);
+  const pulseTimer = useRef(null);
   const handleCare = (action) => {
     careForDragon(action);
     setShowUndo(true);
+    setPulseAction(action);
     clearTimeout(undoTimer.current);
+    clearTimeout(pulseTimer.current);
     undoTimer.current = setTimeout(() => setShowUndo(false), 6000);
+    pulseTimer.current = setTimeout(() => setPulseAction(null), 350);
   };
   const lvl = computeLevelInfo(state.dragon.xp, state.dragon.species, state.dragon.everstoneEquipped ? state.dragon.everstoneStageId : null);
   const [editMode, setEditMode] = useState(false);
@@ -302,39 +308,58 @@ function SanctuarySection() {
           </div>
         )}
         {!editMode && (
-          <div className="sanctuary-dock">
-            <p className="sanctuary-dock-note" role="status">
-              {d.lastCareText || 'Ignis is cozy by the hearth and ready to study with you!'}
-              {showUndo && (
-                <> <button type="button" className="btn btn-sm sanctuary-undo" onClick={() => { undoCare(); setShowUndo(false); clearTimeout(undoTimer.current); }}>Undo</button></>
-              )}
-            </p>
-            {(d.starberries < 2 || d.essence < 1) && (
-              <p className="sanctuary-dock-hint">
-                {d.starberries < 1 && 'Feed needs 1 Starberry — earn them from correct answers. '}
-                {d.starberries === 1 && 'Honey Tea needs 2 Starberries. '}
-                {d.essence < 1 && 'Train needs 1 Essence.'}
-              </p>
-            )}
+          <div className="sanctuary-dock" role="toolbar" aria-label="Sanctuary actions">
+            <span className="sr-only" role="status" aria-live="polite">{d.lastCareText || ''}</span>
             <div className="sanctuary-dock-row">
-              <button type="button" className="sanctuary-cta" onClick={() => document.getElementById('sanctuary-shop')?.scrollIntoView({ behavior: 'smooth', block: 'start' })}>
+              <button
+                type="button"
+                className="sanctuary-cta"
+                aria-label="Room shop"
+                title="Room shop"
+                onClick={() => document.getElementById('sanctuary-shop')?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
+              >
                 <CareIcon name="bag" />
-                <span className="sanctuary-cta-text"><strong>Shop</strong><small>Decor</small></span>
               </button>
-              <button type="button" className="sanctuary-cta" aria-pressed={editMode} onClick={() => { setEditMode((v) => !v); setSelectedId(null); }}>
+              <button
+                type="button"
+                className="sanctuary-cta"
+                aria-pressed={editMode}
+                aria-label="Arrange furniture"
+                title="Arrange furniture"
+                onClick={() => { setEditMode((v) => !v); setSelectedId(null); }}
+              >
                 <CareIcon name="move" />
-                <span className="sanctuary-cta-text"><strong>{editMode ? 'Done' : 'Arrange'}</strong><small>Furniture</small></span>
               </button>
+              <span className="sanctuary-dock-divider" aria-hidden="true" />
               {careBtns.map((b, i) => {
                 const reason = b.action === 'train' ? 'needs 1 Essence' : b.action === 'treat' ? 'needs 2 Starberries' : 'needs 1 Starberry';
+                const tooltip = `${b.label} (${b.sub})`;
                 const btn = (
-                  <button key={b.action} type="button" className={`sanctuary-cta ${i === 3 ? 'sanctuary-cta--primary' : ''}`} disabled={b.disabled} title={b.disabled ? `${b.label} unavailable — ${reason}` : undefined} onClick={() => handleCare(b.action)}>
+                  <button
+                    key={b.action}
+                    type="button"
+                    className={`sanctuary-cta${i === 3 ? ' sanctuary-cta--primary' : ''}${pulseAction === b.action ? ' is-pulsing' : ''}`}
+                    disabled={b.disabled}
+                    aria-label={b.disabled ? `${b.label} unavailable — ${reason}` : tooltip}
+                    title={b.disabled ? `${b.label} unavailable — ${reason}` : tooltip}
+                    onClick={() => handleCare(b.action)}
+                  >
                     <CareIcon name={b.icon} />
-                    <span className="sanctuary-cta-text"><strong>{b.label}</strong><small>{b.sub}</small></span>
                   </button>
                 );
                 return b.disabled ? <span key={b.action} title={`${b.label} unavailable — ${reason}`} style={{ display: 'contents' }}>{btn}</span> : btn;
               })}
+              {showUndo && (
+                <button
+                  type="button"
+                  className="sanctuary-cta sanctuary-cta--undo"
+                  aria-label="Undo last care action"
+                  title="Undo last care action"
+                  onClick={() => { undoCare(); setShowUndo(false); clearTimeout(undoTimer.current); }}
+                >
+                  <CareIcon name="undo" />
+                </button>
+              )}
             </div>
           </div>
         )}
