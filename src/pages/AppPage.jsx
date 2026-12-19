@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom';
 import usePrepStore from '../state/usePrepStore.js';
 import { computeLevelInfo, BADGE_DEFS, getDragonSpecies, isSpeciesUnlocked } from '../state/store.js';
 import { EXAM_TRACKS, getAllSkills, getTrackById } from '../data/curriculum.js';
-import { getQuestionOfTheDay, qotdCompletedToday, buildQotdBoard, BANNER_THEMES, getUnlockedBannerThemes } from '../data/qotd.js';
+import { getQuestionOfTheDay, qotdCompletedToday, buildQotdBoard } from '../data/qotd.js';
 import { ROOM_DECOR_ITEMS, OBJECT_PALETTES, OBJECT_ORIENTATIONS } from '../state/store.js';
 import { GRID_COLS, GRID_ROWS, CEILING_HOOKS, isFloorTileBlocked } from '../utils/roomGrid.js';
 import { computeStatsSnapshot } from '../utils/statsAnalytics.js';
@@ -13,7 +13,7 @@ import { renderBillingView, wireBillingEvents } from '../components/BillingView.
 import { renderBuilderView, wireBuilderEvents } from '../components/ModuleBuilder.js';
 import { isTesterModeEnabled, renderTesterBar, wireTesterBarEvents, toggleTesterBar } from '../components/TesterBar.js';
 import DragonStage from '../features/dragon/DragonStage.jsx';
-import DragonCarePanel from '../features/dragon/DragonCarePanel.jsx';
+import DragonShopModal from '../features/dragon/DragonShopModal.jsx';
 import LearnView from '../features/math/LearnView.jsx';
 import ExamRunner from '../features/math/ExamRunner.jsx';
 import MathText from '../components/MathText.jsx';
@@ -229,8 +229,7 @@ function DragonCarousel({ previewForm, onPreview, onSwitchSpecies }) {
             >
               <img src={hoverIdx === i ? s.blink : s.idle} alt="" />
               <strong>{s.name}</strong>
-              {isCurrent && <span className="chip">Current form</span>}
-              {!isCurrent && locked && <span className="chip">Preview only · Lv {unlockLevel}</span>}
+              {!isCurrent && locked && <span className="chip">🔒 Lv {unlockLevel}</span>}
             </button>
           );
         })}
@@ -258,12 +257,10 @@ function DragonCarousel({ previewForm, onPreview, onSwitchSpecies }) {
 }
 
 /** Sanctuary with native edit-grid (legacy SanctuaryView interaction, React-owned state). */
-function SanctuarySection() {
+function SanctuarySection({ onOpenShop }) {
   const state = usePrepStore((s) => s.state);
-  const { moveRoomItem, setRoomItemOrientation, setRoomItemPalette, careForDragon, undoCare, setBannerTheme, updateDragonProfile } = usePrepStore.getState();
+  const { moveRoomItem, setRoomItemOrientation, setRoomItemPalette, careForDragon, undoCare, updateDragonProfile } = usePrepStore.getState();
   const [previewForm, setPreviewForm] = useState(null); // render-only carousel preview (never writes profile)
-  const unlockedThemes = getUnlockedBannerThemes(state);
-  const activeTheme = BANNER_THEMES.find((t) => t.id === state.bannerTheme) || BANNER_THEMES[0];
   const [showUndo, setShowUndo] = useState(false);
   const [pulseAction, setPulseAction] = useState(null);
   const undoTimer = useRef(null);
@@ -299,12 +296,12 @@ function SanctuarySection() {
           dock float over it so you are always inside the room with the dragon. */}
       <div className={`sanctuary-stage-frame${d.isSleeping ? ' is-sleeping' : ''}${editMode ? ' is-editing' : ''}`}>
         <div className="sanctuary-hud-top">
-          <span className="sanctuary-pill"><strong>{d.name}</strong><span>Lv {lvl.level} · {lvl.stage.name}</span></span>
+          <span className="sanctuary-pill"><strong>{d.name}</strong><span>Lv {lvl.level}</span></span>
           <span className="sanctuary-hud-right">
-            <span className="sanctuary-pill" title="Starberries — earned from correct answers, spent on food and decor"><CareIcon name="berry" />{d.starberries} Starberries</span>
-            <span className="sanctuary-pill" title="Essence — earned from daily quests and streaks, spent on training"><CareIcon name="gem" />{d.essence} Essence</span>
-            <span className="sanctuary-pill sanctuary-hud-optional" title="Answer streak — consecutive correct answers"><CareIcon name="flame" />{d.streak} streak</span>
-            <span className="sanctuary-pill" title="Bond — grows when you care for your dragon"><CareIcon name="heart" />{Math.round(d.bond)}% bond</span>
+            <span className="sanctuary-pill" title="Starberries — earned from correct answers, spent on food and decor"><CareIcon name="berry" />{d.starberries}</span>
+            <span className="sanctuary-pill" title="Essence — earned from daily quests and streaks, spent on training"><CareIcon name="gem" />{d.essence}</span>
+            <span className="sanctuary-pill sanctuary-hud-optional" title="Answer streak — consecutive correct answers"><CareIcon name="flame" />{d.streak}</span>
+            <span className="sanctuary-pill" title="Bond — grows when you care for your dragon"><CareIcon name="heart" />{Math.round(d.bond)}%</span>
           </span>
         </div>
         <DragonStage dragon={previewForm ? { ...d, species: previewForm.species, previewStage: previewForm.stage } : d} mode={state.mode} sanctuary editGrid={editMode} selectedItemId={selectedId}
@@ -324,9 +321,9 @@ function SanctuarySection() {
               <button
                 type="button"
                 className="sanctuary-cta"
-                aria-label="Room shop"
-                title="Room shop"
-                onClick={() => document.getElementById('sanctuary-shop')?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
+                aria-label="Open dragon shop"
+                title="Shop"
+                onClick={onOpenShop}
               >
                 <CareIcon name="bag" />
               </button>
@@ -444,32 +441,13 @@ function SanctuarySection() {
         <div style={{ marginTop: 8 }}>
           <p className="muted-sm" style={{ margin: '0 0 6px' }} title="Select one to move or restyle it with the keyboard.">Placed items</p>
           <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-            {placedItems.length === 0 && <span className="muted-sm">None yet — buy decor in the shop below.</span>}
+            {placedItems.length === 0 && <span className="muted-sm">None yet — buy decor in the shop.</span>}
             {placedItems.map((i) => (
               <button key={i.id} type="button" className="btn btn-sm" onClick={() => setSelectedId(i.id)}>{i.name}</button>
             ))}
           </div>
         </div>
       )}
-
-      <article className="card" style={{ marginTop: 16 }}>
-        <span className="card-tag">Haven theme</span>
-        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 8 }} role="group" aria-label="Haven themes">
-          {BANNER_THEMES.map((t) => {
-            const unlocked = unlockedThemes.includes(t.id);
-            return (
-              <button key={t.id} type="button" disabled={!unlocked} aria-pressed={state.bannerTheme === t.id}
-                className="btn btn-sm" title={unlocked ? t.tagline.split('.')[0] : `Locked — ${t.unlockHint.split('.')[0]}`}
-                style={state.bannerTheme === t.id ? { borderColor: t.accent, color: t.accent } : undefined}
-                onClick={() => setBannerTheme(t.id)}>
-                {t.name}{unlocked ? '' : ' 🔒'}
-              </button>
-            );
-          })}
-        </div>
-      </article>
-
-      <DragonCarePanel showShop showCare={false} />
     </>
   );
 }
@@ -500,7 +478,11 @@ function QuickActionsBar({ qotd, onFlash, onQotd }) {
         <span className="home-quick-toggle-left">
           <span className="home-quick-label">Quick practice</span>
           {!open && (
-            <span className="home-quick-hint">{qotdDone ? '5-Min Flash · QOTD done' : '5-Min Flash · QOTD ready'}</span>
+            <span className="home-quick-mini-icons" aria-hidden="true">
+              <img src="./assets/sprites/icon-flash5.png" alt="" />
+              <img src="./assets/sprites/icon-trophy.png" alt="" />
+              {!qotdDone && <span className="home-quick-dot home-quick-dot--inline" />}
+            </span>
           )}
         </span>
         <svg className={`home-quick-chev${open ? ' is-open' : ''}`} width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -509,20 +491,14 @@ function QuickActionsBar({ qotd, onFlash, onQotd }) {
       </button>
       {open && (
         <div id="home-quick-panel" className="home-quick-grid">
-          <button type="button" className="home-quick-btn" onClick={onFlash}>
+          <button type="button" className="home-quick-btn" onClick={onFlash} aria-label="5-Min Flash timed sprint" title="5-Min Flash">
             <img src="./assets/sprites/icon-flash5.png" alt="" className="home-quick-icon" />
-            <span className="home-quick-copy">
-              <strong>5-Min Flash</strong>
-              <span className="muted-sm">Timed sprint</span>
-            </span>
+            <strong className="home-quick-btn-title">5-Min Flash</strong>
           </button>
-          <button type="button" className={`home-quick-btn${!qotdDone ? ' is-pending' : ''}`} onClick={onQotd}>
+          <button type="button" className={`home-quick-btn${!qotdDone ? ' is-pending' : ''}`} onClick={onQotd} aria-label={qotdDone ? 'Question of the Day completed' : 'Question of the Day ready — 30 seconds, up to +50 XP'} title="Question of the Day">
             <img src="./assets/sprites/icon-trophy.png" alt="" className="home-quick-icon" />
-            <span className="home-quick-copy">
-              <strong>Question of the Day</strong>
-              <span className="muted-sm">{qotdDone ? `Done · +${qotd?.xpAwarded || 0} XP` : '30s · up to +50 XP'}</span>
-            </span>
-            {!qotdDone && <span className="home-quick-dot" aria-hidden="true" />}
+            <strong className="home-quick-btn-title">Question of the Day</strong>
+            {qotdDone ? <span className="home-quick-check" aria-hidden="true">✓</span> : <span className="home-quick-dot" aria-hidden="true" />}
           </button>
         </div>
       )}
@@ -579,6 +555,7 @@ export default function AppPage({ goLanding, goAbout }) {
   const lvl = computeLevelInfo(state.dragon.xp, state.dragon.species);
   const nextSkill = getAllSkills(state.selectedTrackId).find((sk) => state.mastery[sk.id]?.level !== 'mastered');
   const [profileOpen, setProfileOpen] = useState(false);
+  const [shopOpen, setShopOpen] = useState(false);
   const [moreOpen, setMoreOpen] = useState(false);
   const [wizardActive, setWizardActive] = useState(false);
   const [tourOpen, setTourOpen] = useState(false);
@@ -605,6 +582,7 @@ export default function AppPage({ goLanding, goAbout }) {
   const overlayRef = useRef(null); // profile sheet is portaled to <body> (header backdrop-filter would trap fixed positioning)
   const moreRef = useRef(null);
   const profileBtnRef = useRef(null);
+  const shopBtnRef = useRef(null);
   const moreBtnRef = useRef(null);
 
   // Header menus: close on outside click; Escape closes and refocuses the button.
@@ -664,11 +642,11 @@ export default function AppPage({ goLanding, goAbout }) {
     <div className="app-shell">
       <header className="top-header">
         <div className="header-inner">
-          <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+          <div className="header-left-group">
             {!inExam && <div className="profile-menu-wrap" ref={profileRef}>
               <button ref={profileBtnRef} type="button" className="profile-avatar-btn" aria-haspopup="menu" aria-expanded={profileOpen}
                 aria-label={serious ? 'Profile — Serious Exam Mode' : `Your dragon ${state.dragon.name}, level ${lvl.level} — open profile`}
-                onClick={() => { setProfileOpen((v) => !v); setMoreOpen(false); }}>
+                onClick={() => { setProfileOpen((v) => !v); setShopOpen(false); setMoreOpen(false); }}>
                 {serious ? (
                   <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4" /><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5" /></svg>
                 ) : (
@@ -676,7 +654,6 @@ export default function AppPage({ goLanding, goAbout }) {
                 )}
                 {!serious && <span className="profile-level-badge" aria-hidden="true">{lvl.level}</span>}
               </button>
-              <span className="profile-avatar-label" aria-hidden="true">Profile</span>
               {profileOpen && createPortal((
                 <div className="profile-overlay" ref={overlayRef} onClick={(e) => { if (e.target === e.currentTarget) setProfileOpen(false); }}>
                 <div className="card profile-sheet" role="dialog" aria-modal="true" aria-label="Your profile">
@@ -737,7 +714,7 @@ export default function AppPage({ goLanding, goAbout }) {
                             return (
                               <button key={a.name} type="button" className={`profile-avatar-opt profile-avatar-opt--portrait${selected ? ' is-selected' : ''}`} aria-pressed={selected} aria-label={`${a.name} avatar${selected ? ', current' : ''}`} title={a.name} onClick={() => chooseAvatar(a)}>
                                 <img src={a.src} alt="" className="profile-avatar-portrait" />
-                                <span className="profile-avatar-tag">{selected ? 'Current' : a.name}</span>
+                                {selected && <span className="profile-avatar-check" aria-hidden="true">✓</span>}
                               </button>
                             );
                           })}
@@ -757,24 +734,26 @@ export default function AppPage({ goLanding, goAbout }) {
                         </div>
                         {planMsg && <p className="muted-sm" role="status" style={{ margin: 0 }}>{planMsg}</p>}
                       </div>
-                      <div className="profile-section">
-                        <span className="profile-section-label">Exam &amp; daily goal</span>
-                        <div className="profile-chip-row" role="group" aria-label="Exam track">
-                          {EXAM_TRACKS.map((t) => (
-                            <button key={t.id} type="button" className={`btn btn-sm${state.selectedTrackId === t.id ? ' btn-primary' : ''}`} aria-pressed={state.selectedTrackId === t.id} onClick={() => { setProfileOpen(false); navigate('learn', { trackId: t.id, skillId: getAllSkills(t.id)[0]?.id }); }}>{t.shortName || t.name}</button>
-                          ))}
+                      <details className="visual-collapse">
+                        <summary>Track, goal &amp; settings</summary>
+                        <div className="visual-collapse-body">
+                          <div className="profile-chip-row" role="group" aria-label="Exam track">
+                            {EXAM_TRACKS.map((t) => (
+                              <button key={t.id} type="button" className={`btn btn-sm${state.selectedTrackId === t.id ? ' btn-primary' : ''}`} aria-pressed={state.selectedTrackId === t.id} onClick={() => { setProfileOpen(false); navigate('learn', { trackId: t.id, skillId: getAllSkills(t.id)[0]?.id }); }}>{t.shortName || t.name}</button>
+                            ))}
+                          </div>
+                          <div className="profile-chip-row" role="group" aria-label="Daily goal">
+                            {[5, 10, 15, 20].map((g) => (
+                              <button key={g} type="button" className={`btn btn-sm${dailyGoal === g ? ' btn-primary' : ''}`} aria-pressed={dailyGoal === g} title={`${g} questions a day`} onClick={() => setDailyGoal(g)}>{g}/day</button>
+                            ))}
+                          </div>
+                          <div style={{ display: 'flex', flexDirection: 'column', gap: 2, marginTop: 12 }}>
+                            <button type="button" className="profile-action" onClick={() => { setProfileOpen(false); setTourOpen(true); }}>App tour</button>
+                            <button type="button" className="profile-action" onClick={() => { try { localStorage.removeItem('onboarding-completed:v1:prepdragon'); } catch { /* private mode */ } setProfileOpen(false); navigate('dashboard'); window.location.reload(); }}>Replay tutorial</button>
+                            <button type="button" className="profile-action" onClick={async () => { try { const r = await navigator.serviceWorker?.getRegistration(); if (r) await r.update(); } catch { /* offline */ } window.location.reload(); }}>Reload app</button>
+                          </div>
                         </div>
-                        <div className="profile-chip-row" role="group" aria-label="Daily goal">
-                          {[5, 10, 15, 20].map((g) => (
-                            <button key={g} type="button" className={`btn btn-sm${dailyGoal === g ? ' btn-primary' : ''}`} aria-pressed={dailyGoal === g} title={`${g} questions a day`} onClick={() => setDailyGoal(g)}>{g}/day</button>
-                          ))}
-                        </div>
-                      </div>
-                      <div style={{ display: 'flex', flexDirection: 'column', gap: 2, marginTop: 16 }}>
-                        <button type="button" className="profile-action" onClick={() => { setProfileOpen(false); setTourOpen(true); }}>App tour</button>
-                        <button type="button" className="profile-action" onClick={() => { try { localStorage.removeItem('onboarding-completed:v1:prepdragon'); } catch { /* private mode */ } setProfileOpen(false); navigate('dashboard'); window.location.reload(); }}>Replay tutorial</button>
-                        <button type="button" className="profile-action" onClick={async () => { try { const r = await navigator.serviceWorker?.getRegistration(); if (r) await r.update(); } catch { /* offline */ } window.location.reload(); }}>Reload app (get latest version)</button>
-                      </div>
+                      </details>
                       <div className="profile-footer">
                         <div style={{ display: 'flex', gap: 14 }}>
                           <button type="button" className="profile-footer-link" onClick={() => { setProfileOpen(false); goAbout(); }}>Privacy</button>
@@ -789,6 +768,22 @@ export default function AppPage({ goLanding, goAbout }) {
                 </div>
               ), document.body)}
             </div>}
+            {!inExam && !serious && (
+              <div className="profile-menu-wrap shop-menu-wrap">
+                <button
+                  ref={shopBtnRef}
+                  type="button"
+                  className="profile-avatar-btn shop-header-btn"
+                  aria-haspopup="dialog"
+                  aria-expanded={shopOpen}
+                  aria-label={`Open dragon shop (${state.dragon.starberries} Starberries)`}
+                  onClick={() => { setShopOpen((v) => !v); setProfileOpen(false); setMoreOpen(false); }}
+                >
+                  <img className="shop-header-icon" src="./assets/sprites/icon-chest.png" alt="" />
+                  <span className="profile-level-badge shop-berry-badge" aria-hidden="true">{state.dragon.starberries}</span>
+                </button>
+              </div>
+            )}
             {testerEnabled && !inExam && (
               <button type="button" className="tester-header-badge" title="Open Beta Tester Tools"
                 onClick={() => { toggleTesterBar(); setTesterTick((n) => n + 1); }}>BETA</button>
@@ -804,7 +799,7 @@ export default function AppPage({ goLanding, goAbout }) {
             ))}
             <div className="nav-more-wrap" ref={moreRef}>
               <button ref={moreBtnRef} type="button" className={`nav-btn ${['billing', 'builder', 'league'].includes(view) || moreOpen ? 'active' : ''}`} aria-haspopup="menu" aria-expanded={moreOpen}
-                onClick={() => { setMoreOpen((v) => !v); setProfileOpen(false); }}>
+                onClick={() => { setMoreOpen((v) => !v); setProfileOpen(false); setShopOpen(false); }}>
                 More
                 <svg className={`nav-more-chevron${moreOpen ? ' is-open' : ''}`} width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
               </button>
@@ -816,7 +811,6 @@ export default function AppPage({ goLanding, goAbout }) {
                   <button type="button" className="nav-more-item" onClick={() => { setMoreOpen(false); navigate('qotd'); }}>Question of the Day</button>
                   <button type="button" className="nav-more-item" onClick={() => { setMoreOpen(false); navigate('billing'); }}>Plans &amp; Tracks</button>
                   <button type="button" className="nav-more-item" onClick={() => { setMoreOpen(false); navigate('builder'); }}>Add Questions</button>
-                  <span className="nav-more-item" style={{ cursor: 'default' }}>A–F answer · Enter check · Alt+M mode</span>
                 </div>
               )}
             </div>
@@ -878,7 +872,7 @@ export default function AppPage({ goLanding, goAbout }) {
             </div>
           )}
           {effectiveView === 'learn' && <LearnView />}
-          {effectiveView === 'sanctuary' && !serious && <SanctuarySection />}
+          {effectiveView === 'sanctuary' && !serious && <SanctuarySection onOpenShop={() => { setShopOpen(true); setProfileOpen(false); setMoreOpen(false); }} />}
           {effectiveView === 'exam' && <ExamRunner autoFlash={examAutoFlash} onConsumedAutoFlash={() => setExamAutoFlash(false)} />}
           {effectiveView === 'stats' && <StatsView />}
           {effectiveView === 'league' && <LegacyLeague />}
@@ -934,6 +928,9 @@ export default function AppPage({ goLanding, goAbout }) {
           <span className="tab-item-label">More</span>
         </button>
       </nav>}
+      {shopOpen && !serious && (
+        <DragonShopModal onClose={() => { setShopOpen(false); shopBtnRef.current?.focus(); }} />
+      )}
       {tourOpen && <NavTour onClose={() => setTourOpen(false)} onNavigate={(v) => navigate(v)} />}
     </div>
   );

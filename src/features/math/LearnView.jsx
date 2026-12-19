@@ -82,10 +82,10 @@ export default function LearnView() {
 
       {skill && (
         <div className="learn-skill-block">
-          <p className="muted-sm" style={{ margin: '14px 0 8px' }}>
-            <strong>{skill.title}</strong> · {mastery ? `${LEVEL_LABEL[mastery.level] || mastery.level} · ${mastery.correct}/${mastery.attempts} correct` : 'Not started'}
-            {questions.length > 0 && !setDone && <> · Question {Math.min(qIdx + 1, questions.length)} of {questions.length}</>}
-          </p>
+          <div className="learn-skill-head">
+            <h2 className="learn-skill-title">{skill.title}</h2>
+            <span className="tool-pill">{LEVEL_LABEL[mastery?.level] || 'New'}</span>
+          </div>
 
           {questions.length > 0 ? (
             setDone ? (

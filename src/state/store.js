@@ -95,6 +95,30 @@ export const OBJECT_ORIENTATIONS = [
   { id: 'sw', label: 'Right Wall / Face Left' }
 ];
 
+export const FOOD_PALETTES = [
+  { id: 'classic', name: 'Classic', swatch: '#f29f2e', filter: 'none' },
+  { id: 'berry', name: 'Ruby', swatch: '#f43f5e', filter: 'hue-rotate(-28deg) saturate(1.2)' },
+  { id: 'mint', name: 'Matcha', swatch: '#4e9a36', filter: 'hue-rotate(85deg) saturate(0.98)' },
+  { id: 'astral', name: 'Astral', swatch: '#8b5cf6', filter: 'hue-rotate(245deg) saturate(1.12)' }
+];
+
+export const DRAGON_FOOD_ITEMS = [
+  { id: 'starberry', name: 'Starberry', sprite: './assets/sprites/icon-starberry.png', pixelIcon: true, costBerries: 1, costEssence: 0, energy: 18, xp: 15, bond: 4, tag: '+18% ⚡ · +15 XP' },
+  { id: 'honey-tea', name: 'Honey Tea', sprite: './assets/sprites/icon-tea.png', pixelIcon: true, costBerries: 2, costEssence: 0, energy: 35, xp: 25, bond: 10, tag: '+35% ⚡ · +25 XP' },
+  { id: 'berry-tart', name: 'Berry Heart', sprite: './assets/sprites/icon-heart.png', pixelIcon: true, costBerries: 3, costEssence: 0, energy: 50, xp: 30, bond: 18, tag: '+50% ⚡ · +18% ♥' },
+  { id: 'tea-feast', name: 'Tea Feast', sprite: './assets/sprites/decor-tea.png?v=15', pixelIcon: false, costBerries: 4, costEssence: 0, energy: 75, xp: 45, bond: 15, tag: '+75% ⚡ · +45 XP' },
+  { id: 'spark-nectar', name: 'Spark Nectar', sprite: './assets/sprites/icon-bolt.png', pixelIcon: true, costBerries: 0, costEssence: 1, energy: 25, xp: 55, bond: 10, tag: '+55 XP · +25% ⚡' }
+];
+
+export const DRAGON_ACCESSORIES = [
+  { id: 'scales', kind: 'scales', name: 'Element Scales', thumb: './assets/sprites/icon-scales.png', pixelIcon: true, costBerries: 0, costEssence: 0, tag: 'Dragon scales' },
+  { id: 'everstone', kind: 'everstone', name: 'Everstone', sprite: './assets/sprites/icon-everstone.png', pixelIcon: true, costBerries: 5, costEssence: 0, tag: 'Pauses evolution' },
+  { id: 'crown-charm', kind: 'charm', name: 'Trophy Charm', sprite: './assets/sprites/icon-trophy.png', pixelIcon: true, costBerries: 3, costEssence: 0, tag: 'Companion charm' },
+  { id: 'pi-charm', kind: 'charm', name: 'Pi Emblem', sprite: './assets/sprites/ui-math-pi.png', pixelIcon: true, costBerries: 2, costEssence: 0, tag: 'Scholar charm' },
+  { id: 'flame-wisp', kind: 'charm', name: 'Ember Wisp', sprite: './assets/sprites/fx-fire-2.png?v=1', pixelIcon: false, costBerries: 0, costEssence: 1, tag: 'Floating wisp' },
+  { id: 'volt-wisp', kind: 'charm', name: 'Storm Wisp', sprite: './assets/sprites/fx-volt-2.png?v=1', pixelIcon: false, costBerries: 0, costEssence: 1, tag: 'Floating wisp' }
+];
+
 export const ROOM_DECOR_ITEMS = [
   { id: 'lantern', name: 'Warm Paper Lantern', desc: 'Soft amber glow above the hearth.', costBerries: 0, costEssence: 0, sprite: './assets/sprites/decor-lantern.png?v=4', zone: 'ceiling', layer: 'ceiling', baseW: 7.2, lightHalo: 'warm', animClass: 'decor-sway', defaultSlot: { zone: 'ceiling', hook: 'ceil-left' } },
   { id: 'bookshelf', name: "Scholar's Oak Library", desc: '2:1 isometric oak bookcase hugging the walls.', costBerries: 0, costEssence: 0, sprite: './assets/sprites/decor-bookshelf-iso.png?v=12', zone: 'floor', layer: 'solid', wallHugging: true, baseW: 20, animClass: '', defaultSlot: { zone: 'floor', col: 1, row: 0 } },
@@ -175,6 +199,9 @@ function defaultState() {
       everstoneOwned: false,
       everstoneEquipped: false,
       everstoneStageId: null,
+      ownedAccessories: [],
+      equippedAccessory: null,
+      accessoryPalettes: {},
       unlockedTints: ['pyro', 'aero', 'crystal', 'void'],
       lastReaction: null,
       lastActionText: 'Ignis is cozy by the hearth and ready to study with you!',
@@ -390,6 +417,12 @@ function loadState() {
     }
     if (!Array.isArray(mergedDragon.unlockedTints) || mergedDragon.unlockedTints.length === 0) {
       mergedDragon.unlockedTints = [...base.dragon.unlockedTints];
+    }
+    if (!Array.isArray(mergedDragon.ownedAccessories)) {
+      mergedDragon.ownedAccessories = [];
+    }
+    if (!mergedDragon.accessoryPalettes || typeof mergedDragon.accessoryPalettes !== 'object') {
+      mergedDragon.accessoryPalettes = {};
     }
     return {
       ...base,
@@ -814,15 +847,112 @@ class Store {
     this._commit();
   }
 
-  buyOrToggleRoomItem(itemId) {
+  buyDragonFood(foodId) {
+    const food = DRAGON_FOOD_ITEMS.find(f => f.id === foodId);
+    if (!food) return false;
+    const dragon = { ...this.state.dragon };
+    if (dragon.starberries < food.costBerries || dragon.essence < food.costEssence) return false;
+    const badges = new Set(this.state.badges);
+    dragon.starberries -= food.costBerries;
+    dragon.essence -= food.costEssence;
+    dragon.isSleeping = false;
+    dragon.energy = Math.min(100, dragon.energy + food.energy);
+    dragon.xp += food.xp;
+    dragon.bond = Math.min(100, dragon.bond + food.bond);
+    dragon.lastReaction = { type: 'feed', ts: Date.now() };
+    dragon.lastActionText = `Yum! ${food.name}! (${food.tag})`;
+    dragon.lastCareText = dragon.lastActionText;
+    const lvlInfo = computeLevelInfo(dragon.xp);
+    if (lvlInfo.level >= 3 && dragon.bond >= 90) badges.add('dragon-bond');
+    this.state = { ...this.state, dragon, badges: Array.from(badges) };
+    this._commit();
+    return true;
+  }
+
+  buyOrToggleAccessory(accId, paletteId = null) {
+    const acc = DRAGON_ACCESSORIES.find(a => a.id === accId);
+    if (!acc) return false;
+    if (acc.kind === 'everstone') {
+      if (paletteId && OBJECT_PALETTES.some(p => p.id === paletteId)) {
+        const nextPals = { ...(this.state.dragon.accessoryPalettes || {}), everstone: paletteId };
+        this.state = { ...this.state, dragon: { ...this.state.dragon, accessoryPalettes: nextPals } };
+      }
+      return this.toggleEverstone();
+    }
+    if (acc.kind !== 'charm') return false;
+    const dragon = { ...this.state.dragon };
+    const owned = Array.isArray(dragon.ownedAccessories) ? [...dragon.ownedAccessories] : [];
+    const accessoryPalettes = { ...(dragon.accessoryPalettes || {}) };
+    if (paletteId && OBJECT_PALETTES.some(p => p.id === paletteId)) {
+      accessoryPalettes[accId] = paletteId;
+    }
+    if (!owned.includes(accId)) {
+      if (dragon.starberries < acc.costBerries || dragon.essence < acc.costEssence) return false;
+      dragon.starberries -= acc.costBerries;
+      dragon.essence -= acc.costEssence;
+      owned.push(accId);
+      dragon.equippedAccessory = accId;
+      dragon.bond = Math.min(100, dragon.bond + 5);
+      dragon.lastActionText = `Unlocked & equipped ${acc.name}!`;
+    } else if (dragon.equippedAccessory === accId) {
+      dragon.equippedAccessory = null;
+      dragon.lastActionText = `Unequipped ${acc.name}.`;
+    } else {
+      dragon.equippedAccessory = accId;
+      dragon.lastActionText = `Equipped ${acc.name}!`;
+    }
+    dragon.ownedAccessories = owned;
+    dragon.accessoryPalettes = accessoryPalettes;
+    dragon.lastCareText = dragon.lastActionText;
+    this.state = { ...this.state, dragon };
+    this._commit();
+    return true;
+  }
+
+  setAccessoryPalette(accId, paletteId) {
+    if (!DRAGON_ACCESSORIES.some(a => a.id === accId)) return false;
+    const pal = OBJECT_PALETTES.find(p => p.id === paletteId);
+    if (!pal) return false;
+    const accessoryPalettes = { ...(this.state.dragon.accessoryPalettes || {}), [accId]: paletteId };
+    this.state = { ...this.state, dragon: { ...this.state.dragon, accessoryPalettes } };
+    this._commit();
+    return true;
+  }
+
+  unlockOrSelectElement(elementId) {
+    const el = DRAGON_ELEMENTS.find(e => e.id === elementId);
+    if (!el) return false;
+    const dragon = { ...this.state.dragon };
+    const unlockedTints = Array.isArray(dragon.unlockedTints) && dragon.unlockedTints.length > 0
+      ? [...dragon.unlockedTints]
+      : ['pyro', 'aero', 'crystal', 'void'];
+    if (!unlockedTints.includes(elementId) && el.chapterOnly) {
+      if (dragon.essence < 2) return false;
+      dragon.essence -= 2;
+      unlockedTints.push(elementId);
+    }
+    dragon.unlockedTints = unlockedTints;
+    dragon.element = elementId;
+    dragon.lastActionText = `Applied ${el.name} scales!`;
+    dragon.lastCareText = dragon.lastActionText;
+    this.state = { ...this.state, dragon };
+    this._commit();
+    return true;
+  }
+
+  buyOrToggleRoomItem(itemId, paletteId = null) {
     const def = ROOM_DECOR_ITEMS.find(i => i.id === itemId);
     if (!def) return false;
     const dragon = { ...this.state.dragon };
     const room = {
       ...dragon.room,
       unlockedItems: [...dragon.room.unlockedItems],
-      placedItems: [...dragon.room.placedItems]
+      placedItems: [...dragon.room.placedItems],
+      palettes: { ...(dragon.room.palettes || {}) }
     };
+    if (paletteId && OBJECT_PALETTES.some(p => p.id === paletteId)) {
+      room.palettes[itemId] = paletteId;
+    }
 
     if (!room.unlockedItems.includes(itemId)) {
       if (dragon.starberries < def.costBerries || dragon.essence < def.costEssence) {

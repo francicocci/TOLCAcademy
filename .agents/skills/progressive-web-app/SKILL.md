@@ -55,7 +55,8 @@ src/
   pages/                    LandingPage.jsx · AppPage.jsx (shell/tabs) · AboutPage.jsx
   features/
     math/                   MathQuestionCard.jsx (practice engine) · LearnView.jsx (lessons) · ExamRunner.jsx (timed, −0.25)
-    dragon/                 DragonStage.jsx (iso room) · DragonCarePanel.jsx (stats/care/shop/inventory)
+    dragon/                 DragonStage.jsx (iso room) · DragonShopModal.jsx (box-free carousel overlay) · DragonCarePanel.jsx (legacy stats)
+    path/                   PathRoadmap.jsx (visual Duolingo-style roadmap with tap-to-expand popovers)
   components/               MathText.jsx ($…$ renderer) + legacy string-template views (bridge, see §4)
   state/
     store.js                LEGACY ENGINE — single source of truth, localStorage `scholaris_prep_state_v1`
@@ -154,6 +155,13 @@ Manual: DevTools → Application → Service Workers (activated, no errors);
 Network → Offline → reload (shell + visited sprites load);
 Lighthouse installability; iOS Safari manual install flow.
 
+## 6. Visual-First UI Rules (PrepDragon)
+
+- **Visuals over prose:** Use approved sprites, crisp icons, colour swatches, and progress bars instead of explanatory subtitles or micro-badges.
+- **No super-small text:** Minimum permanent UI font size is `0.85rem` (`~14px`). Remove redundant captions under icons, portraits, and roadmap nodes rather than shrinking text (keep `aria-label` / `title`).
+- **Progressive disclosure:** Keep roadmap node titles in tap-to-expand popovers, unit topics under the banner book button, and rules/settings/skill breakdowns inside collapsed `<details>` disclosures.
+- **Box-free overlays:** Open sheets (like `DragonShopModal.jsx` next to Profile) use underline tabs, spotlight carousels, live palette swatches, and open spacing — never nested bordered cards.
+
 ## Pitfalls specific to this repo
 
 - `base: './'` is required for the GH Pages sub-path; absolute `/assets/...` paths break there.
@@ -172,4 +180,5 @@ Lighthouse installability; iOS Safari manual install flow.
 - [ ] `npm run test:engine` + `npm run build` pass; preview routes return 200
 - [ ] Existing localStorage progress (`scholaris_prep_state_v1`) loads unchanged
 - [ ] Tested Android Chrome install prompt and iOS Safari Add to Home Screen
+- [ ] Visual-first check: no visible text `< 0.85rem`, redundant captions removed, secondary lists collapsible
 - [ ] `docs/MIGRATION.md` parity list updated for every ported/bridged/TODO view

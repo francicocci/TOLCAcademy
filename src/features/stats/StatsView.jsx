@@ -78,9 +78,6 @@ export default function StatsView() {
           <div>
             <span className="card-tag">Readiness</span>
             <div className="stats-headline">{ov.totalSolved < 3 ? 'Your stats start here' : `${ov.readinessPct}% overall`}</div>
-            <p className="muted-sm" style={{ margin: 0 }}>
-              {ov.examsTaken} {ov.examsTaken === 1 ? 'exam' : 'exams'} finished · {Object.keys(state.mastery).length} {Object.keys(state.mastery).length === 1 ? 'skill' : 'skills'} attempted · {earnedBadges.length}/{BADGE_DEFS.length} badges · {dayStreak.days}-day study streak
-            </p>
           </div>
           <div className="stats-kpi-grid">
             <div className="stats-kpi"><strong>{ov.examsTaken}</strong><span className="muted-sm">Exams taken</span></div>
@@ -134,25 +131,27 @@ export default function StatsView() {
             <button type="button" className="btn btn-sm btn-primary" onClick={() => navigate('learn', { trackId: startSkill.trackId, skillId: startSkill.id })}>Start first skill →</button>
           </div>
         )}
-        <div className="stats2-skill-list stats-skills-scroll">
-          {filteredSkills.map((sk) => (
-            <div key={sk.id} className="stats2-skill-row">
-              <div className="stats2-skill-main">
-                <span className="stats2-skill-track"><span className="stats-track-dot" style={{ background: sk.trackColor }} />{sk.trackName}</span>
-                <strong className="stats2-skill-title">{sk.title}</strong>
-                <span className="stats2-skill-meta">
-                  {sk.totalAttempts >= 3 ? `${sk.totalAttempts} attempts · ${sk.bandLabel} · ${sk.accuracyPct}%` : sk.totalAttempts > 0 ? 'Not enough data yet — keep going' : '0 attempts · Not started'}
-                </span>
-                <div className="cb-seg-bar stats2-seg" role="img" aria-label={`Band ${sk.band} of 7 (${sk.bandLabel})`}>
-                  {[1, 2, 3, 4, 5, 6, 7].map((n) => <span key={`${sk.id}-seg-${n}`} className={`cb-seg ${n <= sk.band ? `on ${sk.tier}` : ''}`} />)}
+        <details className="visual-collapse">
+          <summary>Skill breakdown ({filteredSkills.length})</summary>
+          <div className="stats2-skill-list stats-skills-scroll">
+            {filteredSkills.map((sk) => (
+              <div key={sk.id} className="stats2-skill-row">
+                <div className="stats2-skill-main">
+                  <div className="stats2-skill-head">
+                    <strong className="stats2-skill-title">{sk.title}</strong>
+                    {sk.totalAttempts >= 3 && <span className="tool-pill">{sk.accuracyPct}%</span>}
+                  </div>
+                  <div className="cb-seg-bar stats2-seg" role="img" aria-label={`Band ${sk.band} of 7 (${sk.bandLabel})`}>
+                    {[1, 2, 3, 4, 5, 6, 7].map((n) => <span key={`${sk.id}-seg-${n}`} className={`cb-seg ${n <= sk.band ? `on ${sk.tier}` : ''}`} />)}
+                  </div>
                 </div>
+                <button type="button" className="btn btn-sm btn-primary stats2-practice" onClick={() => navigate('learn', { trackId: sk.trackId, skillId: sk.id })}>
+                  <Icon d={ICON_PLAY} /> Practice
+                </button>
               </div>
-              <button type="button" className="btn btn-sm btn-primary stats2-practice" onClick={() => navigate('learn', { trackId: sk.trackId, skillId: sk.id })}>
-                <Icon d={ICON_PLAY} /> Practice
-              </button>
-            </div>
-          ))}
-        </div>
+            ))}
+          </div>
+        </details>
       </article>
 
       <div className="grid-2" style={{ alignItems: 'start' }}>
@@ -179,7 +178,12 @@ export default function StatsView() {
                     </button>
                   </div>
                   <div style={{ fontWeight: 700, marginTop: 6 }}>{rec.title}</div>
-                  <div className="muted-sm clamp-2" style={{ marginTop: 2 }}>{rec.detail}</div>
+                  {rec.detail && (
+                    <details className="visual-collapse-inline">
+                      <summary>Why</summary>
+                      <p className="muted-sm" style={{ margin: '4px 0 0' }}>{rec.detail}</p>
+                    </details>
+                  )}
                 </div>
               ))}
             </div>

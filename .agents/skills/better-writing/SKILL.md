@@ -7,6 +7,14 @@ description: Writes and reviews interface copy, from labels and errors to empty 
 
 This skill writes and reviews interface copy such as labels, errors, empty states and confirmations, along with the terms that run through them. It matches the product's existing voice and flags copy that misleads people or leaves them without a way forward.
 
+## PrepDragon Visual-First Copy Policy
+
+For `TOLCAcademy` / PrepDragon screens, prefer visuals over words:
+
+- **Zero-copy first:** If an icon, sprite, colour swatch, checkmark, or progress bar already conveys the state, add **no visible subtext** (carry accessible names in `aria-label` / `title`).
+- **1–3 words max** on buttons, tabs, badges, and pills; never shrink text below `0.85rem` (`~14px`) to squeeze more words onto a screen.
+- **Progressive disclosure:** Put topic descriptions, exam rules, lessons, recommendations, and secondary settings inside tap-to-expand popovers or collapsed `<details>` disclosures.
+
 ## Voice is the product's, not yours
 
 A deliberate brand voice is not a defect. Raise a departure from plain language only when it creates inconsistency, ambiguity, translation risk or a tone the stakes don't support. Rewording that merely suits your taste is not a finding.

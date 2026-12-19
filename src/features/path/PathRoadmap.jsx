@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { getAllSkills } from '../../data/curriculum.js';
 import { computeLevelInfo } from '../../state/store.js';
 import AnimatedDragon from '../../components/AnimatedDragon.jsx';
@@ -21,60 +21,56 @@ const UNIT_PROPS = [
   './assets/sprites/decor-fern.png',
 ];
 
-function NodeIcon({ level, isCurrent, boss = false }) {
+function NodeIcon({ level, isCurrent, boss = false, size = 26 }) {
   if (boss) {
     return (
-      <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+      <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
         <path d="M5 3h14v2h3v4a5 5 0 0 1-5 5h-.42A6 6 0 0 1 13 17.92V20h4v2H7v-2h4v-2.08A6 6 0 0 1 7.42 14H7a5 5 0 0 1-5-5V5h3V3zm14 4v2.5A3 3 0 0 0 19 7zm-14 0H5v2.5A3 3 0 0 1 5 7z" />
       </svg>
     );
   }
-  if (isCurrent) {
+  if (isCurrent || level === 'mastered') {
     return (
-      <svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-        <path d="M12 2.6l2.8 5.7 6.3.9-4.55 4.4 1.07 6.26L12 16.9l-5.62 2.96 1.07-6.26-4.55-4.4 6.3-.9L12 2.6z" />
-      </svg>
-    );
-  }
-  if (level === 'mastered') {
-    return (
-      <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+      <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
         <path d="M12 2.6l2.8 5.7 6.3.9-4.55 4.4 1.07 6.26L12 16.9l-5.62 2.96 1.07-6.26-4.55-4.4 6.3-.9L12 2.6z" />
       </svg>
     );
   }
   if (level === 'proficient') {
     return (
-      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
         <path d="M4.5 12.5 9.8 18 19.5 6.5" />
       </svg>
     );
   }
   if (level === 'familiar') {
     return (
-      <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true">
+      <svg width={Math.max(18, size - 2)} height={Math.max(18, size - 2)} viewBox="0 0 24 24" aria-hidden="true">
         <circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" strokeWidth="2.4" />
         <path d="M12 3.5a8.5 8.5 0 0 1 0 17Z" fill="currentColor" />
       </svg>
     );
   }
   return (
-    <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+    <svg width={Math.max(18, size - 4)} height={Math.max(18, size - 4)} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
       <path d="M7 11V7a5 5 0 0 1 10 0v4h3v9H4v-9h3zm2 0h6V7a3 3 0 0 0-6 0v4z" />
     </svg>
   );
 }
 
 /**
- * Duolingo-style vertical learning path: all units stacked continuously with
- * per-unit 3D colored banners, alternating S-curve tactile discs, a double-ring
- * active node with START pill, and zero-cost side-pocket sprite decorations
- * (hidden in Serious Exam Mode).
+ * Visual-first vertical learning path: clean 3D icon nodes with no permanent
+ * text captions. Tap any node to open its compact popover; tap the banner book
+ * button to expand the unit's topic list; tap START to jump straight in.
  */
 export default function PathRoadmap() {
   const state = usePrepStore((s) => s.state);
   const navigate = usePrepStore((s) => s.navigate);
   const serious = state.mode === 'serious';
+  const [openNodeId, setOpenNodeId] = useState(null);
+  const [openUnitIdx, setOpenUnitIdx] = useState(null);
+  const rootRef = useRef(null);
+
   const skills = useMemo(() => getAllSkills(state.selectedTrackId), [state.selectedTrackId]);
   const recommended = useMemo(
     () => [...skills].sort((a, b) => (LEVEL_ORDER[state.mastery[a.id]?.level || 'new'] - LEVEL_ORDER[state.mastery[b.id]?.level || 'new']))[0],
@@ -89,13 +85,35 @@ export default function PathRoadmap() {
     return [...map.entries()];
   }, [skills]);
 
+  useEffect(() => {
+    setOpenNodeId(null);
+    setOpenUnitIdx(null);
+  }, [state.selectedTrackId]);
+
+  useEffect(() => {
+    if (!openNodeId) return undefined;
+    const onDown = (e) => {
+      if (!e.target.closest?.('.path-node-wrap') && !e.target.closest?.('.path-popover')) {
+        setOpenNodeId(null);
+      }
+    };
+    const onKey = (e) => {
+      if (e.key === 'Escape') setOpenNodeId(null);
+    };
+    document.addEventListener('mousedown', onDown);
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('mousedown', onDown);
+      document.removeEventListener('keydown', onKey);
+    };
+  }, [openNodeId]);
+
   if (!skills.length || !groups.length) return null;
 
-  const trackShort = state.selectedTrackId ? String(state.selectedTrackId).toUpperCase() : '';
   const dragonLvl = computeLevelInfo(state.dragon.xp, state.dragon.species, state.dragon.everstoneEquipped ? state.dragon.everstoneStageId : null);
 
   return (
-    <div className="path-roadmap" aria-label="Learning path">
+    <div className="path-roadmap" ref={rootRef} aria-label="Learning path">
       {groups.map(([unitTitle, unitSkills], unitIdx) => {
         const theme = UNIT_THEMES[unitIdx % UNIT_THEMES.length];
         const unitStyle = {
@@ -114,8 +132,6 @@ export default function PathRoadmap() {
         const dir = unitIdx % 2 === 1 ? -1 : 1;
         const offsetFor = (i) => CURVE[i % CURVE.length] * dir;
 
-        // Place dragon vignette opposite the current node; place prop vignette in
-        // a separate empty pocket (on the boss row if the unit is short).
         const dragonSide = currentIdxInUnit >= 0 ? (offsetFor(currentIdxInUnit) >= 0 ? 'left' : 'right') : null;
         const bossOff = offsetFor(unitSkills.length);
         const midIdx = unitSkills.length >= 3 ? Math.floor(unitSkills.length / 2) : -1;
@@ -127,6 +143,8 @@ export default function PathRoadmap() {
           ? (propSide === 'left' ? 'right' : 'left')
           : propSide;
         const propSrc = UNIT_PROPS[unitIdx % UNIT_PROPS.length];
+        const topicsOpen = openUnitIdx === unitIdx;
+        const bossId = `boss:${unitIdx}`;
 
         return (
           <section key={unitTitle} className="path-unit" style={unitStyle} aria-label={`Unit ${unitIdx + 1}: ${unitTitle}`}>
@@ -138,15 +156,16 @@ export default function PathRoadmap() {
 
             <div className="path-banner">
               <div className="path-banner-body">
-                <span className="path-banner-kicker">{trackShort} · UNIT {unitIdx + 1}</span>
+                <span className="path-unit-badge">Unit {unitIdx + 1}</span>
                 <div className="path-banner-title" title={unitTitle}>{unitTitle}</div>
               </div>
               <button
                 type="button"
-                className="path-guide-action"
-                aria-label={`Practice ${unitTitle}`}
-                title={`Practice ${unitTitle}`}
-                onClick={() => navigate('learn', { trackId: state.selectedTrackId, skillId: unitSkills[0].id })}
+                className={`path-guide-action${topicsOpen ? ' is-open' : ''}`}
+                aria-expanded={topicsOpen}
+                aria-label={`Topics in ${unitTitle}`}
+                title={`Topics in ${unitTitle}`}
+                onClick={() => setOpenUnitIdx((v) => (v === unitIdx ? null : unitIdx))}
               >
                 <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                   <path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z" />
@@ -156,6 +175,43 @@ export default function PathRoadmap() {
               </button>
             </div>
 
+            {topicsOpen && (
+              <ul className="path-unit-topics" aria-label={`${unitTitle} topics`}>
+                {unitSkills.map((s) => {
+                  const lvl = state.mastery[s.id]?.level || 'new';
+                  const isRec = recommended?.id === s.id;
+                  return (
+                    <li key={s.id}>
+                      <button
+                        type="button"
+                        className="path-topic-row"
+                        onClick={() => { setOpenUnitIdx(null); navigate('learn', { trackId: state.selectedTrackId, skillId: s.id }); }}
+                      >
+                        <span className={`path-topic-dot is-${lvl}${isRec ? ' is-current' : ''}`} aria-hidden="true">
+                          <NodeIcon level={lvl} isCurrent={isRec} size={16} />
+                        </span>
+                        <span className="path-topic-title">{s.title}</span>
+                        <span className="path-topic-arrow" aria-hidden="true">→</span>
+                      </button>
+                    </li>
+                  );
+                })}
+                <li>
+                  <button
+                    type="button"
+                    className="path-topic-row"
+                    onClick={() => { setOpenUnitIdx(null); navigate('exam', { trackId: state.selectedTrackId }); }}
+                  >
+                    <span className="path-topic-dot is-boss" aria-hidden="true">
+                      <NodeIcon boss size={16} />
+                    </span>
+                    <span className="path-topic-title">Unit exam</span>
+                    <span className="path-topic-arrow" aria-hidden="true">→</span>
+                  </button>
+                </li>
+              </ul>
+            )}
+
             <div className="path-canvas">
               <ol className="path-list path-steps">
                 {unitSkills.map((s, i) => {
@@ -164,6 +220,7 @@ export default function PathRoadmap() {
                   const off = offsetFor(i);
                   const showDragonHere = !serious && isCurrent;
                   const showPropHere = !serious && propOnMid && i === midIdx;
+                  const isOpen = openNodeId === s.id;
 
                   return (
                     <li key={s.id} className="path-item" style={{ '--off': `${off}px` }}>
@@ -187,18 +244,39 @@ export default function PathRoadmap() {
                         </div>
                       )}
                       <div className="path-node-wrap">
-                        {isCurrent && <span className="path-start-bubble">START</span>}
+                        {isCurrent && (
+                          <button
+                            type="button"
+                            className="path-start-bubble"
+                            onClick={() => navigate('learn', { trackId: state.selectedTrackId, skillId: s.id })}
+                          >
+                            START
+                          </button>
+                        )}
                         <button
                           type="button"
                           className={`path-node is-${level}${isCurrent ? ' is-current' : ''}`}
+                          aria-expanded={isOpen}
                           aria-label={`${s.title} — ${level === 'new' ? 'not started' : level}${isCurrent ? ', recommended next' : ''}`}
                           aria-current={isCurrent ? 'true' : undefined}
-                          onClick={() => navigate('learn', { trackId: state.selectedTrackId, skillId: s.id })}
+                          title={s.title}
+                          onClick={() => setOpenNodeId((prev) => (prev === s.id ? null : s.id))}
                         >
                           <NodeIcon level={level} isCurrent={isCurrent} />
                         </button>
                       </div>
-                      <div className={`path-caption${isCurrent ? ' is-current' : ''}`}>{s.title}</div>
+                      {isOpen && (
+                        <div className="path-popover" role="dialog" aria-label={s.title}>
+                          <strong className="path-popover-title">{s.title}</strong>
+                          <button
+                            type="button"
+                            className="path-popover-btn"
+                            onClick={() => { setOpenNodeId(null); navigate('learn', { trackId: state.selectedTrackId, skillId: s.id }); }}
+                          >
+                            Start →
+                          </button>
+                        </div>
+                      )}
                     </li>
                   );
                 })}
@@ -213,9 +291,10 @@ export default function PathRoadmap() {
                     <button
                       type="button"
                       className="path-node path-node-boss"
+                      aria-expanded={openNodeId === bossId}
                       aria-label={`${unitTitle} unit exam`}
                       title="Unit exam"
-                      onClick={() => navigate('exam', { trackId: state.selectedTrackId })}
+                      onClick={() => setOpenNodeId((prev) => (prev === bossId ? null : bossId))}
                     >
                       {serious ? (
                         <NodeIcon boss />
@@ -224,7 +303,18 @@ export default function PathRoadmap() {
                       )}
                     </button>
                   </div>
-                  <div className="path-caption">Unit exam</div>
+                  {openNodeId === bossId && (
+                    <div className="path-popover" role="dialog" aria-label={`${unitTitle} unit exam`}>
+                      <strong className="path-popover-title">{unitTitle} — Unit exam</strong>
+                      <button
+                        type="button"
+                        className="path-popover-btn"
+                        onClick={() => { setOpenNodeId(null); navigate('exam', { trackId: state.selectedTrackId }); }}
+                      >
+                        Start →
+                      </button>
+                    </div>
+                  )}
                 </li>
               </ol>
             </div>

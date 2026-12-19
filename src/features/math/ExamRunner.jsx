@@ -244,7 +244,6 @@ export default function ExamRunner({ autoFlash = false, onConsumedAutoFlash } = 
   }
 
   if (phase === 'brief') {
-    const desktopBrief = typeof window === 'undefined' ? true : window.matchMedia('(min-width: 641px)').matches;
     return (
       <article className="card">
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
@@ -288,7 +287,7 @@ export default function ExamRunner({ autoFlash = false, onConsumedAutoFlash } = 
             5-minute Flash practice ({flashQs.length} Qs)
           </button>
         </div>
-        <details className="exam-brief-details" open={desktopBrief} style={{ marginTop: 12 }}>
+        <details className="exam-brief-details" style={{ marginTop: 12 }}>
           <summary>Sections &amp; rules ({questions.length} Qs · ~{Math.max(1, Math.round(budget / 60))} min)</summary>
           <ul className="clean-list" style={{ marginTop: 6 }}>
             {sectionCounts.map((s) => (

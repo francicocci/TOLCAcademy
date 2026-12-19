@@ -40,13 +40,15 @@
 
 ---
 
-## 3. Global Youth-Friendly Design Rules (for All Future PRs)
+## 3. Global Visual-First Design Rules (for All Future PRs)
 
 1. **One Primary Button per Viewport:** Never place 3+ equally bright primary buttons next to each other.
-2. **Icons First, 3-Word Labels Max:** Prefer `24–34px` crisp pixel icons + short labels (`Feed Berry`, `Mini Quiz`, `Unit Test`) over explanatory sentences.
-3. **Visual Progress Over Numbers:** Always pair percentages/counts with tangible visuals (Mastery Boxes, 5-pip Daily Quest, animated XP bar, Chapter Reward chest).
-4. **Zero-Shame Error Recovery:** In Learn/Practice, wrong answers never lock the student out — award `+5 Effort XP`, offer a 1-tap Hint, and let them retry to upgrade their Mastery Box from half-filled → full.
-5. **Strict Dual-Mode Boundary:** Rankings, Mastery chests, Sanctuary HUD, and dragon animations exist **only** in Dragon Mode (`gamified`); Serious Exam Mode (`serious`) remains 100% distraction-free.
+2. **Visuals First, No Super-Small Text:** Communicate state with crisp sprites/icons, colour swatches, and progress bars rather than explanatory text. Never render permanent UI text below `0.85rem` (`~14px`); remove captions under icons, portraits, and roadmap nodes instead of shrinking them (keep `aria-label` / `title`).
+3. **Progressive Disclosure by Default:** Keep secondary text collapsed until tapped — tap-to-expand node popovers on the roadmap, collapsible unit-topic drawers, collapsible `Quick practice` bar (`5-Min Flash` + `Question of the Day`), collapsed exam rules / stats skill lists, and collapsed profile settings.
+4. **Box-Free Spotlight Overlays:** Open overlays (such as the header **Shop** icon modal next to Profile) use underline tabs, a live spotlight carousel with colour palette swatches, one action pill, and a borderless thumbnail rail — no nested bordered cards or prose descriptions.
+5. **Visual Progress Over Numbers:** Always pair percentages/counts with tangible visuals (Mastery Boxes, 5-pip Daily Quest, animated XP bar, Chapter Reward chest).
+6. **Zero-Shame Error Recovery:** In Learn/Practice, wrong answers never lock the student out — award `+5 Effort XP`, offer a 1-tap Hint, and let them retry to upgrade their Mastery Box from half-filled → full.
+7. **Strict Dual-Mode Boundary:** Rankings, Mastery chests, Shop overlay, Sanctuary HUD, and dragon animations exist **only** in Dragon Mode (`gamified`); Serious Exam Mode (`serious`) remains 100% distraction-free.
 
 ---
 

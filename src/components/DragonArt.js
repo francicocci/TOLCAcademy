@@ -1,4 +1,5 @@
 import {
+  DRAGON_ACCESSORIES,
   DRAGON_ELEMENTS,
   OBJECT_PALETTES,
   ROOM_CARPET_PALETTES,
@@ -180,6 +181,13 @@ export function renderDragonRoom(dragon, { compact = false, featured = false, sa
   const recentReaction = dragon.lastReaction && (Date.now() - dragon.lastReaction.ts < 2000) ? dragon.lastReaction.type : '';
   const el = dragon.element || 'pyro';
   const tintClass = speciesId === 'volt' && el === 'pyro' ? '' : `el-${el}`;
+  const equippedAcc = DRAGON_ACCESSORIES.find(a => a.id === dragon.equippedAccessory && a.kind === 'charm');
+  const equippedAccPal = equippedAcc
+    ? (OBJECT_PALETTES.find(p => p.id === (dragon.accessoryPalettes?.[equippedAcc.id] || 'default')) || OBJECT_PALETTES[0])
+    : null;
+  const accessoryHtml = equippedAcc
+    ? `<img class="pixel-dragon-accessory" src="${equippedAcc.sprite}" alt="" style="filter:${equippedAccPal.filter};" aria-hidden="true" />`
+    : '';
 
   const solidOccupied = new Set();
   const placedDecorHtml = ROOM_DECOR_ITEMS
@@ -293,6 +301,7 @@ export function renderDragonRoom(dragon, { compact = false, featured = false, sa
               src="${sleepy ? spriteInfo.blink : spriteInfo.idle}"
               alt="${dragon.name} (${stageId})"
             />
+            ${accessoryHtml}
             ${stageId !== 'egg'
               ? `<div class="pixel-breath-fx-layer fx-stage-${stageId === 'sovereign' ? 'drake' : stageId}" style="left:${spriteInfo.mouthX}%; top:${spriteInfo.mouthY}%;" aria-hidden="true"></div>`
               : ''}
