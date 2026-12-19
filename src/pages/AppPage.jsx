@@ -20,7 +20,6 @@ import MathText from '../components/MathText.jsx';
 import { shuffleOptions } from '../utils/shuffleOptions.js';
 import OnboardingWizard from '../features/onboarding/OnboardingWizard.jsx';
 import NavTour from '../features/onboarding/NavTour.jsx';
-import AnimatedDragon from '../components/AnimatedDragon.jsx';
 import PathRoadmap from '../features/path/PathRoadmap.jsx';
 import StatsView from '../features/stats/StatsView.jsx';
 import { SLIDES as DRAGON_SLIDES } from './LandingPage.jsx';
@@ -31,6 +30,17 @@ const TABS = [
   ['sanctuary', 'Room', './assets/sprites/icon-sanctuary.png?v=3', 'pets'],
   ['exam', 'Exam', './assets/sprites/icon-exam.png?v=3', 'hourglass'],
   ['stats', 'Stats', './assets/sprites/icon-abacus.png?v=3', 'bar_chart'],
+];
+
+const USER_AVATARS = [
+  { name: 'Dragon Hoodie', src: './assets/sprites/avatar-dragon-hoodie.jpg' },
+  { name: 'Scholar Witch', src: './assets/sprites/avatar-scholar-witch.jpg' },
+  { name: 'Cozy Scholar', src: './assets/sprites/avatar-cozy-scholar.jpg' },
+  { name: 'Star Cat', src: './assets/sprites/avatar-star-cat.jpg' },
+  { name: 'Ember Fox', src: './assets/sprites/avatar-ember-fox.jpg' },
+  { name: 'Scholar Owl', src: './assets/sprites/avatar-scholar-owl.jpg' },
+  { name: 'Red Panda', src: './assets/sprites/avatar-red-panda.jpg' },
+  { name: 'Leaf-Hat Frog', src: './assets/sprites/avatar-leaf-frog.jpg' },
 ];
 
 function QotdCard() {
@@ -464,67 +474,59 @@ function SanctuarySection() {
   );
 }
 
-/** Compact dragon card for Overview (Stitch home pattern): name + level,
- *  XP bar, bond/currency stats, tap-the-dragon pet button, one primary
- *  Continue CTA, and four quick-action tiles. */
-function DragonGlance({ onBlitz }) {
-  const state = usePrepStore((s) => s.state);
-  const { navigate, careForDragon } = usePrepStore.getState();
-  const d = state.dragon;
-  const lvl = computeLevelInfo(d.xp, d.species, d.everstoneEquipped ? d.everstoneStageId : null);
-  const next = getAllSkills(state.selectedTrackId).find((sk) => state.mastery[sk.id]?.level !== 'mastered');
-  const [petFx, setPetFx] = useState(false);
-  const petTimer = useRef(null);
-  const pet = () => {
-    careForDragon('pet');
-    setPetFx(true);
-    clearTimeout(petTimer.current);
-    petTimer.current = setTimeout(() => setPetFx(false), 1100);
+/** Collapsible quick-practice bar for Overview: just 5-Min Flash and QOTD. */
+function QuickActionsBar({ qotd, onFlash, onQotd }) {
+  const [open, setOpen] = useState(() => {
+    try { return localStorage.getItem('prepdragon-quick-open:v1') !== '0'; }
+    catch { return true; }
+  });
+  const toggle = () => {
+    setOpen((prev) => {
+      const next = !prev;
+      try { localStorage.setItem('prepdragon-quick-open:v1', next ? '1' : '0'); } catch { /* private mode */ }
+      return next;
+    });
   };
-  const tiles = [
-    { label: 'Blitz', icon: 'bolt', title: '5-minute timed flash practice', onClick: () => (onBlitz ? onBlitz() : navigate('exam')) },
-    { label: 'Feed', icon: 'nutrition', sub: '−1', title: d.starberries < 1 ? 'Feed needs 1 Starberry' : 'Feed your dragon · −1 Starberry', disabled: d.starberries < 1, onClick: () => careForDragon('feed') },
-    { label: 'Exam', icon: 'timer', title: 'Timed exam practice', onClick: () => navigate('exam') },
-    { label: 'League', icon: 'emoji_events', title: 'Weekly XP league', onClick: () => navigate('league') },
-  ];
+  const qotdDone = qotdCompletedToday(qotd);
   return (
-    <article className="card overview-status glance-card">
-      <div className="glance-top">
-        <div style={{ minWidth: 0, flex: 1 }}>
-          <div className="glance-name-row">
-            <h2 style={{ margin: 0 }}>{d.name}</h2>
-            <span className="glance-lv" title={`${lvl.stage.name} stage`}>Lv {lvl.level}</span>
-          </div>
-          <div className="glance-xp-row">
-            <div className="xp-bar glance-xp" role="progressbar" aria-label="Level progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow={Math.round(lvl.pct)}><div className="xp-fill" style={{ width: `${lvl.pct}%` }} /></div>
-            <span className="glance-xp-num">{lvl.currentInLevel}/{lvl.nextStep} XP</span>
-          </div>
-          <div className="glance-stats">
-            <span title="Bond — grows when you care for your dragon"><CareIcon name="heart" />Bond {Math.round(d.bond)}%</span>
-            <span title="Starberries — earned from correct answers, spent on food and decor"><CareIcon name="berry" />{d.starberries} Starberries</span>
-            <span title="Essence — earned from daily quests and streaks, spent on training"><CareIcon name="gem" />{d.essence} Essence</span>
-          </div>
-        </div>
-        <button type="button" className="glance-pet" onClick={pet} aria-label={`Pet ${d.name}`} title="Pet your dragon · +Bond">
-          <AnimatedDragon species={d.species} stageId={lvl.stage.id} className="glance-pet-img" />
-          {petFx && <span className="glance-pet-heart" aria-hidden="true">+Bond</span>}
-        </button>
-      </div>
-      {next && (
-        <button type="button" className="btn btn-primary glance-cta" onClick={() => navigate('learn', { trackId: state.selectedTrackId, skillId: next.id })}>
-          Continue · {next.title} →
-        </button>
-      )}
-      <div className="glance-tiles">
-        {tiles.map((t) => (
-          <button key={t.label} type="button" className="glance-tile" disabled={t.disabled} title={t.title} onClick={t.onClick}>
-            <span className="material-symbols-outlined glance-tile-icon" aria-hidden="true">{t.icon}</span>
-            <span className="glance-tile-label">{t.label}</span>
-            {t.sub && <span className="glance-tile-sub">{t.sub}</span>}
+    <section className="home-quick" aria-label="Quick practice">
+      <button
+        type="button"
+        className="home-quick-toggle"
+        aria-expanded={open}
+        aria-controls="home-quick-panel"
+        onClick={toggle}
+      >
+        <span className="home-quick-toggle-left">
+          <span className="home-quick-label">Quick practice</span>
+          {!open && (
+            <span className="home-quick-hint">{qotdDone ? '5-Min Flash · QOTD done' : '5-Min Flash · QOTD ready'}</span>
+          )}
+        </span>
+        <svg className={`home-quick-chev${open ? ' is-open' : ''}`} width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <path d="m6 9 6 6 6-6" />
+        </svg>
+      </button>
+      {open && (
+        <div id="home-quick-panel" className="home-quick-grid">
+          <button type="button" className="home-quick-btn" onClick={onFlash}>
+            <img src="./assets/sprites/icon-flash5.png" alt="" className="home-quick-icon" />
+            <span className="home-quick-copy">
+              <strong>5-Min Flash</strong>
+              <span className="muted-sm">Timed sprint</span>
+            </span>
           </button>
-        ))}
-      </div>
-    </article>
+          <button type="button" className={`home-quick-btn${!qotdDone ? ' is-pending' : ''}`} onClick={onQotd}>
+            <img src="./assets/sprites/icon-trophy.png" alt="" className="home-quick-icon" />
+            <span className="home-quick-copy">
+              <strong>Question of the Day</strong>
+              <span className="muted-sm">{qotdDone ? `Done · +${qotd?.xpAwarded || 0} XP` : '30s · up to +50 XP'}</span>
+            </span>
+            {!qotdDone && <span className="home-quick-dot" aria-hidden="true" />}
+          </button>
+        </div>
+      )}
+    </section>
   );
 }
 
@@ -585,8 +587,8 @@ export default function AppPage({ goLanding, goAbout }) {
     catch { return { src: './assets/sprites/icon-dragon-head-cut.png?v=1', name: 'Your dragon' }; }
   });
   const [planMsg, setPlanMsg] = useState('');
-  const chooseAvatar = (slide) => {
-    const next = { src: slide.idle, name: slide.name };
+  const chooseAvatar = (item) => {
+    const next = { src: item.src || item.idle, name: item.name };
     setAvatar(next);
     try { localStorage.setItem('prepdragon-avatar:v1', JSON.stringify(next)); } catch { /* private mode */ }
   };
@@ -726,6 +728,15 @@ export default function AppPage({ goLanding, goAbout }) {
                       <div className="profile-section">
                         <div className="profile-section-head"><span className="profile-section-label">Choose avatar</span><span className="muted-sm">{avatar.name}</span></div>
                         <div className="profile-avatar-grid" role="group" aria-label="Choose avatar">
+                          {USER_AVATARS.map((a) => {
+                            const selected = avatar.src === a.src;
+                            return (
+                              <button key={a.name} type="button" className={`profile-avatar-opt profile-avatar-opt--portrait${selected ? ' is-selected' : ''}`} aria-pressed={selected} aria-label={`${a.name} avatar${selected ? ', current' : ''}`} title={a.name} onClick={() => chooseAvatar(a)}>
+                                <img src={a.src} alt="" className="profile-avatar-portrait" />
+                                <span className="profile-avatar-tag">{selected ? 'Current' : a.name}</span>
+                              </button>
+                            );
+                          })}
                           {DRAGON_SLIDES.map((s, idx) => {
                             const sp = idx < 3 ? 'ember' : 'volt';
                             const stg = ['hatchling', 'wyvern', 'drake'][idx % 3];
@@ -860,20 +871,12 @@ export default function AppPage({ goLanding, goAbout }) {
                     </div>
                   </article>
                 )}
-                {!serious && <div style={{ marginBottom: 16 }}><DragonGlance onBlitz={() => { setExamAutoFlash(true); navigate('exam', { trackId: state.selectedTrackId }); }} /></div>}
                 {!serious && (
-                  <div style={{ marginBottom: 16 }}>
-                    <button type="button" className="qotd-home-row" onClick={() => navigate('qotd')}>
-                      <span style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 0 }}>
-                        <span className="material-symbols-outlined" aria-hidden="true">auto_awesome</span>
-                        <span>
-                          <strong>Question of the Day</strong>
-                          <span className="muted-sm" style={{ display: 'block' }}>{qotdCompletedToday(state.qotd) ? `Done today · +${state.qotd?.xpAwarded || 0} XP` : '30s timed · solve in ≤15s for +50 XP'}</span>
-                        </span>
-                      </span>
-                      <span aria-hidden="true">→</span>
-                    </button>
-                  </div>
+                  <QuickActionsBar
+                    qotd={state.qotd}
+                    onFlash={() => { setExamAutoFlash(true); navigate('exam', { trackId: state.selectedTrackId }); }}
+                    onQotd={() => navigate('qotd')}
+                  />
                 )}
                 <div style={{ marginBottom: 20 }}><PathRoadmap /></div>
               </div>
