@@ -583,8 +583,12 @@ export default function AppPage({ goLanding, goAbout }) {
   const [wizardActive, setWizardActive] = useState(false);
   const [tourOpen, setTourOpen] = useState(false);
   const [avatar, setAvatar] = useState(() => {
-    try { return JSON.parse(localStorage.getItem('prepdragon-avatar:v1') || 'null') || { src: './assets/sprites/icon-dragon-head-cut.png?v=1', name: 'Your dragon' }; }
-    catch { return { src: './assets/sprites/icon-dragon-head-cut.png?v=1', name: 'Your dragon' }; }
+    try {
+      const saved = JSON.parse(localStorage.getItem('prepdragon-avatar:v1') || 'null');
+      return USER_AVATARS.find((a) => a.src === saved?.src) || USER_AVATARS[0];
+    } catch {
+      return USER_AVATARS[0];
+    }
   });
   const [planMsg, setPlanMsg] = useState('');
   const chooseAvatar = (item) => {
@@ -734,21 +738,6 @@ export default function AppPage({ goLanding, goAbout }) {
                               <button key={a.name} type="button" className={`profile-avatar-opt profile-avatar-opt--portrait${selected ? ' is-selected' : ''}`} aria-pressed={selected} aria-label={`${a.name} avatar${selected ? ', current' : ''}`} title={a.name} onClick={() => chooseAvatar(a)}>
                                 <img src={a.src} alt="" className="profile-avatar-portrait" />
                                 <span className="profile-avatar-tag">{selected ? 'Current' : a.name}</span>
-                              </button>
-                            );
-                          })}
-                          {DRAGON_SLIDES.map((s, idx) => {
-                            const sp = idx < 3 ? 'ember' : 'volt';
-                            const stg = ['hatchling', 'wyvern', 'drake'][idx % 3];
-                            const minLevel = getDragonSpecies(sp).stages.find((st) => st.id === stg)?.minLevel ?? 0;
-                            const unlockLevel = sp === 'volt' ? Math.max(5, minLevel) : minLevel;
-                            const locked = !isSpeciesUnlocked(sp, state.dragon.xp) || lvl.level < minLevel;
-                            const selected = avatar.src === s.idle;
-                            return (
-                              <button key={s.name} type="button" className={`profile-avatar-opt${selected ? ' is-selected' : ''}${locked ? ' is-locked' : ''}`} aria-pressed={selected} aria-label={`${s.name} avatar${locked ? `, unlocks at level ${unlockLevel}` : ''}${selected ? ', current' : ''}`} title={locked ? `${s.name} — unlocks at Lv ${unlockLevel}` : s.name} onClick={() => chooseAvatar(s)}>
-                                <img src={s.idle} alt="" />
-                                {selected && <span className="profile-avatar-tag">Current</span>}
-                                {!selected && locked && <span className="profile-avatar-tag">Lv {unlockLevel}</span>}
                               </button>
                             );
                           })}

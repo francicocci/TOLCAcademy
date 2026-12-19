@@ -157,17 +157,6 @@ export default function PathRoadmap() {
             </div>
 
             <div className="path-canvas">
-              {!serious && (
-                <div className="path-sparkles" aria-hidden="true">
-                  <span className="path-spark s1" />
-                  <span className="path-spark s2" />
-                  <span className="path-spark s3" />
-                  <span className="path-spark s4" />
-                  <span className="path-spark s5" />
-                  <span className="path-spark s6" />
-                </div>
-              )}
-
               <ol className="path-list path-steps">
                 {unitSkills.map((s, i) => {
                   const level = state.mastery[s.id]?.level || 'new';
@@ -199,17 +188,15 @@ export default function PathRoadmap() {
                       )}
                       <div className="path-node-wrap">
                         {isCurrent && <span className="path-start-bubble">START</span>}
-                        <div className={isCurrent ? 'path-ring-outer' : undefined}>
-                          <button
-                            type="button"
-                            className={`path-node is-${level}${isCurrent ? ' is-current' : ''}`}
-                            aria-label={`${s.title} — ${level === 'new' ? 'not started' : level}${isCurrent ? ', recommended next' : ''}`}
-                            aria-current={isCurrent ? 'true' : undefined}
-                            onClick={() => navigate('learn', { trackId: state.selectedTrackId, skillId: s.id })}
-                          >
-                            <NodeIcon level={level} isCurrent={isCurrent} />
-                          </button>
-                        </div>
+                        <button
+                          type="button"
+                          className={`path-node is-${level}${isCurrent ? ' is-current' : ''}`}
+                          aria-label={`${s.title} — ${level === 'new' ? 'not started' : level}${isCurrent ? ', recommended next' : ''}`}
+                          aria-current={isCurrent ? 'true' : undefined}
+                          onClick={() => navigate('learn', { trackId: state.selectedTrackId, skillId: s.id })}
+                        >
+                          <NodeIcon level={level} isCurrent={isCurrent} />
+                        </button>
                       </div>
                       <div className={`path-caption${isCurrent ? ' is-current' : ''}`}>{s.title}</div>
                     </li>
