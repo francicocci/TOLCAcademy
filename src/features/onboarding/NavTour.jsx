@@ -4,25 +4,28 @@ import SageMascot from '../../components/SageMascot.jsx';
 
 const DONE_KEY = 'prepdragon-nav-tour:v1';
 
-function findTab(label) {
-  const btns = [...document.querySelectorAll('.mobile-tabbar .tab-item, .nav-pills .nav-btn')];
-  return btns.find((b) => b.getBoundingClientRect().width > 0 && (b.innerText || b.textContent || '').trim().endsWith(label)) || null;
+function findTab(viewId) {
+  const btns = [...document.querySelectorAll(`[data-tour-tab="${viewId}"]`)];
+  return btns.find((b) => {
+    const r = b.getBoundingClientRect();
+    return r.width > 0 && r.height > 0;
+  }) || null;
 }
 
 const STEPS = [
-  { title: 'Welcome!', body: 'Quick tour of PrepDragon—takes 20 seconds.', pose: 'idle', view: null, find: () => null },
-  { title: 'Learning Path', body: 'Tap any circle on the path to open a topic.', pose: 'explain', view: 'dashboard', find: () => findTab('Home') },
-  { title: 'Learn', body: 'Practice step by step. Every attempt earns XP.', pose: 'explain', view: 'learn', find: () => findTab('Learn') },
-  { title: 'Dragon Room', body: 'Care for your dragon and arrange your room.', pose: 'cheer', view: 'sanctuary', find: () => findTab('Room') },
-  { title: 'Timed Exams', body: 'Real exam timers and scoring rules.', pose: 'think', view: 'exam', find: () => findTab('Exam') },
+  { title: 'Welcome!', body: 'Tap any circle on your path to open a topic.', pose: 'idle', view: 'dashboard', find: () => document.querySelector('.path-node.is-current') || findTab('dashboard') },
+  { title: 'Home', body: 'Your learning path and quick drills live here.', pose: 'explain', view: 'dashboard', find: () => findTab('dashboard') },
+  { title: 'Learn', body: 'Practice step by step. Every try earns XP.', pose: 'explain', view: 'learn', find: () => findTab('learn') },
+  { title: 'Dragon Room', body: 'Feed, pet, and decorate for your dragon.', pose: 'cheer', view: 'sanctuary', find: () => findTab('sanctuary') },
+  { title: 'Exam', body: 'Timed simulations with real scoring rules.', pose: 'think', view: 'exam', find: () => findTab('exam') },
   { title: 'Dragon Shop', body: 'Spend Starberries on food, furniture, and accessories.', pose: 'cheer', view: 'dashboard', find: () => document.querySelector('.shop-header-btn') },
   { title: 'Profile', body: 'Switch avatars, exam tracks, and daily goals.', pose: 'idle', view: 'dashboard', find: () => document.querySelector('.profile-avatar-btn') },
-  { title: 'Dragon or Serious', body: 'Switch to Serious anytime for distraction-free exam practice.', pose: 'explain', view: 'dashboard', find: () => document.querySelector('.mode-segmented') },
+  { title: 'Dragon or Serious', body: 'Switch to Serious anytime for distraction-free exams.', pose: 'explain', view: 'dashboard', find: () => document.querySelector('.mode-segmented') },
 ];
 
-/** Anchored spotlight-cutout popover tour guided by the Sage Scholar mascot.
- *  Highlights the exact UI control with a glowing cutout and positions a
- *  pointer popover right beside it (never pinned blindly at the page bottom). */
+/** Non-blocking spotlight-cutout popover tour guided by Sage Scholar.
+ *  Highlights real controls with a crisp zero-blur cutout and lets users tap
+ *  and try the highlighted button directly while reading the popover. */
 export default function NavTour({ onClose, onNavigate }) {
   const [step, setStep] = useState(0);
   const [rect, setRect] = useState(null);
@@ -101,8 +104,8 @@ export default function NavTour({ onClose, onNavigate }) {
       left: `${left}px`,
       '--arrow-x': `${arrowX}px`,
       ...(placeBelow
-        ? { top: `${Math.min(vh - 200, rect.bottom + 16)}px` }
-        : { bottom: `${Math.min(vh - 200, vh - rect.top + 16)}px` }),
+        ? { top: `${Math.max(12, Math.min(vh - 230, rect.bottom + 14))}px` }
+        : { bottom: `${Math.max(12, Math.min(vh - 230, vh - rect.top + 14))}px` }),
     };
   }
 
@@ -116,7 +119,7 @@ export default function NavTour({ onClose, onNavigate }) {
         className={`tour-popover${rect ? ' is-anchored' : ' is-centered'}`}
         style={popoverStyle}
         role="dialog"
-        aria-modal="true"
+        aria-modal="false"
         aria-label="App tour"
       >
         {arrowSide && <span className={`tour-arrow is-${arrowSide}`} aria-hidden="true" />}

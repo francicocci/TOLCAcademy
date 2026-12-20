@@ -797,7 +797,7 @@ export default function AppPage({ goLanding, goAbout }) {
           </div>
           {!state.examInProgress && <nav className="nav-pills" aria-label="Main Navigation">
             {visibleTabs.map(([v, label, icon]) => (
-              <button key={v} type="button" aria-current={effectiveView === v ? 'page' : undefined} className={`nav-btn ${effectiveView === v ? 'active' : ''}`} onClick={() => navigate(v)}>
+              <button key={v} type="button" data-tour-tab={v} aria-current={effectiveView === v ? 'page' : undefined} className={`nav-btn ${effectiveView === v ? 'active' : ''}`} onClick={() => navigate(v)}>
                 <img className="ui-icon ui-icon-gamified" src={icon} alt="" aria-hidden="true" />
                 <span className="material-symbols-outlined ui-icon-symbol" aria-hidden="true">{TABS.find((t) => t[0] === v)[3]}</span>
                 {label}
@@ -922,7 +922,7 @@ export default function AppPage({ goLanding, goAbout }) {
       )}
       {!state.examInProgress && <nav className="mobile-tabbar" style={{ gridTemplateColumns: `repeat(${visibleTabs.length + 1}, minmax(0, 1fr))` }} aria-label="Quick navigation">
         {visibleTabs.map(([v, label, icon, symbol]) => (
-          <button key={v} type="button" aria-current={effectiveView === v ? 'page' : undefined} className={`tab-item ${!mobileMoreOpen && effectiveView === v ? 'active' : ''} ${v === 'learn' ? 'tab-item-learn-pill' : ''}`} onClick={() => { setMobileMoreOpen(false); navigate(v); }}>
+          <button key={v} type="button" data-tour-tab={v} aria-current={effectiveView === v ? 'page' : undefined} className={`tab-item ${!mobileMoreOpen && effectiveView === v ? 'active' : ''} ${v === 'learn' ? 'tab-item-learn-pill' : ''}`} onClick={() => { setMobileMoreOpen(false); navigate(v); }}>
             {serious
               ? <span className="material-symbols-outlined tab-item-symbol" aria-hidden="true">{symbol}</span>
               : <img className="tab-item-icon" src={icon} alt="" aria-hidden="true" />}

@@ -9414,30 +9414,30 @@ body[data-mode="serious"] .path-popover {
   height: 64px;
 }
 
-/* Anchored Spotlight-Cutout Popover Tour */
+/* Anchored Spotlight-Cutout Popover Tour (zero blur, interactive controls) */
 .tour-blocker {
   position: fixed;
   inset: 0;
   z-index: 1600;
   background: transparent;
+  pointer-events: none;
 }
 .tour-blocker.is-dimmed {
-  background: rgba(10, 6, 8, 0.72);
-  backdrop-filter: blur(2px);
+  background: rgba(10, 6, 8, 0.36);
 }
 .tour-spotlight {
   position: fixed;
   z-index: 1610;
   border-radius: 16px;
   border: 2.5px solid var(--accent);
-  box-shadow: 0 0 0 9999px rgba(10, 6, 8, 0.72), 0 0 22px rgba(242, 159, 46, 0.45);
+  box-shadow: 0 0 0 9999px rgba(10, 6, 8, 0.44), 0 0 22px rgba(242, 159, 46, 0.45);
   pointer-events: none;
   transition: top 0.22s ease, left 0.22s ease, width 0.22s ease, height 0.22s ease;
   animation: tourSpotPulse 2s ease-in-out infinite;
 }
 @keyframes tourSpotPulse {
-  0%, 100% { box-shadow: 0 0 0 9999px rgba(10, 6, 8, 0.72), 0 0 18px rgba(242, 159, 46, 0.38); }
-  50% { box-shadow: 0 0 0 9999px rgba(10, 6, 8, 0.72), 0 0 30px rgba(242, 159, 46, 0.7); }
+  0%, 100% { box-shadow: 0 0 0 9999px rgba(10, 6, 8, 0.44), 0 0 18px rgba(242, 159, 46, 0.38); }
+  50% { box-shadow: 0 0 0 9999px rgba(10, 6, 8, 0.44), 0 0 30px rgba(242, 159, 46, 0.72); }
 }
 
 .tour-popover {
