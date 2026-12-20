@@ -1,37 +1,34 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
+import SageMascot from '../../components/SageMascot.jsx';
 
 const DONE_KEY = 'prepdragon-nav-tour:v1';
 
 function findTab(label) {
   const btns = [...document.querySelectorAll('.mobile-tabbar .tab-item, .nav-pills .nav-btn')];
-  // offsetParent is null for fixed elements (the mobile tabbar), so test the box instead.
-  return btns.find((b) => b.getBoundingClientRect().width > 0 && b.textContent.trim().startsWith(label)) || null;
+  return btns.find((b) => b.getBoundingClientRect().width > 0 && (b.innerText || b.textContent || '').trim().endsWith(label)) || null;
 }
 
-// Kid-first tour copy: short sentences, one idea per step, no jargon.
-// Each step navigates to the screen it describes (view) so the highlight
-// always lands on a real, visible control.
 const STEPS = [
-  { title: 'Hi! I am your dragon.', body: 'I will show you around the app. Tap Next — it is easy!', view: null, find: () => null },
-  { title: 'Home', body: 'This is Home. Your dragon and your learning path are here.', view: 'dashboard', find: () => findTab('Home') },
-  { title: 'Learn', body: 'Tap Learn to answer questions. Right answers earn XP and Starberries.', view: 'learn', find: () => findTab('Learn') },
-  { title: 'Room', body: 'In your Room you can feed, pet and play with your dragon.', view: 'sanctuary', find: () => findTab('Room') },
-  { title: 'Exam', body: 'Exam is timed practice. The clock keeps running!', view: 'exam', find: () => findTab('Exam') },
-  { title: 'Stats', body: 'Stats shows how much you have learned.', view: 'stats', find: () => findTab('Stats') },
-  { title: 'More', body: 'League, plans and Question of the Day hide in More.', view: null, find: () => document.querySelector('.mobile-tabbar .tab-item[aria-label="More navigation"]') || findTab('More') },
-  { title: 'Your dragon face', body: 'Tap this to see your profile, your coins and your level.', view: 'dashboard', find: () => document.querySelector('.profile-avatar-btn') },
-  { title: 'Calculator button', body: 'Tap this for the calculator and formulas. Some exam questions lock it.', view: 'learn', find: () => document.querySelector('.learn-topbar [aria-label="Open calculator and formulas"]') || document.querySelector('.fab-tools') },
-  { title: 'Dragon or Serious', body: 'Serious mode hides your dragon. Use it for real exam practice.', view: 'dashboard', find: () => document.querySelector('.mode-segmented') },
-  { title: 'You did it!', body: 'Now try Learn. Your dragon believes in you!', view: 'learn', find: () => findTab('Learn') },
+  { title: 'Welcome!', body: 'Quick tour of PrepDragon—takes 20 seconds.', pose: 'idle', view: null, find: () => null },
+  { title: 'Learning Path', body: 'Tap any circle on the path to open a topic.', pose: 'explain', view: 'dashboard', find: () => findTab('Home') },
+  { title: 'Learn', body: 'Practice step by step. Every attempt earns XP.', pose: 'explain', view: 'learn', find: () => findTab('Learn') },
+  { title: 'Dragon Room', body: 'Care for your dragon and arrange your room.', pose: 'cheer', view: 'sanctuary', find: () => findTab('Room') },
+  { title: 'Timed Exams', body: 'Real exam timers and scoring rules.', pose: 'think', view: 'exam', find: () => findTab('Exam') },
+  { title: 'Dragon Shop', body: 'Spend Starberries on food, furniture, and accessories.', pose: 'cheer', view: 'dashboard', find: () => document.querySelector('.shop-header-btn') },
+  { title: 'Profile', body: 'Switch avatars, exam tracks, and daily goals.', pose: 'idle', view: 'dashboard', find: () => document.querySelector('.profile-avatar-btn') },
+  { title: 'Dragon or Serious', body: 'Switch to Serious anytime for distraction-free exam practice.', pose: 'explain', view: 'dashboard', find: () => document.querySelector('.mode-segmented') },
 ];
 
-/** Coach-mark tour of the app shell for younger first-time users. Steps
- *  navigate to the screen they describe; a transparent backdrop blocks
- *  taps to the app underneath so nothing can start accidentally. */
+/** Anchored spotlight-cutout popover tour guided by the Sage Scholar mascot.
+ *  Highlights the exact UI control with a glowing cutout and positions a
+ *  pointer popover right beside it (never pinned blindly at the page bottom). */
 export default function NavTour({ onClose, onNavigate }) {
   const [step, setStep] = useState(0);
-  const bubbleRef = useRef(null);
+  const [rect, setRect] = useState(null);
+  const popRef = useRef(null);
   const last = step === STEPS.length - 1;
+  const cur = STEPS[step];
 
   const close = () => {
     try { localStorage.setItem(DONE_KEY, JSON.stringify({ ts: Date.now() })); } catch { /* private mode */ }
@@ -39,17 +36,33 @@ export default function NavTour({ onClose, onNavigate }) {
   };
 
   useEffect(() => {
-    const s = STEPS[step];
-    if (s.view) onNavigate?.(s.view);
-    let el = null;
-    // Navigation re-renders the target view after this effect; highlight next frame.
-    const raf = requestAnimationFrame(() => {
-      el = s.find();
-      el?.classList.add('tour-highlight');
-      el?.scrollIntoView?.({ block: 'nearest', behavior: 'smooth' });
-      bubbleRef.current?.focus({ preventScroll: true });
-    });
-    return () => { cancelAnimationFrame(raf); el?.classList.remove('tour-highlight'); };
+    if (cur.view) onNavigate?.(cur.view);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [step]);
+
+  useLayoutEffect(() => {
+    let alive = true;
+    const measure = () => {
+      if (!alive) return;
+      const el = cur.find();
+      if (!el) { setRect(null); return; }
+      const r = el.getBoundingClientRect();
+      if (r.width === 0 || r.height === 0) { setRect(null); return; }
+      setRect({ top: r.top, left: r.left, width: r.width, height: r.height, bottom: r.bottom, right: r.right });
+    };
+    measure();
+    const raf = requestAnimationFrame(measure);
+    const t = setTimeout(measure, 140);
+    window.addEventListener('resize', measure);
+    window.addEventListener('scroll', measure, true);
+    popRef.current?.focus({ preventScroll: true });
+    return () => {
+      alive = false;
+      cancelAnimationFrame(raf);
+      clearTimeout(t);
+      window.removeEventListener('resize', measure);
+      window.removeEventListener('scroll', measure, true);
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [step]);
 
@@ -60,28 +73,78 @@ export default function NavTour({ onClose, onNavigate }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  return (
+  const vw = typeof window === 'undefined' ? 390 : window.innerWidth;
+  const vh = typeof window === 'undefined' ? 844 : window.innerHeight;
+  const popW = Math.min(350, vw - 24);
+
+  let popoverStyle = { width: `${popW}px` };
+  let arrowSide = null;
+  let spotStyle = null;
+
+  if (rect) {
+    const pad = 6;
+    spotStyle = {
+      top: `${Math.max(0, rect.top - pad)}px`,
+      left: `${Math.max(0, rect.left - pad)}px`,
+      width: `${Math.min(vw, rect.width + pad * 2)}px`,
+      height: `${Math.min(vh, rect.height + pad * 2)}px`,
+    };
+    const centerX = rect.left + rect.width / 2;
+    const left = Math.max(12, Math.min(vw - popW - 12, centerX - popW / 2));
+    const arrowX = Math.max(24, Math.min(popW - 24, centerX - left));
+    const spaceBelow = vh - rect.bottom;
+    const spaceAbove = rect.top;
+    const placeBelow = rect.bottom + 240 <= vh || spaceBelow >= spaceAbove;
+    arrowSide = placeBelow ? 'top' : 'bottom';
+    popoverStyle = {
+      width: `${popW}px`,
+      left: `${left}px`,
+      '--arrow-x': `${arrowX}px`,
+      ...(placeBelow
+        ? { top: `${Math.min(vh - 200, rect.bottom + 16)}px` }
+        : { bottom: `${Math.min(vh - 200, vh - rect.top + 16)}px` }),
+    };
+  }
+
+  return createPortal(
     <>
-      <div className="nav-tour-backdrop" aria-hidden="true" />
-      <div ref={bubbleRef} tabIndex={-1} className="card nav-tour-bubble" role="dialog" aria-modal="false" aria-label="App tour">
-        <img className="nav-tour-dragon" src="./assets/sprites/icon-dragon-head-cut.png?v=1" alt="" />
-        <div style={{ minWidth: 0, flex: 1 }}>
-          <h2 style={{ margin: '0 0 4px', fontSize: '1.15rem' }}>{STEPS[step].title}</h2>
-          <p style={{ margin: '0 0 10px' }}>{STEPS[step].body}</p>
-          <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
-            <button type="button" className="btn" onClick={close}>Skip tour</button>
-            <span className="muted-sm" aria-label={`Step ${step + 1} of ${STEPS.length}`}>{step + 1}/{STEPS.length}</span>
-            <span style={{ marginLeft: 'auto', display: 'flex', gap: 8 }}>
-              {step > 0 && <button type="button" className="btn" onClick={() => setStep((s) => s - 1)}>Back</button>}
-              {!last ? (
-                <button type="button" className="btn btn-primary" onClick={() => setStep((s) => s + 1)}>Next →</button>
-              ) : (
-                <button type="button" className="btn btn-primary" onClick={close}>Start learning</button>
-              )}
-            </span>
+      <div className={`tour-blocker${!rect ? ' is-dimmed' : ''}`} aria-hidden="true" />
+      {spotStyle && <div className="tour-spotlight" style={spotStyle} aria-hidden="true" />}
+      <div
+        ref={popRef}
+        tabIndex={-1}
+        className={`tour-popover${rect ? ' is-anchored' : ' is-centered'}`}
+        style={popoverStyle}
+        role="dialog"
+        aria-modal="true"
+        aria-label="App tour"
+      >
+        {arrowSide && <span className={`tour-arrow is-${arrowSide}`} aria-hidden="true" />}
+        <div className="tour-head">
+          <SageMascot pose={cur.pose} className="tour-mascot" />
+          <div className="tour-copy">
+            <h2 className="tour-title">{cur.title}</h2>
+            <p className="tour-body">{cur.body}</p>
           </div>
         </div>
+        <div className="tour-dots" aria-label={`Step ${step + 1} of ${STEPS.length}`}>
+          {STEPS.map((s, i) => (
+            <span key={s.title} className={`tour-dot${i === step ? ' is-active' : i < step ? ' is-done' : ''}`} />
+          ))}
+        </div>
+        <div className="tour-actions">
+          <button type="button" className="btn btn-sm" onClick={close}>Skip</button>
+          <span className="tour-actions-right">
+            {step > 0 && <button type="button" className="btn btn-sm" onClick={() => setStep((s) => s - 1)}>Back</button>}
+            {!last ? (
+              <button type="button" className="btn btn-primary btn-sm" onClick={() => setStep((s) => s + 1)}>Next →</button>
+            ) : (
+              <button type="button" className="btn btn-primary btn-sm" onClick={close}>Done</button>
+            )}
+          </span>
+        </div>
       </div>
-    </>
+    </>,
+    document.body,
   );
 }

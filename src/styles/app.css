@@ -9388,3 +9388,188 @@ body[data-mode="serious"] .path-popover {
     transition: none;
   }
 }
+
+/* ==========================================================================
+   Sage Scholar Mascot, Spotlight Popover Tour & Exclusive Roadmap Landmarks
+   ========================================================================== */
+
+.sage-mascot {
+  object-fit: contain;
+  image-rendering: auto;
+  flex: none;
+  pointer-events: none;
+  filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.36));
+}
+.mascot-banner {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.mascot-hero {
+  width: 88px;
+  height: 88px;
+}
+.mascot-sm {
+  width: 64px;
+  height: 64px;
+}
+
+/* Anchored Spotlight-Cutout Popover Tour */
+.tour-blocker {
+  position: fixed;
+  inset: 0;
+  z-index: 1600;
+  background: transparent;
+}
+.tour-blocker.is-dimmed {
+  background: rgba(10, 6, 8, 0.72);
+  backdrop-filter: blur(2px);
+}
+.tour-spotlight {
+  position: fixed;
+  z-index: 1610;
+  border-radius: 16px;
+  border: 2.5px solid var(--accent);
+  box-shadow: 0 0 0 9999px rgba(10, 6, 8, 0.72), 0 0 22px rgba(242, 159, 46, 0.45);
+  pointer-events: none;
+  transition: top 0.22s ease, left 0.22s ease, width 0.22s ease, height 0.22s ease;
+  animation: tourSpotPulse 2s ease-in-out infinite;
+}
+@keyframes tourSpotPulse {
+  0%, 100% { box-shadow: 0 0 0 9999px rgba(10, 6, 8, 0.72), 0 0 18px rgba(242, 159, 46, 0.38); }
+  50% { box-shadow: 0 0 0 9999px rgba(10, 6, 8, 0.72), 0 0 30px rgba(242, 159, 46, 0.7); }
+}
+
+.tour-popover {
+  position: fixed;
+  z-index: 1620;
+  padding: 16px;
+  border-radius: 22px;
+  background: var(--bg-card);
+  border: 2px solid var(--accent);
+  box-shadow: var(--shadow-lg);
+  color: var(--text);
+  outline: none;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  animation: popIn 0.16s ease-out;
+}
+.tour-popover.is-centered {
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+}
+.tour-arrow {
+  position: absolute;
+  left: var(--arrow-x, 50%);
+  width: 14px;
+  height: 14px;
+  background: var(--bg-card);
+  border-top: 2px solid var(--accent);
+  border-left: 2px solid var(--accent);
+  transform: translateX(-50%) rotate(45deg);
+}
+.tour-arrow.is-top {
+  top: -8px;
+}
+.tour-arrow.is-bottom {
+  bottom: -8px;
+  transform: translateX(-50%) rotate(225deg);
+}
+.tour-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.tour-mascot {
+  width: 86px;
+  height: 86px;
+}
+.tour-copy {
+  min-width: 0;
+  flex: 1;
+}
+.tour-title {
+  margin: 0 0 4px;
+  font-size: 1.12rem;
+  font-weight: 800;
+  line-height: 1.2;
+}
+.tour-body {
+  margin: 0;
+  font-size: 0.94rem;
+  line-height: 1.4;
+  color: var(--text-muted);
+}
+.tour-dots {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+}
+.tour-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--border) 75%, transparent);
+  transition: width 0.16s ease, background-color 0.16s ease;
+}
+.tour-dot.is-done {
+  background: color-mix(in srgb, var(--accent) 55%, transparent);
+}
+.tour-dot.is-active {
+  width: 18px;
+  border-radius: 999px;
+  background: var(--accent);
+}
+.tour-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.tour-actions-right {
+  display: flex;
+  gap: 8px;
+}
+
+/* Exclusive Roadmap Scenic Landmarks & Big-Chapter Treasure Chest */
+.path-side-prop {
+  width: 92px;
+  height: 92px;
+  object-fit: contain;
+  image-rendering: auto;
+  opacity: 0.96;
+  filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.44));
+}
+@media (max-width: 420px) {
+  .path-side-prop {
+    width: 74px;
+    height: 74px;
+  }
+}
+
+.path-unit .path-node.path-node-chapter-chest {
+  width: 84px;
+  height: 84px;
+  background: radial-gradient(circle at 50% 35%, #6b4626, #3d2414);
+  border: 3px solid #f6c453;
+  --node-lip: #261409;
+  box-shadow: 0 7px 0 var(--node-lip), 0 0 24px rgba(246, 196, 83, 0.34);
+}
+.path-chapter-chest-img {
+  width: 62px;
+  height: 62px;
+  object-fit: contain;
+  image-rendering: auto;
+  pointer-events: none;
+  filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.4));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tour-spotlight,
+  .tour-popover {
+    animation: none;
+    transition: none;
+  }
+}

@@ -4,6 +4,7 @@ import { QUESTION_BANK } from '../../data/questions.js';
 import MathText from '../../components/MathText.jsx';
 import { renderConceptPlayer } from '../../components/LessonDiagrams.js';
 import MathQuestionCard from './MathQuestionCard.jsx';
+import SageMascot from '../../components/SageMascot.jsx';
 import usePrepStore from '../../state/usePrepStore.js';
 
 const LEVEL_ORDER = { new: 0, familiar: 1, proficient: 2, mastered: 3 };
@@ -90,8 +91,18 @@ export default function LearnView() {
           {questions.length > 0 ? (
             setDone ? (
               <article className="card">
-                <span className="card-tag">Set complete</span>
-                <h2 style={{ marginTop: 0 }}>{setCorrect}/{questions.length} correct this set</h2>
+                <div className="mascot-banner" style={{ marginBottom: 12 }}>
+                  {state.mode !== 'serious' && (
+                    <SageMascot
+                      pose={(questions.length ? (setCorrect / questions.length) * 100 : 0) >= 70 ? 'cheer' : 'think'}
+                      className="mascot-hero"
+                    />
+                  )}
+                  <div style={{ minWidth: 0 }}>
+                    <span className="card-tag">Set complete</span>
+                    <h2 style={{ margin: '2px 0 0' }}>{setCorrect}/{questions.length} correct this set</h2>
+                  </div>
+                </div>
                 <div className="set-stat-chips">
                   <span className="tool-pill">Correct <strong>{setCorrect}/{questions.length}</strong></span>
                   <span className="tool-pill">Accuracy <strong>{questions.length ? Math.round((setCorrect / questions.length) * 100) : 0}%</strong></span>

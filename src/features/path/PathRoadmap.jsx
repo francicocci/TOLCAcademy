@@ -13,12 +13,12 @@ const UNIT_THEMES = [
   { bg: '#7c4d9e', lip: '#522f6b', fg: '#ffffff', node: '#9561bc', nodeLip: '#623882', nodeFg: '#ffffff' },
 ];
 
-const UNIT_PROPS = [
-  './assets/sprites/decor-lantern.png',
-  './assets/sprites/decor-telescope.png',
-  './assets/sprites/decor-globe.png',
-  './assets/sprites/decor-bookshelf.png',
-  './assets/sprites/decor-fern.png',
+// Dedicated roadmap-only scenic landmarks (never sold in the shop or placed in the room).
+const ROADMAP_DECOS = [
+  './assets/sprites/roadmap-campfire.png',
+  './assets/sprites/roadmap-signpost.png',
+  './assets/sprites/roadmap-tree.png',
+  './assets/sprites/roadmap-torch.png',
 ];
 
 function NodeIcon({ level, isCurrent, boss = false, size = 26 }) {
@@ -142,7 +142,8 @@ export default function PathRoadmap() {
         const resolvedPropSide = (!propOnMid && currentIdxInUnit === unitSkills.length - 1 && dragonSide === propSide)
           ? (propSide === 'left' ? 'right' : 'left')
           : propSide;
-        const propSrc = UNIT_PROPS[unitIdx % UNIT_PROPS.length];
+        const propSrc = ROADMAP_DECOS[unitIdx % ROADMAP_DECOS.length];
+        const isChapterEnd = unitIdx === groups.length - 1;
         const topicsOpen = openUnitIdx === unitIdx;
         const bossId = `boss:${unitIdx}`;
 
@@ -205,7 +206,7 @@ export default function PathRoadmap() {
                     <span className="path-topic-dot is-boss" aria-hidden="true">
                       <NodeIcon boss size={16} />
                     </span>
-                    <span className="path-topic-title">Unit exam</span>
+                    <span className="path-topic-title">{isChapterEnd ? 'Chapter Finale' : 'Unit exam'}</span>
                     <span className="path-topic-arrow" aria-hidden="true">→</span>
                   </button>
                 </li>
@@ -290,22 +291,22 @@ export default function PathRoadmap() {
                   <div className="path-node-wrap">
                     <button
                       type="button"
-                      className="path-node path-node-boss"
+                      className={`path-node path-node-boss${!serious && isChapterEnd ? ' path-node-chapter-chest' : ''}`}
                       aria-expanded={openNodeId === bossId}
-                      aria-label={`${unitTitle} unit exam`}
-                      title="Unit exam"
+                      aria-label={isChapterEnd ? `${unitTitle} chapter finale` : `${unitTitle} unit exam`}
+                      title={isChapterEnd ? 'Chapter Finale' : 'Unit exam'}
                       onClick={() => setOpenNodeId((prev) => (prev === bossId ? null : bossId))}
                     >
-                      {serious ? (
-                        <NodeIcon boss />
+                      {!serious && isChapterEnd ? (
+                        <img src="./assets/sprites/roadmap-chest.png" alt="" className="path-chapter-chest-img" />
                       ) : (
-                        <img src="./assets/sprites/icon-chest.png" alt="" className="path-chest-img" />
+                        <NodeIcon boss />
                       )}
                     </button>
                   </div>
                   {openNodeId === bossId && (
-                    <div className="path-popover" role="dialog" aria-label={`${unitTitle} unit exam`}>
-                      <strong className="path-popover-title">{unitTitle} — Unit exam</strong>
+                    <div className="path-popover" role="dialog" aria-label={isChapterEnd ? `${unitTitle} chapter finale` : `${unitTitle} unit exam`}>
+                      <strong className="path-popover-title">{unitTitle} — {isChapterEnd ? 'Chapter Finale' : 'Unit exam'}</strong>
                       <button
                         type="button"
                         className="path-popover-btn"

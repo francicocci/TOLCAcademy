@@ -4,6 +4,7 @@ import { BADGE_DEFS, computeDayStreak } from '../../state/store.js';
 import { EXAM_TRACKS } from '../../data/curriculum.js';
 import { computeStatsSnapshot } from '../../utils/statsAnalytics.js';
 import InfoTip from '../../components/InfoTip.jsx';
+import SageMascot from '../../components/SageMascot.jsx';
 
 const LEVEL_LABEL = { new: 'Not started', familiar: 'Learning', proficient: 'Confident', mastered: 'Mastered' };
 const LEVEL_SEG_BG = {
@@ -127,7 +128,10 @@ export default function StatsView() {
         </div>
         {startSkill && (
           <div className="stats-start-card">
-            <span><strong>Nothing here yet.</strong> <span className="muted-sm">Start with {startSkill.title}.</span></span>
+            <div className="mascot-banner">
+              {state.mode !== 'serious' && <SageMascot pose="think" className="mascot-sm" />}
+              <span><strong>Nothing here yet.</strong> <span className="muted-sm">Start with {startSkill.title}.</span></span>
+            </div>
             <button type="button" className="btn btn-sm btn-primary" onClick={() => navigate('learn', { trackId: startSkill.trackId, skillId: startSkill.id })}>Start first skill →</button>
           </div>
         )}

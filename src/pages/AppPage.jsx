@@ -14,6 +14,7 @@ import { renderBuilderView, wireBuilderEvents } from '../components/ModuleBuilde
 import { isTesterModeEnabled, renderTesterBar, wireTesterBarEvents, toggleTesterBar } from '../components/TesterBar.js';
 import DragonStage from '../features/dragon/DragonStage.jsx';
 import DragonShopModal from '../features/dragon/DragonShopModal.jsx';
+import SageMascot from '../components/SageMascot.jsx';
 import LearnView from '../features/math/LearnView.jsx';
 import ExamRunner from '../features/math/ExamRunner.jsx';
 import MathText from '../components/MathText.jsx';
@@ -138,13 +139,18 @@ function QotdCard() {
       )}
       {(done || picked !== null) && (
         <div className={`mq-feedback ${picked === displayed.correctIndex || (done && state.qotd?.correct) ? 'is-correct' : 'is-wrong'}`}>
-          <div style={{ minWidth: 0 }}>
-            <p style={{ margin: 0, fontWeight: 700 }}>
-              {timedOut ? "Time's up." : picked === displayed.correctIndex || (done && state.qotd?.correct) ? 'Correct.' : 'Not quite. Effort XP earned.'}
-            </p>
-            {done && state.qotd?.correct && (state.qotd?.solveSecs ?? 99) <= 15 && <p className="qotd-quota-line">Quota hit in {state.qotd.solveSecs}s — +50 XP</p>}
-            {done && state.qotd?.rank === 1 && <p className="qotd-gift-line">First place! Gift: +3 Starberries · 2× XP on your next Learn answer</p>}
-            <MathText as="p" style={{ margin: '6px 0 0' }}>{qotd.explanation}</MathText>
+          <div className="mascot-banner">
+            {state.mode !== 'serious' && (
+              <SageMascot pose={picked === displayed.correctIndex || (done && state.qotd?.correct) ? 'cheer' : 'oops'} className="mascot-sm" />
+            )}
+            <div style={{ minWidth: 0 }}>
+              <p style={{ margin: 0, fontWeight: 700 }}>
+                {timedOut ? "Time's up." : picked === displayed.correctIndex || (done && state.qotd?.correct) ? 'Correct.' : 'Not quite. Effort XP earned.'}
+              </p>
+              {done && state.qotd?.correct && (state.qotd?.solveSecs ?? 99) <= 15 && <p className="qotd-quota-line">Quota hit in {state.qotd.solveSecs}s — +50 XP</p>}
+              {done && state.qotd?.rank === 1 && <p className="qotd-gift-line">First place! Gift: +3 Starberries · 2× XP on your next Learn answer</p>}
+              <MathText as="p" style={{ margin: '6px 0 0' }}>{qotd.explanation}</MathText>
+            </div>
           </div>
         </div>
       )}

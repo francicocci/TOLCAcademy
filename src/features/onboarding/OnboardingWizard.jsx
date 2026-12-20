@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { EXAM_TRACKS, getAllSkills } from '../../data/curriculum.js';
+import SageMascot from '../../components/SageMascot.jsx';
 import usePrepStore from '../../state/usePrepStore.js';
 
 /**
@@ -196,8 +197,13 @@ export default function OnboardingWizard({ onActiveChange }) {
       <div className="mq-progress-track" style={{ marginTop: 10 }} role="progressbar" aria-label="Onboarding progress" aria-valuemin="0" aria-valuemax={steps.length} aria-valuenow={step + 1}>
         <div className="mq-progress-fill" style={{ width: `${((step + 1) / steps.length) * 100}%` }} />
       </div>
-      <h2 ref={headingRef} tabIndex={-1} style={{ margin: '14px 0 4px', outline: 'none' }}>{current.title}</h2>
-      <p className="muted-sm" style={{ margin: '0 0 10px' }}>{current.body}</p>
+      <div className="mascot-banner" style={{ margin: '14px 0 10px' }}>
+        <SageMascot pose={step === 0 ? 'idle' : last ? 'cheer' : 'explain'} className="mascot-sm" />
+        <div style={{ minWidth: 0 }}>
+          <h2 ref={headingRef} tabIndex={-1} style={{ margin: 0, outline: 'none' }}>{current.title}</h2>
+          <p className="muted-sm" style={{ margin: '2px 0 0' }}>{current.body}</p>
+        </div>
+      </div>
       {current.content}
       <div className="onboard-actions">
         {!current.canContinue && <span className="muted-sm">Pick an option first</span>}

@@ -3,6 +3,7 @@ import { EXAM_TRACKS, getTrackById } from '../../data/curriculum.js';
 import { QUESTION_BANK } from '../../data/questions.js';
 import MathText from '../../components/MathText.jsx';
 import MathQuestionCard from './MathQuestionCard.jsx';
+import SageMascot from '../../components/SageMascot.jsx';
 import usePrepStore from '../../state/usePrepStore.js';
 import { shuffleOptions } from '../../utils/shuffleOptions.js';
 
@@ -228,10 +229,16 @@ export default function ExamRunner({ autoFlash = false, onConsumedAutoFlash } = 
         </p>
         {flash.done || !fq ? (
           <article className="card">
-            <span className="card-tag">Flash complete</span>
-            <h2 style={{ marginTop: 0 }}>{flash.correct}/{flashQs.length} correct</h2>
-            <p className="muted-sm">XP and berries added to your dragon.</p>
-            <button type="button" className="btn btn-primary btn-sm" onClick={() => setPhase('brief')}>Back to exam brief</button>
+            <div className="mascot-banner">
+              {state.mode !== 'serious' && (
+                <SageMascot pose={flash.correct >= Math.ceil(flashQs.length * 0.6) ? 'cheer' : 'oops'} className="mascot-hero" />
+              )}
+              <div style={{ minWidth: 0 }}>
+                <span className="card-tag">Flash complete</span>
+                <h2 style={{ margin: '4px 0 0' }}>{flash.correct}/{flashQs.length} correct</h2>
+              </div>
+            </div>
+            <button type="button" className="btn btn-primary btn-sm" style={{ marginTop: 12 }} onClick={() => setPhase('brief')}>Back to exam brief</button>
           </article>
         ) : (
           <MathQuestionCard key={fq.id} question={fq} skillTitle={fq.sectionName}
@@ -309,13 +316,22 @@ export default function ExamRunner({ autoFlash = false, onConsumedAutoFlash } = 
         <div className="progress-track"><div className="progress-fill" style={{ width: `${(n / total) * 100}%`, background: color }} /></div>
       </div>
     );
+    const pct = finished.maxScore ? Math.round((Math.max(0, finished.netScore) / finished.maxScore) * 100) : 0;
+    const resultPose = finished.timedOut || pct < 45 ? 'oops' : pct >= 70 ? 'cheer' : 'idle';
     return (
       <article className="card">
-        <span className="card-tag">Result · {finished.trackName}{finished.timedOut ? ' · time expired' : ''}</span>
-        <h2 style={{ marginTop: 0, fontSize: '2rem' }}>{finished.netScore} <span className="muted-sm">/ {finished.maxScore}</span></h2>
+        <div className="mascot-banner">
+          {state.mode !== 'serious' && (
+            <SageMascot pose={resultPose} className="mascot-hero" />
+          )}
+          <div style={{ minWidth: 0 }}>
+            <span className="card-tag">Result · {finished.trackName}{finished.timedOut ? ' · time expired' : ''}</span>
+            <h2 style={{ margin: '2px 0 0', fontSize: '2rem' }}>{finished.netScore} <span className="muted-sm">/ {finished.maxScore}</span></h2>
+          </div>
+        </div>
         {finished.ibGrade && finished.totalQuestions >= 10
           ? <p className="muted-sm" title={`Provisional estimate from this ${finished.totalQuestions}-question set.`}>Estimated IB band {finished.ibGrade}/7</p>
-          : <p className="muted-sm" title="Complete a full section (10+ questions) for a band estimate.">Score {finished.maxScore ? Math.round((Math.max(0, finished.netScore) / finished.maxScore) * 100) : 0}% on this set</p>}
+          : <p className="muted-sm" title="Complete a full section (10+ questions) for a band estimate.">Score {pct}% on this set</p>}
         {bar('Correct', finished.correctCount, 'var(--success)')}
         {bar('Wrong', finished.wrongCount, 'var(--danger)')}
         {bar('Skipped', finished.skippedCount, 'var(--accent)')}
