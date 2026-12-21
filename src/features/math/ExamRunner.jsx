@@ -255,9 +255,6 @@ export default function ExamRunner({ autoFlash = false, onConsumedAutoFlash } = 
       <article className="card">
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
           <span className="card-tag">{state.mode === 'serious' ? 'Serious Exam Mode' : 'Timed Exam Simulation'}</span>
-          {state.mode !== 'serious' && (
-            <button type="button" className="btn btn-sm" onClick={() => setMode('serious')}>Switch to Serious Mode</button>
-          )}
         </div>
         <h2 style={{ marginTop: 8 }}>Before the timer starts</h2>
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>

@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import { EXAM_TRACKS, getAllSkills } from '../../data/curriculum.js';
 import SageMascot from '../../components/SageMascot.jsx';
 import usePrepStore from '../../state/usePrepStore.js';
+import useFocusTrap from '../../utils/useFocusTrap.js';
 
 /**
  * First-run placement wizard (Duolingo grammar, PrepDragon content):
@@ -15,7 +16,7 @@ const LEVEL_ORDER = { new: 0, familiar: 1, proficient: 2, mastered: 3 };
 
 const REASONS = ['An exam is coming up', 'School coursework', 'Catch up on weak topics', 'Just for fun'];
 const LEVELS = [
-  { id: 'scratch', label: 'Start from scratch', hint: 'New to this material — we will build up gently.' },
+  { id: 'scratch', label: 'Start from scratch', hint: 'Start with the basics.' },
   { id: 'basics', label: 'I know the basics', hint: 'Some practice under your belt.' },
   { id: 'confident', label: 'I am fairly confident', hint: 'Skip ahead to harder material.' },
 ];
@@ -62,7 +63,7 @@ export default function OnboardingWizard({ onActiveChange }) {
     document.body.style.overflow = 'hidden';
     return () => { document.body.style.overflow = prev; };
   }, [active]);
-  useEffect(() => { if (active) headingRef.current?.focus({ preventScroll: true }); }, [active, step]);
+  useFocusTrap(active, modalRef, { initialFocusRef: headingRef });
   useEffect(() => {
     if (!active) return undefined;
     const onKey = (e) => { if (e.key === 'Escape') setSkipped(true); };
@@ -109,7 +110,7 @@ export default function OnboardingWizard({ onActiveChange }) {
   const steps = [
     {
       title: 'What are you preparing for?',
-      body: 'Pick your exam track — you can switch any time in Learn.',
+      body: 'Switch anytime in Learn.',
       content: (
         <div>
           {trackGroups.map(([label, tracks]) => (
@@ -142,7 +143,7 @@ export default function OnboardingWizard({ onActiveChange }) {
     },
     {
       title: 'How much do you know already?',
-      body: 'Be honest — there is no test, this only picks your starting skill.',
+      body: 'This only sets your first topic.',
       content: (
         <div className="onboard-options">
           {LEVELS.map((l) => (
@@ -156,7 +157,7 @@ export default function OnboardingWizard({ onActiveChange }) {
     },
     {
       title: 'Set a daily goal',
-      body: 'Questions solved per day. Your dragon feels it when you hit the goal.',
+      body: 'Daily question target.',
       content: (
         <div className="onboard-options">
           {GOALS.map((g) => (
@@ -190,21 +191,23 @@ export default function OnboardingWizard({ onActiveChange }) {
   return createPortal((
     <div className="onboard-overlay">
     <div ref={modalRef} tabIndex={-1} className="card onboard-modal" role="dialog" aria-modal="true" aria-label="Welcome to PrepDragon — set up your path">
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
-        <span className="card-tag">Welcome to PrepDragon</span>
-        <button type="button" className="btn btn-sm" onClick={() => finish(false)}>Skip for now</button>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, flex: 'none' }}>
+        <span className="card-tag" style={{ margin: 0 }}>Welcome to PrepDragon</span>
+        <button type="button" className="btn btn-sm" style={{ whiteSpace: 'nowrap', flex: 'none' }} onClick={() => finish(false)}>Skip for now</button>
       </div>
-      <div className="mq-progress-track" style={{ marginTop: 10 }} role="progressbar" aria-label="Onboarding progress" aria-valuemin="0" aria-valuemax={steps.length} aria-valuenow={step + 1}>
+      <div className="mq-progress-track" style={{ marginTop: 10, flex: 'none' }} role="progressbar" aria-label="Onboarding progress" aria-valuemin="0" aria-valuemax={steps.length} aria-valuenow={step + 1}>
         <div className="mq-progress-fill" style={{ width: `${((step + 1) / steps.length) * 100}%` }} />
       </div>
-      <div className="mascot-banner" style={{ margin: '14px 0 10px' }}>
-        <SageMascot pose={step === 0 ? 'idle' : last ? 'cheer' : 'explain'} className="mascot-sm" />
-        <div style={{ minWidth: 0 }}>
-          <h2 ref={headingRef} tabIndex={-1} style={{ margin: 0, outline: 'none' }}>{current.title}</h2>
-          <p className="muted-sm" style={{ margin: '2px 0 0' }}>{current.body}</p>
+      <div className="onboard-scroll">
+        <div className="mascot-banner" style={{ margin: '14px 0 10px' }}>
+          <SageMascot pose={step === 0 ? 'idle' : last ? 'cheer' : 'explain'} className="mascot-sm" />
+          <div style={{ minWidth: 0 }}>
+            <h2 ref={headingRef} tabIndex={-1} style={{ margin: 0, outline: 'none' }}>{current.title}</h2>
+            <p className="muted-sm" style={{ margin: '2px 0 0' }}>{current.body}</p>
+          </div>
         </div>
+        {current.content}
       </div>
-      {current.content}
       <div className="onboard-actions">
         {!current.canContinue && <span className="muted-sm">Pick an option first</span>}
         <span style={{ display: 'flex', gap: 8 }}>

@@ -24,6 +24,22 @@ import NavTour from '../features/onboarding/NavTour.jsx';
 import PathRoadmap from '../features/path/PathRoadmap.jsx';
 import StatsView from '../features/stats/StatsView.jsx';
 import { SLIDES as DRAGON_SLIDES } from './LandingPage.jsx';
+import useFocusTrap from '../utils/useFocusTrap.js';
+
+const VERIFIED_ICON = (
+  <svg className="profile-plan-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d="M12 3l2.4 1.6 2.9-.2 1.2 2.6 2.6 1.2-.2 2.9L22.5 12l-1.6 2.4.2 2.9-2.6 1.2-1.2 2.6-2.9-.2L12 22.5l-2.4-1.6-2.9.2-1.2-2.6-2.6-1.2.2-2.9L1.5 12l1.6-2.4-.2-2.9 2.6-1.2 1.2-2.6 2.9.2z" />
+    <path d="m9 12 2 2 4-4" />
+  </svg>
+);
+
+const SERIOUS_TAB_ICONS = {
+  home: <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5" /><path d="M5 10v10h14V10" /></svg>,
+  menu_book: <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M2 5h6a4 4 0 0 1 4 4v11a3 3 0 0 0-3-3H2z" /><path d="M22 5h-6a4 4 0 0 0-4 4v11a3 3 0 0 1 3-3h7z" /></svg>,
+  pets: <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="14" r="4" /><circle cx="7" cy="9" r="1.5" /><circle cx="12" cy="7" r="1.5" /><circle cx="17" cy="9" r="1.5" /></svg>,
+  hourglass: <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 3h14M5 21h14" /><path d="M7 3v4l5 5 5-5V3M7 21v-4l5-5 5 5v4" /></svg>,
+  bar_chart: <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2" /></svg>,
+};
 
 const TABS = [
   ['dashboard', 'Home', './assets/sprites/icon-dragon-head-cut.png?v=1', 'home'],
@@ -585,11 +601,13 @@ export default function AppPage({ goLanding, goAbout }) {
   const [mobileMoreOpen, setMobileMoreOpen] = useState(false);
   const [examAutoFlash, setExamAutoFlash] = useState(false);
   const profileRef = useRef(null);
+  const profileSheetRef = useRef(null);
   const overlayRef = useRef(null); // profile sheet is portaled to <body> (header backdrop-filter would trap fixed positioning)
   const moreRef = useRef(null);
   const profileBtnRef = useRef(null);
   const shopBtnRef = useRef(null);
   const moreBtnRef = useRef(null);
+  useFocusTrap(profileOpen, profileSheetRef);
 
   // Header menus: close on outside click; Escape closes and refocuses the button.
   useEffect(() => {
@@ -609,7 +627,6 @@ export default function AppPage({ goLanding, goAbout }) {
     return () => { document.removeEventListener('mousedown', onDown); document.removeEventListener('keydown', onKey); };
   }, [profileOpen, moreOpen, mobileMoreOpen]);
 
-  useEffect(() => { document.body.setAttribute('data-mode', state.mode); }, [state.mode]);
   useEffect(() => {
     const onResize = () => { document.body.dataset.device = window.matchMedia('(pointer: coarse)').matches || /Mobi|Android|iPhone/i.test(navigator.userAgent) ? 'mobile' : 'desktop'; };
     onResize();
@@ -640,7 +657,7 @@ export default function AppPage({ goLanding, goAbout }) {
     } catch { /* private mode */ }
     return () => window.removeEventListener('prepdragon:start-tour', start);
   }, []);
-  const inExam = effectiveView === 'exam';
+  const hideHeaderChrome = !!state.examInProgress;
   // Tester tools are QA-only: never render them on the production host (F25).
   const testerEnabled = isTesterModeEnabled() && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1');
 
@@ -649,7 +666,7 @@ export default function AppPage({ goLanding, goAbout }) {
       <header className="top-header">
         <div className="header-inner">
           <div className="header-left-group">
-            {!inExam && <div className="profile-menu-wrap" ref={profileRef}>
+            {!hideHeaderChrome && <div className="profile-menu-wrap" ref={profileRef}>
               <button ref={profileBtnRef} type="button" className="profile-avatar-btn" aria-haspopup="menu" aria-expanded={profileOpen}
                 aria-label={serious ? 'Profile — Serious Exam Mode' : `Your dragon ${state.dragon.name}, level ${lvl.level} — open profile`}
                 onClick={() => { setProfileOpen((v) => !v); setShopOpen(false); setMoreOpen(false); }}>
@@ -662,7 +679,7 @@ export default function AppPage({ goLanding, goAbout }) {
               </button>
               {profileOpen && createPortal((
                 <div className="profile-overlay" ref={overlayRef} onClick={(e) => { if (e.target === e.currentTarget) setProfileOpen(false); }}>
-                <div className="card profile-sheet" role="dialog" aria-modal="true" aria-label="Your profile">
+                <div ref={profileSheetRef} tabIndex={-1} className="card profile-sheet" role="dialog" aria-modal="true" aria-label="Your profile">
                   {serious ? (
                     <>
                       <div className="profile-panel-head">
@@ -732,7 +749,7 @@ export default function AppPage({ goLanding, goAbout }) {
                             <strong>{latestReceipt ? latestReceipt.planName : hasPreviewAccess ? 'Preview access' : 'Free plan'}</strong>
                             <div className="muted-sm">{latestReceipt ? `${latestReceipt.cycle || ''}${latestReceipt.last4 ? ` · •• ${latestReceipt.last4}` : ''}${latestReceipt.email ? ` · ${latestReceipt.email}` : ''}` : hasPreviewAccess ? 'All bundles unlocked in preview' : 'Upgrade for unlimited exams & stats'}</div>
                           </div>
-                          <span className="material-symbols-outlined profile-plan-icon" aria-hidden="true">verified</span>
+                          {VERIFIED_ICON}
                         </div>
                         <div className="profile-plan-actions">
                           <button type="button" className="btn btn-primary btn-sm" onClick={() => { setProfileOpen(false); navigate('billing'); }}>{latestReceipt ? 'Manage plan' : 'View plans'}</button>
@@ -774,7 +791,7 @@ export default function AppPage({ goLanding, goAbout }) {
                 </div>
               ), document.body)}
             </div>}
-            {!inExam && !serious && (
+            {!hideHeaderChrome && !serious && (
               <div className="profile-menu-wrap shop-menu-wrap">
                 <button
                   ref={shopBtnRef}
@@ -790,7 +807,7 @@ export default function AppPage({ goLanding, goAbout }) {
                 </button>
               </div>
             )}
-            {testerEnabled && !inExam && (
+            {testerEnabled && !hideHeaderChrome && (
               <button type="button" className="tester-header-badge" title="Open Beta Tester Tools"
                 onClick={() => { toggleTesterBar(); setTesterTick((n) => n + 1); }}>BETA</button>
             )}
@@ -799,7 +816,7 @@ export default function AppPage({ goLanding, goAbout }) {
             {visibleTabs.map(([v, label, icon]) => (
               <button key={v} type="button" data-tour-tab={v} aria-current={effectiveView === v ? 'page' : undefined} className={`nav-btn ${effectiveView === v ? 'active' : ''}`} onClick={() => navigate(v)}>
                 <img className="ui-icon ui-icon-gamified" src={icon} alt="" aria-hidden="true" />
-                <span className="material-symbols-outlined ui-icon-symbol" aria-hidden="true">{TABS.find((t) => t[0] === v)[3]}</span>
+                <span className="ui-icon-symbol" aria-hidden="true">{SERIOUS_TAB_ICONS[TABS.find((t) => t[0] === v)[3]]}</span>
                 {label}
               </button>
             ))}
@@ -903,7 +920,7 @@ export default function AppPage({ goLanding, goAbout }) {
           )}
         </button>
       )}
-      {testerEnabled && !inExam && (
+      {testerEnabled && !hideHeaderChrome && (
         <LegacyMount emptyOk render={renderTesterBar} wire={(root) => wireTesterBarEvents(root, () => setTesterTick((n) => n + 1))} label="Beta tester tools" />
       )}
 
@@ -924,7 +941,7 @@ export default function AppPage({ goLanding, goAbout }) {
         {visibleTabs.map(([v, label, icon, symbol]) => (
           <button key={v} type="button" data-tour-tab={v} aria-current={effectiveView === v ? 'page' : undefined} className={`tab-item ${!mobileMoreOpen && effectiveView === v ? 'active' : ''} ${v === 'learn' ? 'tab-item-learn-pill' : ''}`} onClick={() => { setMobileMoreOpen(false); navigate(v); }}>
             {serious
-              ? <span className="material-symbols-outlined tab-item-symbol" aria-hidden="true">{symbol}</span>
+              ? <span className="tab-item-symbol" aria-hidden="true">{SERIOUS_TAB_ICONS[symbol]}</span>
               : <img className="tab-item-icon" src={icon} alt="" aria-hidden="true" />}
             <span className="tab-item-label">{label}</span>
           </button>

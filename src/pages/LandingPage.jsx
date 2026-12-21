@@ -7,12 +7,12 @@ import usePrepStore from '../state/usePrepStore.js';
 
 // Ported 1:1 from the legacy inline <script> in index.html (see docs/legacy/index-vanilla.html).
 export const SLIDES = [
-  { name: 'Flame Hatchling', lineage: 'Fire Lineage', unlock: 'Starter · Lv 1', desc: 'Your first curious study partner—gains Effort XP on every try and celebrates daily study streaks.', idle: './assets/sprites/hatchling-idle.png', blink: './assets/sprites/hatchling-blink.png' },
-  { name: 'Solar Wyvern', lineage: 'Fire Lineage', unlock: 'Evolves at Lv 6', desc: 'Spreads its wings as algebra, logarithms, and geometry skills progress to Proficient and Mastered.', idle: './assets/sprites/wyvern-idle.png', blink: './assets/sprites/wyvern-blink.png' },
-  { name: 'Inferno Drake', lineage: 'Fire Lineage', unlock: 'Evolves at Lv 10', desc: 'Exam Vanguard form unlocked through persistent unit tests and disciplined CISIA mock performance.', idle: './assets/sprites/drake-idle.png', blink: './assets/sprites/drake-blink.png' },
-  { name: 'Sparkling Boltling', lineage: 'Electro Lineage', unlock: 'Unlocks at Lv 5', desc: 'High-voltage companion unlocked at Level 5—equip an Everstone anytime if you want to keep a favorite stage.', idle: './assets/sprites/volt-hatchling-idle.png', blink: './assets/sprites/volt-hatchling-blink.png' },
-  { name: 'Thunder Wyvern', lineage: 'Electro Lineage', unlock: 'Evolves at Lv 6', desc: 'Tactician evolution built for timed IB Paper 1 drills and crisp TOLC logic reasoning.', idle: './assets/sprites/volt-wyvern-idle.png', blink: './assets/sprites/volt-wyvern-blink.png' },
-  { name: 'Tempest Drake', lineage: 'Electro Lineage', unlock: 'Evolves at Lv 10', desc: 'Storm-teal Sovereign vanguard earned by mastering syllabus units and helping your league climb.', idle: './assets/sprites/volt-drake-idle.png', blink: './assets/sprites/volt-drake-blink.png' },
+  { name: 'Flame Hatchling', lineage: 'Fire Lineage', unlock: 'Starter · Lv 1', desc: 'Your starter companion. Earns Effort XP on every attempt and tracks daily streaks.', idle: './assets/sprites/hatchling-idle.png', blink: './assets/sprites/hatchling-blink.png' },
+  { name: 'Solar Wyvern', lineage: 'Fire Lineage', unlock: 'Evolves at Lv 6', desc: 'Unlocks as your algebra, log, and geometry skills reach Proficient.', idle: './assets/sprites/wyvern-idle.png', blink: './assets/sprites/wyvern-blink.png' },
+  { name: 'Inferno Drake', lineage: 'Fire Lineage', unlock: 'Evolves at Lv 10', desc: 'Final Fire stage, earned through unit tests and timed CISIA mocks.', idle: './assets/sprites/drake-idle.png', blink: './assets/sprites/drake-blink.png' },
+  { name: 'Sparkling Boltling', lineage: 'Electro Lineage', unlock: 'Unlocks at Lv 5', desc: 'Second lineage at Level 5. Use an Everstone to freeze any stage you like.', idle: './assets/sprites/volt-hatchling-idle.png', blink: './assets/sprites/volt-hatchling-blink.png' },
+  { name: 'Thunder Wyvern', lineage: 'Electro Lineage', unlock: 'Evolves at Lv 6', desc: 'Unlocks alongside timed IB Paper 1 drills and TOLC logic sets.', idle: './assets/sprites/volt-wyvern-idle.png', blink: './assets/sprites/volt-wyvern-blink.png' },
+  { name: 'Tempest Drake', lineage: 'Electro Lineage', unlock: 'Evolves at Lv 10', desc: 'Final Electro stage for completing syllabus units and league climb.', idle: './assets/sprites/volt-drake-idle.png', blink: './assets/sprites/volt-drake-blink.png' },
 ];
 
 /** Slide for a species+stage (ember 0-2, volt 3-5) — the equipped dragon's sprite set. */
@@ -22,17 +22,15 @@ export function dragonSlideFor(species, stageId) {
   return SLIDES[base + stageIdx] || SLIDES[0];
 }
 
-export function ExamModeSwitch({ compact = false }) {
+export function ExamModeSwitch() {
   const mode = usePrepStore((s) => s.state.mode);
-  const toggleMode = usePrepStore((s) => s.toggleMode);
+  const setMode = usePrepStore((s) => s.setMode);
   const serious = mode === 'serious';
   return (
-    <button type="button" className="lp-exam-switch" role="switch" aria-checked={serious}
-      title="Switch between Dragon Mode and Serious Exam Mode (Alt+M)" onClick={() => toggleMode()}>
-      <span>{serious ? 'Serious' : 'Dragon'}</span>
-      <span className="lp-switch-track" aria-hidden="true"><span className="lp-switch-thumb" /></span>
-      <span className="lp-switch-state">{serious ? 'ON' : 'OFF'}</span>
-    </button>
+    <div className="lp-mode-toggle" role="group" aria-label="Exam mode">
+      <button type="button" className={`lp-mode-seg${!serious ? ' is-active' : ''}`} aria-pressed={!serious} title="Dragon Mode (Alt+M)" onClick={() => setMode('gamified')}>Dragon</button>
+      <button type="button" className={`lp-mode-seg${serious ? ' is-active' : ''}`} aria-pressed={serious} title="Serious Exam Mode (Alt+M)" onClick={() => setMode('serious')}>Serious</button>
+    </div>
   );
 }
 
@@ -58,7 +56,6 @@ export default function LandingPage({ goApp, goAbout }) {
   const carTimer = useRef(null);
   const blinkTimer = useRef(null);
 
-  useEffect(() => document.body.setAttribute('data-theme', serious ? 'serious' : 'gamified'), [serious]);
   useEffect(() => {
     const onKey = (e) => { if (e.key === 'Escape' && inqOpen) setInqOpen(false); };
     window.addEventListener('keydown', onKey);
@@ -111,7 +108,7 @@ export default function LandingPage({ goApp, goAbout }) {
           </a>
           <nav className="nav-links" aria-label="Page navigation">
             <a href="#modes">Two Modes</a><a href="#companions">Companions</a><a href="#pricing">Pricing</a>
-            <button type="button" className="brand-subtag" style={{ background: 'none', border: 0, cursor: 'pointer', fontSize: '0.9rem' }} onClick={goAbout}>About Us</button>
+            <button type="button" className="nav-link-btn" onClick={goAbout}>About Us</button>
           </nav>
           <details className="lp-mobile-menu">
             <summary className="btn btn-sm" aria-label="Open navigation menu">Menu</summary>
@@ -134,22 +131,22 @@ export default function LandingPage({ goApp, goAbout }) {
         <section className="hero">
           <div className="container hero-grid">
             <div>
-              <span className="eyebrow">Safe · Tutor-Built · CISIA TOLC &amp; IB Math / Physics</span>
-              <h1>A calm, safe place to learn. <span className="accent-text">Real exam rigor when it counts.</span></h1>
-              <p className="hero-sub">Built by an active STEM tutor and learner: PrepDragon pairs a pressure-free daily dragon habit—where mistakes earn Effort XP and never bring shame—with CISIA-style timed practice sets, IB section papers, and optional human tutoring.</p>
+              <span className="eyebrow">CISIA TOLC &amp; IB Math / Physics</span>
+              <h1>Daily STEM practice. <span className="accent-text">Real timed exams.</span></h1>
+              <p className="hero-sub">Build a daily habit with your dragon, then switch to Serious Mode for timed TOLC and IB mocks.</p>
               <div className="hero-ctas">
-                <button type="button" className="btn btn-primary" onClick={goApp}>Start Practicing Free →</button>
-                <a className="btn" href="#tutoring">Webinars &amp; 1-to-1 Tutors</a>
+                <button type="button" className="btn btn-primary" onClick={goApp}>Start Free →</button>
+                <a className="btn" href="#tutoring">Webinars &amp; Tutors</a>
               </div>
               <div className="hero-metrics" aria-label="Platform highlights">
-                <div className="metric-box"><strong>5 Exam Tracks</strong><span>TOLC-I/S/MED + IB AA/AI/Phys</span></div>
-                <div className="metric-box"><strong>Safe &amp; Ad-Free</strong><span>Zero trackers · Effort XP on tries</span></div>
-                <div className="metric-box"><strong>Animated Switch</strong><span>Dragon Habit ↔ Serious Exam</span></div>
+                <div className="metric-box"><strong>6 Exam Tracks</strong><span>TOLC-I/S/MED · IB AA/AI/Phys</span></div>
+                <div className="metric-box"><strong>Ad-Free</strong><span>No trackers · Effort XP on tries</span></div>
+                <div className="metric-box"><strong>Dual Mode</strong><span>Dragon Habit or Serious Exam</span></div>
               </div>
             </div>
 
             <aside className="preview-card" aria-label="Live Dual-Mode App Preview">
-              <div className="preview-topbar"><span className="preview-label">Interactive Preview</span><span className="muted-sm" title="Use the Exam Mode switch in the header to change the whole page">Demo — switch at top of page</span></div>
+              <div className="preview-topbar"><span className="preview-label">Live Preview</span><span className="muted-sm">Toggle mode in header</span></div>
               <div className="preview-body">
                 {!serious ? (
                   <div id="preview-dragon">
@@ -183,29 +180,29 @@ export default function LandingPage({ goApp, goAbout }) {
 
         <section id="modes" className="band reveal">
           <div className="container">
-            <div className="section-head"><h2>Two modes. Zero compromise.</h2><p>Gamification makes daily practice inviting and calm; Serious Exam Mode strips away every game element when it is time to test under official conditions.</p></div>
+            <div className="section-head"><h2>Two modes</h2><p>Dragon Mode keeps daily practice light. Serious Mode strips every game element for timed tests.</p></div>
             <div className="grid-2">
               <article className="card">
-                <span className="card-tag">For Students</span><h3>Make daily practice safe &amp; rewarding</h3>
+                <span className="card-tag">Students</span><h3>Daily dragon drills</h3>
                 <div className="evo-strip">
                   <div className="evo-stage"><img src="./assets/sprites/egg-idle.png" alt="Dragon Egg stage" /><span>1. Egg</span></div>
                   <div className="evo-stage"><img src="./assets/sprites/hatchling-idle.png" alt="Hatchling Dragon stage" /><span>2. Hatchling</span></div>
                   <div className="evo-stage"><img src="./assets/sprites/wyvern-idle.png" alt="Wyvern stage" /><span>3. Wyvern</span></div>
                 </div>
                 <ul className="clean-list">
-                  <li>Khan-style Mastery Boxes turn missed problems into safe Effort XP and guided retries—never shame.</li>
-                  <li>Unlock units, earn Starberries, and raise your sanctuary dragon—or equip an Everstone anytime.</li>
-                  <li>Crisp LaTeX equations and step-by-step explanations after every check.</li>
+                  <li>Wrong answers earn Effort XP and show worked steps.</li>
+                  <li>Earn Starberries to decorate your room or use an Everstone anytime.</li>
+                  <li>Clear LaTeX math and solutions after every check.</li>
                 </ul>
               </article>
               <article className="card">
-                <span className="card-tag">For Parents &amp; Tutors</span><h3>Academic rigor when the timer starts</h3>
-                <p className="muted-sm">One animated click (or <kbd>Alt+M</kbd>) removes all dragon visuals and enforces strict exam-room discipline.</p>
+                <span className="card-tag">Parents &amp; Tutors</span><h3>Serious Exam Mode</h3>
+                <p className="muted-sm">One click (or <kbd>Alt+M</kbd>) hides every dragon element.</p>
                 <ul className="clean-list">
-                  <li>Exact section timers and CISIA negative marking (<strong>+1</strong> right, <strong>−0.25</strong> wrong, <strong>0</strong> skipped).</li>
-                  <li>IB Paper 1 (calculator locked) vs. Paper 2 (Graphing Calculator enabled) enforcement.</li>
-                  <li>Built-in Formula Booklet, Periodic Table, and digital Scratchpad.</li>
-                  <li>100% ad-free, GDPR-conscious browser environment built for phone and laptop.</li>
+                  <li>Section timers with CISIA scoring (<strong>+1</strong> right, <strong>−0.25</strong> wrong, <strong>0</strong> skip).</li>
+                  <li>IB Paper 1 (no calc) and Paper 2 (GDC enabled) rules.</li>
+                  <li>Built-in Formula Booklet, Periodic Table, and Scratchpad.</li>
+                  <li>Ad-free browser app for phone and laptop.</li>
                 </ul>
               </article>
             </div>
@@ -214,7 +211,7 @@ export default function LandingPage({ goApp, goAbout }) {
 
         <section id="companions" className="band reveal">
           <div className="container">
-            <div className="section-head"><h2>Meet your study companions</h2><p>Cycle through Fire &amp; Electro evolutions unlocked through steady mastery—pet them right here to preview their Sanctuary animations, or switch to Serious mode to hide them cleanly.</p></div>
+            <div className="section-head"><h2>Study companions</h2><p>Unlock Fire and Electro evolutions as you practice. Switch to Serious Mode anytime to hide them.</p></div>
             {serious ? (
               <div className="serious-companions-note" style={{ display: 'flex' }}>
                 <span><strong>Serious mode is on:</strong> Dragon companion previews are hidden so the interface stays distraction-free.</span>
@@ -235,7 +232,7 @@ export default function LandingPage({ goApp, goAbout }) {
                     <div>
                       <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', marginBottom: 8 }}>
                         <span className="card-tag" style={{ margin: 0 }}>{slide.lineage}</span>
-                        <span className="tool-pill" style={{ padding: '3px 10px', fontSize: '0.76rem' }}>{slide.unlock}</span>
+                        <span className="tool-pill" style={{ padding: '3px 10px' }}>{slide.unlock}</span>
                       </div>
                       <h3 style={{ margin: '0 0 6px', fontSize: '1.35rem' }}>{slide.name}</h3>
                       <p className="muted-sm" style={{ margin: '0 0 14px', fontSize: '0.94rem' }}>{slide.desc}</p>
@@ -255,24 +252,24 @@ export default function LandingPage({ goApp, goAbout }) {
 
         <section id="for-parents" className="band reveal">
           <div className="container">
-            <div className="section-head"><h2>A safe environment parents and educators trust</h2><p>The dragon is purely the encouragement loop. Underneath is disciplined, exam-faithful preparation crafted by educators so students build real readiness without anxiety.</p></div>
+            <div className="section-head"><h2>Built for real exams</h2><p>The dragon drives the daily habit. Timed mocks run in Serious Mode with official rules.</p></div>
             <div className="grid-2">
               <div className="objection-stack">
                 {[
-                  ['"Isn\u2019t a dragon app just a distraction?"', 'Short daily streaks replace last-minute cramming with steady 15-minute habits, while every timed mock runs in Serious Exam Mode with zero gamification on screen.'],
-                  ['"Does it build real negative-marking discipline?"', 'Yes. Practice tracks enforce section splits, exact timers, and −0.25 penalties so students learn when to skip instead of guessing blindly.'],
-                  ['"How do students & tutors spot weak topics early?"', 'Per-skill Mastery Boxes track accuracy across concepts, mini-quizzes, and unit tests so study sessions and human tutoring focus straight on the gaps.'],
-                  ['"Is it safe and ad-free for younger students?"', 'Zero ads, zero manipulative pay-to-win lootboxes, and no third-party ad trackers—just calm practice and honest academic feedback.'],
+                  ['"Is the dragon a distraction?"', 'Short 15-minute streaks beat cramming. Timed mocks run in Serious Mode with all game visuals hidden.'],
+                  ['"Does it teach negative marking?"', 'Yes. TOLC tracks enforce section timers and −0.25 penalties so students learn when to skip.'],
+                  ['"How do we spot weak topics?"', 'Each skill tracks accuracy across drills and unit tests so study time goes straight to gaps.'],
+                  ['"Is it ad-free?"', 'Yes. No ads, no lootboxes, and no ad trackers.'],
                 ].map(([q, a]) => <div key={q} className="objection-item"><strong>{q}</strong><p>{a}</p></div>)}
               </div>
               <div className="card">
-                <span className="card-tag">Sample Progress Snapshot</span><h3>Readiness at a glance — 74%</h3>
-                <p className="muted-sm" style={{ marginTop: 0 }}>14-day study streak · 4 timed TOLC-I simulations completed</p>
+                <span className="card-tag">Sample Progress</span><h3>Readiness: 74%</h3>
+                <p className="muted-sm" style={{ marginTop: 0 }}>14-day streak · 4 TOLC-I mocks</p>
                 <div className="progress-row"><div className="progress-meta"><span>Mathematics (20 Qs)</span><strong>78%</strong></div><div className="progress-track"><div className="progress-fill" style={{ width: '78%' }} /></div></div>
                 <div className="progress-row"><div className="progress-meta"><span>Logic (10 Qs)</span><strong>65%</strong></div><div className="progress-track"><div className="progress-fill" style={{ width: '65%', background: 'var(--accent)' }} /></div></div>
                 <div className="progress-row"><div className="progress-meta"><span>Sciences (10 Qs)</span><strong>82%</strong></div><div className="progress-track"><div className="progress-fill" style={{ width: '82%' }} /></div></div>
-                <div className="math-snippet" style={{ marginTop: 14 }}><span>Priority review: <strong>Logarithms &amp; Stoichiometry</strong></span></div>
-                <p className="muted-sm" style={{ margin: '12px 0 0' }}>Illustrative preview · Share diagnostics directly with a PrepDragon tutor in 1-to-1 lessons.</p>
+                <div className="math-snippet" style={{ marginTop: 14 }}><span>Review next: <strong>Logarithms &amp; Stoichiometry</strong></span></div>
+                <p className="muted-sm" style={{ margin: '12px 0 0' }}>Sample data. Share stats directly with a tutor.</p>
               </div>
             </div>
           </div>
@@ -280,38 +277,38 @@ export default function LandingPage({ goApp, goAbout }) {
 
         <section id="exams" className="band reveal">
           <div className="container">
-            <div className="section-head"><h2>Exam tracks &amp; built-in study tools</h2><p>Designed for Italian university admission tests and International Baccalaureate STEM exams.</p></div>
+            <div className="section-head"><h2>Exam tracks &amp; tools</h2><p>Built for Italian TOLC admission tests and IB STEM papers.</p></div>
             <div className="tracks-grid">
-              <div className="track-card"><strong>TOLC-I</strong><span>Engineering · Math, Logic &amp; Sciences (+1 / −0.25) · {TRACK_COUNTS['tolc-i'] || 0}-question practice set</span></div>
-              <div className="track-card"><strong>TOLC-S</strong><span>Sciences · Basic Math &amp; Reasoning · {TRACK_COUNTS['tolc-s'] || 0}-question practice set</span></div>
-              <div className="track-card"><strong>TOLC-MED</strong><span>Medicine · Chemistry, Stoichiometry &amp; Physics · {TRACK_COUNTS['tolc-med'] || 0}-question practice set</span></div>
-              <div className="track-card"><strong>IB Math AA &amp; AI</strong><span>SL / HL · Paper 1 (No-Calc) &amp; Paper 2 (GDC) · {(TRACK_COUNTS['ib-math-aa'] || 0) + (TRACK_COUNTS['ib-math-ai'] || 0)}-question practice sets</span></div>
-              <div className="track-card"><strong>IB Physics</strong><span>SL / HL · Mechanics, Waves &amp; Data Booklet · {TRACK_COUNTS['ib-physics'] || 0}-question practice set</span></div>
+              <div className="track-card"><strong>TOLC-I</strong><span>Engineering · {TRACK_COUNTS['tolc-i'] || 0} Qs (+1 / −0.25)</span></div>
+              <div className="track-card"><strong>TOLC-S</strong><span>Sciences · {TRACK_COUNTS['tolc-s'] || 0} Qs</span></div>
+              <div className="track-card"><strong>TOLC-MED</strong><span>Medicine · {TRACK_COUNTS['tolc-med'] || 0} Qs</span></div>
+              <div className="track-card"><strong>IB Math AA &amp; AI</strong><span>SL / HL · {(TRACK_COUNTS['ib-math-aa'] || 0) + (TRACK_COUNTS['ib-math-ai'] || 0)} Qs</span></div>
+              <div className="track-card"><strong>IB Physics</strong><span>SL / HL · {TRACK_COUNTS['ib-physics'] || 0} Qs</span></div>
             </div>
-            <p className="muted-sm" style={{ marginTop: 10 }}>Practice sets grow section by section — the exam brief always shows exactly how many questions are available per section.</p>
-            <div className="tool-strip"><span className="tool-pill">LaTeX Math &amp; Formula Booklet</span><span className="tool-pill">Interactive Periodic Table</span><span className="tool-pill">IB Graphing Calculator (GDC)</span><span className="tool-pill">Scratchpad &amp; Custom Question Builder</span></div>
+            <p className="muted-sm" style={{ marginTop: 10 }}>Each exam brief shows exact question counts per section.</p>
+            <div className="tool-strip"><span className="tool-pill">Formula Booklet</span><span className="tool-pill">Periodic Table</span><span className="tool-pill">IB Graphing Calculator</span><span className="tool-pill">Scratchpad &amp; Builder</span></div>
           </div>
         </section>
 
         <section id="tutoring" className="band reveal">
           <div className="container">
             <div className="section-head">
-              <span className="card-tag">Human Mentorship + Daily Practice</span>
-              <h2>Live webinars &amp; 1-to-1 lessons with specialized tutors</h2>
-              <p>Apps build the daily study habit; experienced human tutors unlock deep intuition and exam confidence. Founded by an active tutor, PrepDragon connects your daily diagnostics directly to real mentoring.</p>
+              <span className="card-tag">Tutoring</span>
+              <h2>Webinars &amp; 1-to-1 lessons</h2>
+              <p>Daily drills build speed. Tutors help fix stubborn gaps.</p>
             </div>
             <div className="grid-2">
               <article className="card">
-                <span className="card-tag">Small-Group Interactive</span><h3>Live Exam-Strategy Webinars</h3>
-                <p className="muted-sm">Focused 60-minute workshops tackling high-yield TOLC &amp; IB traps live—interactive problem solving, pacing tactics, and open Q&amp;A in a calm, supportive room.</p>
-                <ul className="clean-list"><li>TOLC-I / S / MED negative-marking risk strategy &amp; mental-math shortcuts</li><li>IB Math AA Paper 1 exact-value techniques &amp; IB Physics markscheme phrasing</li><li>Parent-friendly Q&amp;A on study timelines without burnout</li></ul>
-                <div style={{ marginTop: 16 }}><button type="button" className="btn btn-sm" onClick={() => { setInqService('Live Strategy Webinar'); setInqOpen(true); }}>Reserve Next Webinar →</button></div>
+                <span className="card-tag">Small Group</span><h3>Live Strategy Webinars</h3>
+                <p className="muted-sm">60-minute live workshops covering TOLC and IB traps, pacing, and Q&amp;A.</p>
+                <ul className="clean-list"><li>TOLC negative-marking strategy and mental math</li><li>IB Math AA Paper 1 and Physics markscheme tips</li><li>Open Q&amp;A for students and parents</li></ul>
+                <div style={{ marginTop: 16 }}><button type="button" className="btn btn-sm" onClick={() => { setInqService('Live Strategy Webinar'); setInqOpen(true); }}>Reserve Webinar →</button></div>
               </article>
               <article className="card">
-                <span className="card-tag">Personalized Guidance</span><h3>1-to-1 Private Lessons with Specialized Tutors</h3>
-                <p className="muted-sm">Work one-on-one with vetted STEM tutors who speak both TOLC and IB fluently. Your Mastery Boxes show what to reinforce between sessions so lesson time goes straight to breakthroughs.</p>
-                <ul className="clean-list"><li>Pre-session diagnostic alignment using your PrepDragon Weak-Topic stats</li><li>Custom practice packs loaded directly into your PrepDragon Learn path</li><li>Available in English and Italian, matched to your exam schedule</li></ul>
-                <div style={{ marginTop: 16 }}><button type="button" className="btn btn-sm btn-primary" onClick={() => { setInqService('1-to-1 Private Lesson'); setInqOpen(true); }}>Request 1-to-1 Lesson →</button></div>
+                <span className="card-tag">1-to-1</span><h3>Private Lessons</h3>
+                <p className="muted-sm">Work directly with a STEM tutor in English or Italian using your PrepDragon stats.</p>
+                <ul className="clean-list"><li>Focus straight on your weakest topics</li><li>Custom practice packs added to your path</li><li>Flexible timing around your exam date</li></ul>
+                <div style={{ marginTop: 16 }}><button type="button" className="btn btn-sm btn-primary" onClick={() => { setInqService('1-to-1 Private Lesson'); setInqOpen(true); }}>Request Lesson →</button></div>
               </article>
             </div>
             {inqOpen && (
@@ -336,12 +333,12 @@ export default function LandingPage({ goApp, goAbout }) {
                   <div className="lp-field" style={{ marginTop: 12 }}><label htmlFor="inq-goal">Target Exam Date &amp; Topics to Focus On</label><textarea id="inq-goal" name="goal" className="lp-textarea" rows="2" placeholder="e.g. Politecnico di Milano TOLC-I in April — logarithms & geometry" value={inqFields.goal} onChange={(e) => setInqFields((f) => ({ ...f, goal: e.target.value }))} /></div>
                   <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', marginTop: 14, alignItems: 'center' }}>
                     <button type="submit" className="btn btn-primary btn-sm">Prepare Email Request</button>
-                    <span className="muted-sm">Nothing is sent yet — you’ll review a draft email next.</span>
+                    <span className="muted-sm">Nothing is sent yet. You’ll review a draft email next.</span>
                   </div>
                 </form>
                 {inqDone && (
                   <div className="inquiry-confirm" ref={inqConfirmRef} tabIndex={-1} role="status">
-                    <strong>Your {inqDone.service} request ({inqDone.track}) is saved on this device — nothing has been sent yet.</strong>
+                    <strong>Your {inqDone.service} request ({inqDone.track}) is saved on this device. Nothing has been sent yet.</strong>
                     <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', marginTop: 10, alignItems: 'center' }}>
                       <a className="btn btn-primary btn-sm" href={`mailto:tutoring@prepdragon.app?subject=${encodeURIComponent(`PrepDragon ${inqDone.service} - ${inqDone.track}`)}&body=${inqDone.mailBody}`}>
                         Email this to the tutoring team →
@@ -368,13 +365,13 @@ export default function LandingPage({ goApp, goAbout }) {
 
         <section id="pricing" className="band reveal">
           <div className="container">
-            <div className="section-head"><h2>Simple, student-friendly plans — start free in your browser.</h2><p>Full daily practice and dual-mode preview available right now with zero credit card required.</p></div>
+            <div className="section-head"><h2>Plans</h2><p>Start free in your browser. No credit card required.</p></div>
             <div className="pricing-grid">
               {[
-                ['Explore', 'Free Preview', '€0', 'Try lessons, both modes, and built-in exam tools right in your browser.', '', 'Try Free Now'],
-                ['CISIA', 'TOLC Pass', 'Coming soon', 'TOLC-I, TOLC-S & TOLC-MED timed practice sets + CISIA scoring analytics.', '', 'Notify me'],
-                ['IB Diploma', 'IB Pass', 'Coming soon', 'IB Math AA, Math AI & Physics section papers + Exam GDC + Band 1–7 insights.', '', 'Notify me'],
-                ['Best Value', 'Dual Pass (IB + TOLC)', 'Coming soon', 'Full access to every IB & TOLC track, GDC, and cross-exam stats.', 'featured', 'Notify me'],
+                ['Explore', 'Free Preview', '€0', 'Try lessons, both modes, and built-in tools in your browser.', '', 'Try Free Now'],
+                ['CISIA', 'TOLC Pass', 'Coming soon', 'TOLC-I, S, and MED timed sets plus CISIA analytics.', '', 'Notify me'],
+                ['IB Diploma', 'IB Pass', 'Coming soon', 'IB Math AA, AI, and Physics papers with GDC and Band insights.', '', 'Notify me'],
+                ['Best Value', 'Dual Pass (IB + TOLC)', 'Coming soon', 'All IB and TOLC tracks, GDC, and cross-exam stats.', 'featured', 'Notify me'],
               ].map(([tag, name, price, desc, cls, cta]) => (
                 <article key={name} className={`price-card ${cls}`}>
                   <div><span className="card-tag">{tag}</span><h3>{name}</h3><div className="price-num">{price}</div><p className="muted-sm">{desc}</p></div>
@@ -384,29 +381,29 @@ export default function LandingPage({ goApp, goAbout }) {
                       <>
                         <span className="tool-pill" style={{ alignSelf: 'flex-start' }}>Coming soon</span>
                         <button type="button" className="btn" onClick={() => { setInqService('Diagnostic Consultation'); setInqOpen(true); document.getElementById('tutoring')?.scrollIntoView({ behavior: 'smooth' }); }}>
-                          Notify me at launch →
+                          Notify me →
                         </button>
-                        <span className="muted-sm">No payment yet — tell us your track below and we’ll email you at launch.</span>
+                        <span className="muted-sm">No payment yet. We’ll email you at launch.</span>
                       </>
                     )}
                 </article>
               ))}
             </div>
-            <p className="muted-sm" style={{ marginTop: 14 }}>Open browser preview — no credit card required to start. Optional live webinars and 1-to-1 specialized tutor packages can be requested directly in the Tutoring section above.</p>
+            <p className="muted-sm" style={{ marginTop: 14 }}>Open browser preview. Book optional webinars or 1-to-1 lessons in Tutoring above.</p>
           </div>
         </section>
 
         <section id="faq" className="band reveal">
           <div className="container">
-            <div className="section-head"><h2>Frequently asked questions</h2></div>
+            <div className="section-head"><h2>FAQ</h2></div>
             <div className="faq-list">
               {[
-                ["Isn't Dragon Mode a distraction from serious studying?", 'No. Dragon Mode is a calm daily habit loop (streaks, Effort XP, and Mastery Boxes) designed to remove study anxiety. Every timed simulation can be switched with one click to Serious Exam Mode, which hides all companion visuals.'],
-                ['Do the mock exams follow real CISIA TOLC and IB rules?', 'Yes. TOLC tracks model section question counts, timers, and +1 / −0.25 / 0 negative marking. IB tracks separate no-calculator Paper 1 and GDC-enabled Paper 2 rules.'],
-                ['Can PrepDragon work alongside my private tutor?', 'Yes — PrepDragon was created by a tutor specifically to support tutoring! Students use daily drills to lock in formulas between sessions, and you can also request live strategy webinars or 1-to-1 lessons with our specialized STEM tutors.'],
-                ['Is PrepDragon affiliated with CISIA or the IB Organization?', 'No. PrepDragon is an independent practice tool and is not affiliated with, endorsed by, or sponsored by CISIA or the International Baccalaureate Organization (IBO). All questions are original practice items.'],
-                ['Can students practice on a phone as well as a laptop?', 'Yes. PrepDragon runs in modern desktop and mobile browsers so students can drill questions on the go and take full timed simulations at a desk.'],
-                ['How is student data stored and protected?', 'The current browser preview saves study progress locally on the user\u2019s device with no ads or third-party advertising trackers. Cloud accounts and parent reporting will follow strict GDPR minimization rules.'],
+                ["Isn't Dragon Mode a distraction?", 'No. It keeps daily drills light. Switch to Serious Mode anytime to hide all game visuals during timed mocks.'],
+                ['Do mocks follow real CISIA and IB rules?', 'Yes. TOLC uses official timers and +1 / −0.25 / 0 scoring. IB separates no-calc Paper 1 and GDC Paper 2.'],
+                ['Can I use PrepDragon with a tutor?', 'Yes. Students drill daily between lessons, and tutors can review weak-topic stats directly.'],
+                ['Is PrepDragon affiliated with CISIA or IBO?', 'No. It is an independent practice tool with original questions.'],
+                ['Does it work on phones?', 'Yes. It runs in modern mobile and desktop browsers.'],
+                ['How is data stored?', 'Progress saves locally in your browser with no ads or ad trackers.'],
               ].map(([q, a]) => <details key={q} className="faq-item"><summary>{q}</summary><p>{a}</p></details>)}
             </div>
           </div>
@@ -415,10 +412,10 @@ export default function LandingPage({ goApp, goAbout }) {
         <section className="band reveal">
           <div className="container">
             <div className="cta-banner">
-              <div><h2 style={{ margin: '0 0 6px' }}>Ready for calm daily study and exam confidence?</h2><p className="muted-sm" style={{ margin: 0 }}>Open the app in your browser, meet the founder on About Us, or book a 1-to-1 tutoring session.</p></div>
+              <div><h2 style={{ margin: '0 0 6px' }}>Ready to practice?</h2><p className="muted-sm" style={{ margin: 0 }}>Open the app in your browser or book a 1-to-1 lesson.</p></div>
               <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
-                <button type="button" className="btn" onClick={goAbout}>Read Our Story</button>
-                <button type="button" className="btn btn-primary" onClick={goApp}>Launch PrepDragon Free</button>
+                <button type="button" className="btn" onClick={goAbout}>About Us</button>
+                <button type="button" className="btn btn-primary" onClick={goApp}>Start Free →</button>
               </div>
             </div>
           </div>

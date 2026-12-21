@@ -13,17 +13,17 @@
         --bg: #1c1518;
         --bg-elevated: #261b1e;
         --bg-card: #312326;
-        --bg-subtle: rgba(246, 228, 193, 0.06);
-        --text: #f6e4c1;
-        --text-muted: #cbbba8;
-        --border: #6c462c;
-        --primary: #d66d18;
-        --primary-hover: #b85810;
-        --primary-text: #1c1518;
-        --accent: #f29f2e;
-        --accent-soft: rgba(242, 159, 46, 0.16);
-        --success: #5cb848;
-        --danger: #e56b4e;
+        --bg-subtle: rgba(251, 240, 217, 0.08);
+        --text: #fbf0d9;
+        --text-muted: #dfd0bc;
+        --border: #7a5134;
+        --primary: #b8500a;
+        --primary-hover: #9c4207;
+        --primary-text: #fff8ec;
+        --accent: #ffb952;
+        --accent-soft: rgba(255, 185, 82, 0.16);
+        --success: #6bd057;
+        --danger: #f07b60;
         --header-bg: rgba(28, 21, 24, 0.96);
         --card-shadow: 0 14px 32px rgba(10, 5, 6, 0.46);
       }
@@ -78,7 +78,13 @@
 
       button {
         font-family: inherit;
+        color: inherit;
         cursor: pointer;
+      }
+
+      .lp-select option {
+        background: var(--bg-elevated);
+        color: var(--text);
       }
 
       :focus-visible {
@@ -170,9 +176,9 @@
 
       .brand-subtag {
         font-family: var(--font-mono);
-        font-size: 0.64rem;
+        font-size: 0.85rem;
         font-weight: 700;
-        letter-spacing: 0.14em;
+        letter-spacing: 0.06em;
         text-transform: uppercase;
         color: var(--text-muted);
         line-height: 1;
@@ -219,9 +225,9 @@
 
       .hero-stem-tag {
         font-family: var(--font-mono);
-        font-size: 0.72rem;
+        font-size: 0.85rem;
         font-weight: 700;
-        letter-spacing: 0.12em;
+        letter-spacing: 0.08em;
         color: var(--text-muted);
       }
 
@@ -229,12 +235,22 @@
         display: flex;
         align-items: center;
         gap: 18px;
-        font-size: 0.9rem;
+        font-size: 0.92rem;
         color: var(--text-muted);
       }
 
-      .nav-links a:hover {
+      .nav-links a:hover,
+      .nav-links button.nav-link-btn:hover {
         color: var(--text);
+      }
+
+      .nav-links button.nav-link-btn {
+        background: none;
+        border: 0;
+        padding: 0;
+        font: inherit;
+        color: inherit;
+        cursor: pointer;
       }
 
       .header-controls {
@@ -244,68 +260,41 @@
         flex-wrap: wrap;
       }
 
-      .lp-exam-switch {
+      .lp-mode-toggle {
         display: inline-flex;
         align-items: center;
-        gap: 9px;
-        padding: 5px 12px;
+        gap: 2px;
+        padding: 3px;
         border-radius: 999px;
         border: 1px solid var(--border);
         background: var(--bg-elevated);
-        color: var(--text);
-        font-size: 0.78rem;
-        font-weight: 700;
-        transition: transform 0.16s ease, border-color 0.2s ease, background-color 0.2s ease;
       }
 
-      .lp-exam-switch:hover {
-        transform: translateY(-1px);
-        border-color: var(--accent);
-      }
-
-      .lp-switch-track {
-        position: relative;
-        width: 38px;
-        height: 20px;
+      .lp-mode-seg {
+        min-height: 38px;
+        padding: 6px 12px;
         border-radius: 999px;
-        background: rgba(242, 159, 46, 0.26);
-        border: 1px solid rgba(242, 159, 46, 0.6);
-        transition: background-color 0.25s ease, border-color 0.25s ease;
-        flex-shrink: 0;
+        border: 0;
+        background: transparent;
+        color: var(--text-muted);
+        font-size: 0.86rem;
+        font-weight: 700;
+        transition: background-color 0.16s ease, color 0.16s ease;
       }
 
-      .lp-switch-thumb {
-        position: absolute;
-        top: 2px;
-        left: 2px;
-        width: 14px;
-        height: 14px;
-        border-radius: 50%;
-        background: #f29f2e;
-        box-shadow: 0 1px 4px rgba(0, 0, 0, 0.38);
-        transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.22s ease;
+      .lp-mode-seg:hover:not(.is-active) {
+        color: var(--text);
       }
 
-      .lp-exam-switch[aria-checked="true"] .lp-switch-track {
-        background: #0f172a;
-        border-color: #334155;
+      .lp-mode-seg.is-active {
+        background: var(--primary);
+        color: var(--primary-text);
       }
 
-      .lp-exam-switch[aria-checked="true"] .lp-switch-thumb {
-        transform: translateX(18px);
-        background: #38bdf8;
-      }
-
-      .lp-switch-state {
-        min-width: 24px;
-        font-size: 0.72rem;
-        font-weight: 800;
-        letter-spacing: 0.04em;
-        color: var(--accent);
-      }
-
-      .lp-exam-switch[aria-checked="true"] .lp-switch-state {
-        color: #0369a1;
+      @media (max-width: 640px) {
+        .lp-mode-seg {
+          min-height: 44px;
+        }
       }
 
       .btn {
@@ -329,7 +318,7 @@
 
       .btn-sm {
         padding: 7px 14px;
-        font-size: 0.84rem;
+        font-size: 0.88rem;
       }
 
       .btn-primary {
@@ -337,6 +326,19 @@
         border-color: var(--primary);
         color: var(--primary-text);
         box-shadow: 0 6px 18px rgba(0, 0, 0, 0.16);
+      }
+
+      body[data-theme="gamified"] .site-header .btn-primary,
+      body[data-theme="gamified"] main .btn-primary {
+        background: #b8500a;
+        border-color: #b8500a;
+        color: #fff8ec;
+      }
+
+      body[data-theme="gamified"] .site-header .btn-primary:hover,
+      body[data-theme="gamified"] main .btn-primary:hover {
+        background: #9c4207;
+        border-color: #9c4207;
       }
 
       .btn-primary:hover {
@@ -362,7 +364,7 @@
         background: var(--accent-soft);
         border: 1px solid var(--border);
         color: var(--accent);
-        font-size: 0.78rem;
+        font-size: 0.86rem;
         font-weight: 700;
         letter-spacing: 0.02em;
         margin-bottom: 14px;
@@ -419,12 +421,12 @@
       }
 
       .metric-box span {
-        font-size: 0.76rem;
+        font-size: 0.85rem;
         color: var(--text-muted);
       }
 
       .trust-strip {
-        font-size: 0.84rem;
+        font-size: 0.88rem;
         color: var(--text-muted);
         display: flex;
         flex-wrap: wrap;
@@ -452,7 +454,7 @@
       }
 
       .preview-label {
-        font-size: 0.78rem;
+        font-size: 0.85rem;
         font-weight: 700;
         color: var(--text-muted);
         text-transform: uppercase;
@@ -511,8 +513,8 @@
         border-radius: 999px;
         border: 1.5px solid #b57b42;
         background: rgba(34, 23, 27, 0.9);
-        color: #f6e4c1;
-        font-size: 0.76rem;
+        color: #fbf0d9;
+        font-size: 0.85rem;
         font-weight: 800;
         transition: transform 0.14s ease, border-color 0.15s ease;
       }
@@ -761,7 +763,7 @@
         top: 10px;
         left: 10px;
         font-family: var(--font-pixel);
-        font-size: 0.68rem;
+        font-size: 0.85rem;
         background: rgba(28, 21, 24, 0.88);
         color: #fbf3e6;
         border: 1px solid rgba(245, 194, 134, 0.35);
@@ -813,7 +815,7 @@
       .xp-gain {
         font-weight: 700;
         color: var(--success);
-        font-size: 0.8rem;
+        font-size: 0.85rem;
       }
 
       /* Serious preview panel */
@@ -844,7 +846,7 @@
         padding: 3px 8px;
         border-radius: 6px;
         font-family: var(--font-mono);
-        font-size: 0.74rem;
+        font-size: 0.85rem;
       }
 
       .serious-q {
@@ -881,7 +883,7 @@
       }
 
       .tool-tag {
-        font-size: 0.75rem;
+        font-size: 0.85rem;
         color: #475569;
         background: #f1f5f9;
         border: 1px solid #cbd5e1;
@@ -937,7 +939,7 @@
 
       .card-tag {
         display: inline-block;
-        font-size: 0.74rem;
+        font-size: 0.85rem;
         font-weight: 700;
         text-transform: uppercase;
         letter-spacing: 0.04em;
@@ -967,7 +969,7 @@
       .evo-stage span {
         display: block;
         font-family: var(--font-pixel);
-        font-size: 0.66rem;
+        font-size: 0.85rem;
         color: var(--text-muted);
         margin-top: 4px;
       }
@@ -1058,7 +1060,7 @@
       }
 
       .muted-sm {
-        font-size: 0.82rem;
+        font-size: 0.9rem;
         color: var(--text-muted);
       }
 
@@ -1084,7 +1086,7 @@
       }
 
       .track-card span {
-        font-size: 0.8rem;
+        font-size: 0.88rem;
         color: var(--text-muted);
       }
 
@@ -1099,8 +1101,9 @@
         border: 1px solid var(--border);
         border-radius: 999px;
         padding: 7px 14px;
-        font-size: 0.84rem;
+        font-size: 0.86rem;
         font-weight: 600;
+        color: var(--text);
       }
 
       /* Comparison Table */
@@ -1175,14 +1178,14 @@
       .ours-badge {
         display: inline-block;
         font-family: var(--font-mono);
-        font-size: 0.66rem;
+        font-size: 0.85rem;
         font-weight: 800;
         text-transform: uppercase;
-        letter-spacing: 0.06em;
+        letter-spacing: 0.04em;
         padding: 3px 8px;
         border-radius: 999px;
-        background: linear-gradient(135deg, #fbbf24, #e07a38);
-        color: #1c1518;
+        background: #b8500a;
+        color: #fff8ec;
         margin-bottom: 4px;
       }
 
@@ -1275,8 +1278,17 @@
       footer {
         border-top: 1px solid var(--border);
         padding: 28px 0 40px;
-        font-size: 0.82rem;
+        font-size: 0.88rem;
         color: var(--text-muted);
+      }
+
+      footer button {
+        color: var(--text);
+        font-size: 0.88rem;
+      }
+
+      footer a {
+        color: var(--text);
       }
 
       [hidden] {
@@ -1341,7 +1353,7 @@
 /* Impeccable round 3: mobile menu (F20) + 44px targets (F24) */
 .lp-mobile-menu { display: none; }
 .lp-mobile-menu-list { display: flex; flex-direction: column; gap: 4px; padding: 8px 0; }
-.lp-mobile-menu-list a, .lp-mobile-menu-list button { padding: 10px 12px; border-radius: 8px; background: var(--bg-elevated); border: 1px solid var(--border); text-align: left; font-weight: 600; }
+.lp-mobile-menu-list a, .lp-mobile-menu-list button { padding: 10px 12px; border-radius: 8px; background: var(--bg-elevated); border: 1px solid var(--border); text-align: left; font-weight: 600; color: var(--text); }
 .btn-sm, .stage-pet-btn { min-height: 44px; }
 @media (max-width: 640px) {
   .lp-mobile-menu { display: block; }

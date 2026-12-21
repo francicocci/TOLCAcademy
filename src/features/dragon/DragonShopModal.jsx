@@ -13,6 +13,7 @@ import {
   ROOM_RUGS,
 } from '../../state/store.js';
 import AnimatedDragon from '../../components/AnimatedDragon.jsx';
+import useFocusTrap from '../../utils/useFocusTrap.js';
 
 const SHOP_TABS = [
   ['food', 'Food'],
@@ -58,7 +59,9 @@ export default function DragonShopModal({ onClose }) {
   const [pulseMsg, setPulseMsg] = useState('');
   const pulseTimer = useRef(null);
   const touchStartX = useRef(null);
+  const sheetRef = useRef(null);
   const closeBtnRef = useRef(null);
+  useFocusTrap(true, sheetRef, { initialFocusRef: closeBtnRef });
 
   const items = useMemo(() => {
     if (tab === 'food') {
@@ -100,7 +103,6 @@ export default function DragonShopModal({ onClose }) {
   useEffect(() => () => clearTimeout(pulseTimer.current), []);
 
   useEffect(() => {
-    closeBtnRef.current?.focus({ preventScroll: true });
     const onKey = (e) => {
       if (e.key === 'Escape') { e.preventDefault(); onClose(); }
       else if (e.key === 'ArrowLeft') { e.preventDefault(); setIdx((v) => v - 1); setPulseMsg(''); }
@@ -282,7 +284,7 @@ export default function DragonShopModal({ onClose }) {
       className="profile-overlay shop2-overlay"
       onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}
     >
-      <div className="shop2-sheet" role="dialog" aria-modal="true" aria-label="Dragon Shop">
+      <div ref={sheetRef} tabIndex={-1} className="shop2-sheet" role="dialog" aria-modal="true" aria-label="Dragon Shop">
         <div className="shop2-top">
           <div className="shop2-currencies" aria-label="Your balance">
             <span className="shop2-bal" title="Starberries">

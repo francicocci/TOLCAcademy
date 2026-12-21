@@ -14,8 +14,15 @@ function routeFromLocation() {
 
 export default function App() {
   const [route, setRoute] = useState(routeFromLocation);
+  const mode = usePrepStore((s) => s.state.mode);
   const toggleMode = usePrepStore((s) => s.toggleMode);
   const examInProgress = usePrepStore((s) => s.state.examInProgress);
+
+  // Keep both data-theme (landing.css) and data-mode (app.css) aligned across routes.
+  useEffect(() => {
+    document.body.setAttribute('data-theme', mode === 'serious' ? 'serious' : 'gamified');
+    document.body.setAttribute('data-mode', mode);
+  }, [mode]);
 
   const go = useCallback((next, path) => {
     setRoute(next);
