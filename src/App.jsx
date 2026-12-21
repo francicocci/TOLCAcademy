@@ -1,8 +1,14 @@
-import { useCallback, useEffect, useState } from 'react';
-import LandingPage from './pages/LandingPage.jsx';
-import AppPage from './pages/AppPage.jsx';
-import AboutPage from './pages/AboutPage.jsx';
+import { lazy, Suspense, useCallback, useEffect, useState } from 'react';
 import usePrepStore from './state/usePrepStore.js';
+
+const loadAppPage = () => import('./pages/AppPage.jsx');
+const LandingPage = lazy(() => import('./pages/LandingPage.jsx'));
+const AppPage = lazy(loadAppPage);
+const AboutPage = lazy(() => import('./pages/AboutPage.jsx'));
+
+export function prefetchApp() {
+  loadAppPage();
+}
 
 /** Tiny history router: `/` landing · `/app` app · `/about` about (SPA fallback via PWA navigateFallback). */
 function routeFromLocation() {
@@ -48,7 +54,14 @@ export default function App() {
     return () => window.removeEventListener('keydown', onKey);
   }, [toggleMode, examInProgress]);
 
-  if (route === 'app') return <AppPage goLanding={goLanding} goAbout={goAbout} />;
-  if (route === 'about') return <AboutPage goLanding={goLanding} goApp={goApp} />;
-  return <LandingPage goApp={goApp} goAbout={goAbout} />;
+  const fallback = <div className="app-shell" style={{ minHeight: '100vh' }} aria-busy="true" />;
+  return (
+    <Suspense fallback={fallback}>
+      {route === 'app'
+        ? <AppPage goLanding={goLanding} goAbout={goAbout} />
+        : route === 'about'
+          ? <AboutPage goLanding={goLanding} goApp={goApp} />
+          : <LandingPage goApp={goApp} goAbout={goAbout} />}
+    </Suspense>
+  );
 }

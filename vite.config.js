@@ -52,10 +52,18 @@ export default defineConfig({
         // SPA deep links (./app) resolve to the shell; offline fallback is the shell itself.
         navigateFallback: 'index.html',
         cleanupOutdatedCaches: true,
-        // Precache the built shell only — sprites/audio (~7 MB in public/assets)
-        // are runtime-cached below so first install stays fast.
-        globPatterns: ['**/*.{js,css,html,woff2}'],
+        // Precache app shell only; KaTeX fonts and artwork runtime-cache on first use.
+        globPatterns: ['**/*.{js,css,html}'],
         runtimeCaching: [
+          {
+            urlPattern: ({ url }) => url.pathname.endsWith('.woff2') || url.pathname.endsWith('.woff'),
+            handler: 'CacheFirst',
+            options: {
+              cacheName: 'prepdragon-math-fonts',
+              expiration: { maxEntries: 60, maxAgeSeconds: 60 * 60 * 24 * 365 },
+              cacheableResponse: { statuses: [0, 200] },
+            },
+          },
           {
             // Dragon sprites, scenes, decor and any future audio: immutable-ish art, cache-first.
             urlPattern: ({ url }) => url.pathname.includes('/assets/sprites/') || url.pathname.includes('/assets/scenes/') || url.pathname.includes('roadmap-background'),

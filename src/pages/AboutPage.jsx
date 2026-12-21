@@ -1,4 +1,4 @@
-import { ExamModeSwitch } from './LandingPage.jsx';
+import ExamModeSwitch from '../components/ExamModeSwitch.jsx';
 
 /** Ported from legacy about.html (docs/legacy/about-vanilla.html). */
 export default function AboutPage({ goLanding, goApp }) {

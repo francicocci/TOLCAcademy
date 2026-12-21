@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { dragonSlideFor } from '../pages/LandingPage.jsx';
+import { dragonSlideFor } from '../data/dragonSlides.js';
 
 /** The player's current dragon (species + stage) breathing/blinking:
  *  idle → breath → idle → blink loop. Static first frame under reduced motion. */

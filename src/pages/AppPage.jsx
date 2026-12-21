@@ -1,30 +1,29 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import usePrepStore from '../state/usePrepStore.js';
 import { computeLevelInfo, BADGE_DEFS, getDragonSpecies, isSpeciesUnlocked } from '../state/store.js';
 import { EXAM_TRACKS, getAllSkills, getTrackById } from '../data/curriculum.js';
-import { getQuestionOfTheDay, qotdCompletedToday, buildQotdBoard } from '../data/qotd.js';
+import { qotdCompletedToday } from '../data/qotd.js';
 import { ROOM_DECOR_ITEMS, OBJECT_PALETTES, OBJECT_ORIENTATIONS } from '../state/store.js';
 import { GRID_COLS, GRID_ROWS, CEILING_HOOKS, isFloorTileBlocked } from '../utils/roomGrid.js';
-import { computeStatsSnapshot } from '../utils/statsAnalytics.js';
-import { renderAssetsDrawer, wireAssetsEvents } from '../components/AssetsDrawer.js';
-import { renderLeagueView } from '../components/LeagueView.js';
-import { renderBillingView, wireBillingEvents } from '../components/BillingView.js';
-import { renderBuilderView, wireBuilderEvents } from '../components/ModuleBuilder.js';
 import { isTesterModeEnabled, renderTesterBar, wireTesterBarEvents, toggleTesterBar } from '../components/TesterBar.js';
-import DragonStage from '../features/dragon/DragonStage.jsx';
-import DragonShopModal from '../features/dragon/DragonShopModal.jsx';
-import SageMascot from '../components/SageMascot.jsx';
-import LearnView from '../features/math/LearnView.jsx';
-import ExamRunner from '../features/math/ExamRunner.jsx';
-import MathText from '../components/MathText.jsx';
-import { shuffleOptions } from '../utils/shuffleOptions.js';
 import OnboardingWizard from '../features/onboarding/OnboardingWizard.jsx';
 import NavTour from '../features/onboarding/NavTour.jsx';
 import PathRoadmap from '../features/path/PathRoadmap.jsx';
-import StatsView from '../features/stats/StatsView.jsx';
-import { SLIDES as DRAGON_SLIDES } from './LandingPage.jsx';
+import { SLIDES as DRAGON_SLIDES } from '../data/dragonSlides.js';
 import useFocusTrap from '../utils/useFocusTrap.js';
+
+const DragonStage = lazy(() => import('../features/dragon/DragonStage.jsx'));
+const DragonShopModal = lazy(() => import('../features/dragon/DragonShopModal.jsx'));
+const LearnView = lazy(() => import('../features/math/LearnView.jsx'));
+const ExamRunner = lazy(() => import('../features/math/ExamRunner.jsx'));
+const StatsView = lazy(() => import('../features/stats/StatsView.jsx'));
+const QotdCard = lazy(() => import('../features/qotd/QotdCard.jsx'));
+const AssetsDrawerHost = lazy(() => import('../features/tools/AssetsDrawerHost.jsx'));
+const LeagueViewHost = lazy(() => import('../features/legacy/LegacyViews.jsx').then((m) => ({ default: m.LeagueViewHost })));
+const BillingViewHost = lazy(() => import('../features/legacy/LegacyViews.jsx').then((m) => ({ default: m.BillingViewHost })));
+const BuilderViewHost = lazy(() => import('../features/legacy/LegacyViews.jsx').then((m) => ({ default: m.BuilderViewHost })));
+const VIEW_FALLBACK = <div className="card" style={{ minHeight: 220 }} aria-busy="true" />;
 
 const VERIFIED_ICON = (
   <svg className="profile-plan-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -59,137 +58,6 @@ const USER_AVATARS = [
   { name: 'Red Panda', src: './assets/sprites/avatar-red-panda.jpg' },
   { name: 'Leaf-Hat Frog', src: './assets/sprites/avatar-leaf-frog.jpg' },
 ];
-
-function QotdCard() {
-  const state = usePrepStore((s) => s.state);
-  const complete = usePrepStore((s) => s.completeQuestionOfTheDay);
-  const mark = usePrepStore((s) => s.markQotdChoice);
-  const qotd = useMemo(() => getQuestionOfTheDay(), []);
-  // Seeded shuffle (stable for this QOTD across reloads — answeredIdx is a display index).
-  const displayed = useMemo(
-    () => shuffleOptions(qotd.options.map(String), qotd.answerIdx, `qotd:${qotd.id || qotd.question}`),
-    [qotd],
-  );
-  const [picked, setPicked] = useState(state.qotd?.answeredIdx ?? null);
-  const [sel, setSel] = useState(state.qotd?.answeredIdx ?? null);
-  const done = qotdCompletedToday(state.qotd);
-  const timedOut = done && !state.qotd?.correct && (state.qotd?.solveSecs ?? 0) >= 30;
-  // 30s timer; solving in ≤15s hits the quota for +50 XP (vs +25 correct).
-  const TOTAL_SECS = 30;
-  const [left, setLeft] = useState(TOTAL_SECS);
-  const finishRound = (finalPick, elapsed) => {
-    const correct = finalPick !== null && finalPick !== -1 && finalPick === displayed.correctIndex;
-    const xpAwarded = correct ? (elapsed <= 15 ? 50 : 25) : (finalPick !== null && finalPick !== -1 ? 5 : 0);
-    const freshBoard = buildQotdBoard(new Date().toDateString(), { time: elapsed, correct });
-    const rank = freshBoard.find((r) => r.isSelf)?.rank ?? null;
-    const first = rank === 1;
-    complete({ correct, xpAwarded, solveSecs: elapsed, rank, bonusBerries: first ? 3 : 0, boostNext: first });
-  };
-  useEffect(() => {
-    if (done || picked !== null) return undefined;
-    const id = setInterval(() => setLeft((v) => Math.max(0, +(v - 0.1).toFixed(1))), 100);
-    return () => clearInterval(id);
-  }, [done, picked !== null]); // eslint-disable-line react-hooks/exhaustive-deps
-  useEffect(() => {
-    if (done || picked !== null || left > 0) return;
-    const finalPick = sel;
-    setPicked(finalPick ?? -1);
-    if (finalPick !== null) mark(finalPick);
-    finishRound(finalPick, TOTAL_SECS);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [left]);
-  // Select-then-Check (F6): tap selects, Check records — no misclick locks.
-  const choose = (i) => {
-    if (done || picked !== null) return;
-    setSel(i);
-  };
-  const checkAnswer = () => {
-    if (done || picked !== null || sel === null) return;
-    const elapsed = Math.max(0.1, +(TOTAL_SECS - left).toFixed(1));
-    setPicked(sel);
-    mark(sel);
-    finishRound(sel, elapsed);
-  };
-  const board = useMemo(
-    () => (done ? buildQotdBoard(new Date().toDateString(), { time: state.qotd?.solveSecs ?? TOTAL_SECS, correct: !!state.qotd?.correct }) : []),
-    [done, state.qotd?.solveSecs, state.qotd?.correct], // eslint-disable-line react-hooks/exhaustive-deps
-  );
-  return (
-    <article className="card" style={{ marginBottom: 16 }}>
-      <span className="card-tag" title="Timed 30s · correct +25 XP, solve in ≤15s for +50 · refreshes at midnight">Question of the Day {done ? (state.qotd?.correct ? `· +${state.qotd?.xpAwarded ?? 0} XP earned` : `· +${state.qotd?.xpAwarded ?? 5} Effort XP earned`) : ''}</span>
-      {!done && <p className="muted-sm" style={{ margin: '0 0 8px' }}>30 seconds · correct +25 XP (solve in ≤15s for +50) · refreshes at midnight</p>}
-      {!done && picked === null && (
-        <div className="qotd-timer-row">
-          <span className="qotd-timer-readout" aria-label={`${Math.floor(left)} seconds remaining`}>⏱ {left.toFixed(1)}s</span>
-          <div className="qotd-timer-track" role="progressbar" aria-label="Time remaining" aria-valuemin="0" aria-valuemax={TOTAL_SECS} aria-valuenow={left}>
-            <div className="qotd-timer-fill" style={{ width: `${(left / TOTAL_SECS) * 100}%`, background: left <= 10 ? 'var(--danger)' : undefined }} />
-          </div>
-          <span className="muted-sm">{TOTAL_SECS - left <= 15 ? 'Quota +50 XP' : '+25 XP'}</span>
-        </div>
-      )}
-      <MathText as="p">{qotd.question}</MathText>
-      <div className="options-grid">
-        {displayed.options.map((opt, i) => {
-          const revealed = done || picked !== null;
-          const isRight = revealed && i === displayed.correctIndex;
-          const isWrongPick = revealed && picked === i && i !== displayed.correctIndex;
-          return (
-            <button key={String(opt)} type="button" className={`opt-chip ${isRight ? 'is-correct' : ''} ${isWrongPick ? 'is-wrong-pick' : ''} ${!revealed && sel === i ? 'selected' : ''}`}
-              aria-pressed={!revealed && sel === i}
-              disabled={done || picked !== null} onClick={() => choose(i)}>
-              <span className="opt-letter" aria-hidden="true">{'ABCD'[i]}</span>
-              <MathText>{String(opt)}</MathText>
-              {isRight && <strong> — Correct</strong>}
-              {isWrongPick && <span> — Wrong, your answer</span>}
-            </button>
-          );
-        })}
-      </div>
-      {!done && picked === null && (
-        <>
-          <span title={sel === null ? 'Select an option first' : undefined}>
-            <button type="button" className="btn btn-primary btn-sm qotd-check" disabled={sel === null} aria-label={sel === null ? 'Check answer (select an option first)' : 'Check answer'} onClick={checkAnswer}>Check answer</button>
-          </span>
-          {sel === null && <span className="muted-sm" style={{ marginLeft: 8 }}>Select an option first.</span>}
-        </>
-      )}
-      {(done || picked !== null) && (
-        <div className={`mq-feedback ${picked === displayed.correctIndex || (done && state.qotd?.correct) ? 'is-correct' : 'is-wrong'}`}>
-          <div className="mascot-banner">
-            {state.mode !== 'serious' && (
-              <SageMascot pose={picked === displayed.correctIndex || (done && state.qotd?.correct) ? 'cheer' : 'oops'} className="mascot-sm" />
-            )}
-            <div style={{ minWidth: 0 }}>
-              <p style={{ margin: 0, fontWeight: 700 }}>
-                {timedOut ? "Time's up." : picked === displayed.correctIndex || (done && state.qotd?.correct) ? 'Correct.' : 'Not quite. Effort XP earned.'}
-              </p>
-              {done && state.qotd?.correct && (state.qotd?.solveSecs ?? 99) <= 15 && <p className="qotd-quota-line">Quota hit in {state.qotd.solveSecs}s — +50 XP</p>}
-              {done && state.qotd?.rank === 1 && <p className="qotd-gift-line">First place! Gift: +3 Starberries · 2× XP on your next Learn answer</p>}
-              <MathText as="p" style={{ margin: '6px 0 0' }}>{qotd.explanation}</MathText>
-            </div>
-          </div>
-        </div>
-      )}
-      {done && board.length > 0 && (
-        <div className="qotd-board" aria-label="Today's leaderboard">
-          <div className="qotd-board-head">
-            <strong>Today's leaderboard</strong>
-            <span className="tool-pill">Rank #{board.find((r) => r.isSelf)?.rank}</span>
-          </div>
-          <ol>
-            {board.map((r) => (
-              <li key={r.name} className={`qotd-board-row${r.isSelf ? ' is-self' : ''}`}>
-                <span className="qotd-board-rank">{r.rank}</span>
-                <span className="qotd-board-name">{r.name}{r.isSelf && state.dragon?.name ? ` (${state.dragon.name})` : ''}</span>
-                <span className="muted-sm">{r.correct ? `${r.time.toFixed(1)}s` : 'Missed'}</span>
-              </li>
-            ))}
-          </ol>
-        </div>
-      )}
-    </article>
-  );
-}
 
 const CARE_ICONS = {
   berry: <><circle cx="12" cy="14" r="6" /><path d="M12 8c0-3 1.8-4.5 4.5-4.5C16.5 6.5 14.8 8.2 12 8Z" /><path d="M12 8c0-2-.8-3.5-2.5-4.5" /></>,
@@ -326,10 +194,12 @@ function SanctuarySection({ onOpenShop }) {
             <span className="sanctuary-pill" title="Bond — grows when you care for your dragon"><CareIcon name="heart" />{Math.round(d.bond)}%</span>
           </span>
         </div>
-        <DragonStage dragon={previewForm ? { ...d, species: previewForm.species, previewStage: previewForm.stage } : d} mode={state.mode} sanctuary editGrid={editMode} selectedItemId={selectedId}
-          onSelectItem={(id) => setSelectedId(id)}
-          onMoveFloor={(col, row) => { if (selectedId) moveRoomItem(selectedId, { zone: 'floor', col, row }); }}
-          onMoveCeiling={(hook) => { if (selectedId) moveRoomItem(selectedId, { zone: 'ceiling', hook }); }} />
+        <Suspense fallback={<div className="dragon-stage" style={{ minHeight: 280 }} aria-busy="true" />}>
+          <DragonStage dragon={previewForm ? { ...d, species: previewForm.species, previewStage: previewForm.stage } : d} mode={state.mode} sanctuary editGrid={editMode} selectedItemId={selectedId}
+            onSelectItem={(id) => setSelectedId(id)}
+            onMoveFloor={(col, row) => { if (selectedId) moveRoomItem(selectedId, { zone: 'floor', col, row }); }}
+            onMoveCeiling={(hook) => { if (selectedId) moveRoomItem(selectedId, { zone: 'ceiling', hook }); }} />
+        </Suspense>
         {editMode && (
           <div className="sanctuary-edit-bar" role="status">
             <span>{selectedDef ? `${selectedDef.name} selected — tap a highlighted tile or hook to move it.` : 'Tap furniture to select it, then tap a glowing tile or hook.'}</span>
@@ -528,13 +398,7 @@ function QuickActionsBar({ qotd, onFlash, onQotd }) {
   );
 }
 
-function LegacyLeague() {
-  const state = usePrepStore((s) => s.state);
-  const html = useMemo(() => { try { return renderLeagueView(state); } catch { return ''; } }, [state]);
-  return <div dangerouslySetInnerHTML={{ __html: html }} />;
-}
-
-/** Mounts a legacy string-template view (Billing/Builder) and wires its events after each render. */
+/** Mounts the QA-only TesterBar string template and wires its events after each render. */
 function LegacyMount({ render, wire, label, emptyOk = false }) {
   const state = usePrepStore((s) => s.state);
   const ref = useRef(null);
@@ -544,28 +408,6 @@ function LegacyMount({ render, wire, label, emptyOk = false }) {
   }, [html, wire]);
   if (!html) return emptyOk ? null : <p className="muted-sm">This screen could not be loaded. Your progress is safe — try reloading.</p>;
   return <section aria-label={label} ref={ref} dangerouslySetInnerHTML={{ __html: html }} />;
-}
-
-function AssetsDrawer() {
-  const state = usePrepStore((s) => s.state);
-  const ref = useRef(null);
-  const [, forceUpdate] = useState(0);
-  const html = useMemo(() => { try { return renderAssetsDrawer(state); } catch { return ''; } }, [state, forceUpdate]);
-  useEffect(() => {
-    if (ref.current && state.assetsDrawerOpen) wireAssetsEvents(ref.current, () => forceUpdate(n => n + 1));
-  }, [html, state.assetsDrawerOpen]);
-  if (!state.assetsDrawerOpen) return null;
-  return (
-    <div
-      className="assets-drawer-host"
-      ref={ref}
-      onClick={(e) => {
-        // Legacy close button (✕) was only wired in the old global handler — wire it here so X closes the drawer/calculator.
-        if (e.target.closest?.('[data-action="close-assets"]')) usePrepStore.getState().toggleAssetsDrawer(false);
-      }}
-      dangerouslySetInnerHTML={{ __html: html }}
-    />
-  );
 }
 
 export default function AppPage({ goLanding, goAbout }) {
@@ -736,7 +578,7 @@ export default function AppPage({ goLanding, goAbout }) {
                             const selected = avatar.src === a.src;
                             return (
                               <button key={a.name} type="button" className={`profile-avatar-opt profile-avatar-opt--portrait${selected ? ' is-selected' : ''}`} aria-pressed={selected} aria-label={`${a.name} avatar${selected ? ', current' : ''}`} title={a.name} onClick={() => chooseAvatar(a)}>
-                                <img src={a.src} alt="" className="profile-avatar-portrait" />
+                                <img src={a.src} alt="" className="profile-avatar-portrait" loading="lazy" decoding="async" />
                                 {selected && <span className="profile-avatar-check" aria-hidden="true">✓</span>}
                               </button>
                             );
@@ -888,21 +730,27 @@ export default function AppPage({ goLanding, goAbout }) {
               </div>
             </>
           )}
-          {effectiveView === 'qotd' && (
-            <div>
-              <h2 style={{ marginTop: 0 }} title="Correct earns +25 XP · any attempt earns Effort XP · refreshes at midnight">Question of the Day</h2>
-              <QotdCard />
-            </div>
-          )}
-          {effectiveView === 'learn' && <LearnView />}
-          {effectiveView === 'sanctuary' && !serious && <SanctuarySection onOpenShop={() => { setShopOpen(true); setProfileOpen(false); setMoreOpen(false); }} />}
-          {effectiveView === 'exam' && <ExamRunner autoFlash={examAutoFlash} onConsumedAutoFlash={() => setExamAutoFlash(false)} />}
-          {effectiveView === 'stats' && <StatsView />}
-          {effectiveView === 'league' && <LegacyLeague />}
-          {effectiveView === 'billing' && <LegacyMount render={renderBillingView} wire={wireBillingEvents} label="Plans and billing" />}
-          {effectiveView === 'builder' && <LegacyMount render={renderBuilderView} wire={wireBuilderEvents} label="Add questions" />}
+          <Suspense fallback={VIEW_FALLBACK}>
+            {effectiveView === 'qotd' && (
+              <div>
+                <h2 style={{ marginTop: 0 }} title="Correct earns +25 XP · any attempt earns Effort XP · refreshes at midnight">Question of the Day</h2>
+                <QotdCard />
+              </div>
+            )}
+            {effectiveView === 'learn' && <LearnView />}
+            {effectiveView === 'sanctuary' && !serious && <SanctuarySection onOpenShop={() => { setShopOpen(true); setProfileOpen(false); setMoreOpen(false); }} />}
+            {effectiveView === 'exam' && <ExamRunner autoFlash={examAutoFlash} onConsumedAutoFlash={() => setExamAutoFlash(false)} />}
+            {effectiveView === 'stats' && <StatsView />}
+            {effectiveView === 'league' && <LeagueViewHost />}
+            {effectiveView === 'billing' && <BillingViewHost />}
+            {effectiveView === 'builder' && <BuilderViewHost />}
+          </Suspense>
         </div>
-        <AssetsDrawer />
+        {state.assetsDrawerOpen && (
+          <Suspense fallback={null}>
+            <AssetsDrawerHost />
+          </Suspense>
+        )}
       </main>
       {(effectiveView === 'learn' || effectiveView === 'qotd') && (
         <button
@@ -952,7 +800,9 @@ export default function AppPage({ goLanding, goAbout }) {
         </button>
       </nav>}
       {shopOpen && !serious && (
-        <DragonShopModal onClose={() => { setShopOpen(false); shopBtnRef.current?.focus(); }} />
+        <Suspense fallback={null}>
+          <DragonShopModal onClose={() => { setShopOpen(false); shopBtnRef.current?.focus(); }} />
+        </Suspense>
       )}
       {tourOpen && <NavTour onClose={() => setTourOpen(false)} onNavigate={(v) => navigate(v)} />}
     </div>

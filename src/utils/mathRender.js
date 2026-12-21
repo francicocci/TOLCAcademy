@@ -80,7 +80,8 @@ function texToHtml(tex) {
 }
 
 // Bundled KaTeX (React/Vite build) — replaces the legacy CDN <script> in app.html.
-// The hand-rolled texToHtml fallback below is kept for parity/tests.
+// Importing KaTeX CSS here keeps it out of Landing and Overview initial bundles.
+import 'katex/dist/katex.min.css';
 import katex from 'katex';
 
 export function renderMath(tex, displayMode = false) {

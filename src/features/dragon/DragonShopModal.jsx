@@ -425,7 +425,7 @@ export default function DragonShopModal({ onClose }) {
                 className={`shop2-thumb${isSel ? ' is-active' : ''}`}
                 onClick={() => { setIdx(i); setPulseMsg(''); }}
               >
-                <img src={thumbSrc} alt="" />
+                <img src={thumbSrc} alt="" loading="lazy" decoding="async" />
                 {owned && <span className="shop2-thumb-dot" aria-hidden="true" />}
               </button>
             );

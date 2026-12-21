@@ -1,38 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
 import { onInstallAvailability, promptInstall } from '../pwa/registerPWA.js';
-import { QUESTION_BANK } from '../data/questions.js';
-
-const TRACK_COUNTS = QUESTION_BANK.reduce((m, q) => ({ ...m, [q.trackId]: (m[q.trackId] || 0) + 1 }), {});
 import usePrepStore from '../state/usePrepStore.js';
+import { SLIDES } from '../data/dragonSlides.js';
+import ExamModeSwitch from '../components/ExamModeSwitch.jsx';
 
-// Ported 1:1 from the legacy inline <script> in index.html (see docs/legacy/index-vanilla.html).
-export const SLIDES = [
-  { name: 'Flame Hatchling', lineage: 'Fire Lineage', unlock: 'Starter · Lv 1', desc: 'Your starter companion. Earns Effort XP on every attempt and tracks daily streaks.', idle: './assets/sprites/hatchling-idle.png', blink: './assets/sprites/hatchling-blink.png' },
-  { name: 'Solar Wyvern', lineage: 'Fire Lineage', unlock: 'Evolves at Lv 6', desc: 'Unlocks as your algebra, log, and geometry skills reach Proficient.', idle: './assets/sprites/wyvern-idle.png', blink: './assets/sprites/wyvern-blink.png' },
-  { name: 'Inferno Drake', lineage: 'Fire Lineage', unlock: 'Evolves at Lv 10', desc: 'Final Fire stage, earned through unit tests and timed CISIA mocks.', idle: './assets/sprites/drake-idle.png', blink: './assets/sprites/drake-blink.png' },
-  { name: 'Sparkling Boltling', lineage: 'Electro Lineage', unlock: 'Unlocks at Lv 5', desc: 'Second lineage at Level 5. Use an Everstone to freeze any stage you like.', idle: './assets/sprites/volt-hatchling-idle.png', blink: './assets/sprites/volt-hatchling-blink.png' },
-  { name: 'Thunder Wyvern', lineage: 'Electro Lineage', unlock: 'Evolves at Lv 6', desc: 'Unlocks alongside timed IB Paper 1 drills and TOLC logic sets.', idle: './assets/sprites/volt-wyvern-idle.png', blink: './assets/sprites/volt-wyvern-blink.png' },
-  { name: 'Tempest Drake', lineage: 'Electro Lineage', unlock: 'Evolves at Lv 10', desc: 'Final Electro stage for completing syllabus units and league climb.', idle: './assets/sprites/volt-drake-idle.png', blink: './assets/sprites/volt-drake-blink.png' },
-];
-
-/** Slide for a species+stage (ember 0-2, volt 3-5) — the equipped dragon's sprite set. */
-export function dragonSlideFor(species, stageId) {
-  const base = species === 'volt' ? 3 : 0;
-  const stageIdx = stageId === 'wyvern' ? 1 : stageId === 'drake' ? 2 : 0;
-  return SLIDES[base + stageIdx] || SLIDES[0];
-}
-
-export function ExamModeSwitch() {
-  const mode = usePrepStore((s) => s.state.mode);
-  const setMode = usePrepStore((s) => s.setMode);
-  const serious = mode === 'serious';
-  return (
-    <div className="lp-mode-toggle" role="group" aria-label="Exam mode">
-      <button type="button" className={`lp-mode-seg${!serious ? ' is-active' : ''}`} aria-pressed={!serious} title="Dragon Mode (Alt+M)" onClick={() => setMode('gamified')}>Dragon</button>
-      <button type="button" className={`lp-mode-seg${serious ? ' is-active' : ''}`} aria-pressed={serious} title="Serious Exam Mode (Alt+M)" onClick={() => setMode('serious')}>Serious</button>
-    </div>
-  );
-}
+// Static counts keep the 50 KB question bank out of the Landing bundle.
+const TRACK_COUNTS = { 'tolc-i': 36, 'tolc-s': 18, 'tolc-med': 16, 'ib-math-aa': 6, 'ib-math-ai': 6, 'ib-physics': 6 };
+const prefetchApp = () => import('./AppPage.jsx');
 
 export default function LandingPage({ goApp, goAbout }) {
   const mode = usePrepStore((s) => s.state.mode);
@@ -122,7 +96,7 @@ export default function LandingPage({ goApp, goAbout }) {
           <div className="header-controls">
             <ExamModeSwitch />
             {installable && <button type="button" className="btn btn-sm" onClick={() => promptInstall()}>Install App</button>}
-            <button type="button" className="btn btn-sm btn-primary" onClick={goApp}>Open App</button>
+            <button type="button" className="btn btn-sm btn-primary" onPointerEnter={prefetchApp} onFocus={prefetchApp} onClick={goApp}>Open App</button>
           </div>
         </div>
       </header>
@@ -135,7 +109,7 @@ export default function LandingPage({ goApp, goAbout }) {
               <h1>Daily STEM practice. <span className="accent-text">Real timed exams.</span></h1>
               <p className="hero-sub">Build a daily habit with your dragon, then switch to Serious Mode for timed TOLC and IB mocks.</p>
               <div className="hero-ctas">
-                <button type="button" className="btn btn-primary" onClick={goApp}>Start Free →</button>
+                <button type="button" className="btn btn-primary" onPointerEnter={prefetchApp} onFocus={prefetchApp} onClick={goApp}>Start Free →</button>
                 <a className="btn" href="#tutoring">Webinars &amp; Tutors</a>
               </div>
               <div className="hero-metrics" aria-label="Platform highlights">
@@ -151,8 +125,8 @@ export default function LandingPage({ goApp, goAbout }) {
                 {!serious ? (
                   <div id="preview-dragon">
                     <div className="dragon-stage">
-                      <img className="scene-bg" src="./assets/scenes/room-habbo-25d.png?v=14" alt="Cozy pixel-art study sanctuary" />
-                      <img className="dragon-pet" src={heroPet ? './assets/sprites/hatchling-blink.png' : './assets/sprites/hatchling-idle.png'} alt="Hatchling dragon companion" />
+                      <img className="scene-bg" src="./assets/scenes/room-habbo-25d.png?v=14" alt="Cozy pixel-art study sanctuary" fetchPriority="high" decoding="async" />
+                      <img className="dragon-pet" src={heroPet ? './assets/sprites/hatchling-blink.png' : './assets/sprites/hatchling-idle.png'} alt="Hatchling dragon companion" fetchPriority="high" decoding="async" />
                       <div className={`hero-hearts${heroPet ? ' active' : ''}`} aria-hidden="true">
                         <img src="./assets/sprites/icon-heart.png?v=1" alt="" /><img src="./assets/sprites/icon-heart.png?v=1" alt="" /><img src="./assets/sprites/icon-heart.png?v=1" alt="" />
                       </div>
@@ -185,9 +159,9 @@ export default function LandingPage({ goApp, goAbout }) {
               <article className="card">
                 <span className="card-tag">Students</span><h3>Daily dragon drills</h3>
                 <div className="evo-strip">
-                  <div className="evo-stage"><img src="./assets/sprites/egg-idle.png" alt="Dragon Egg stage" /><span>1. Egg</span></div>
-                  <div className="evo-stage"><img src="./assets/sprites/hatchling-idle.png" alt="Hatchling Dragon stage" /><span>2. Hatchling</span></div>
-                  <div className="evo-stage"><img src="./assets/sprites/wyvern-idle.png" alt="Wyvern stage" /><span>3. Wyvern</span></div>
+                  <div className="evo-stage"><img src="./assets/sprites/egg-idle.png" alt="Dragon Egg stage" loading="lazy" decoding="async" /><span>1. Egg</span></div>
+                  <div className="evo-stage"><img src="./assets/sprites/hatchling-idle.png" alt="Hatchling Dragon stage" loading="lazy" decoding="async" /><span>2. Hatchling</span></div>
+                  <div className="evo-stage"><img src="./assets/sprites/wyvern-idle.png" alt="Wyvern stage" loading="lazy" decoding="async" /><span>3. Wyvern</span></div>
                 </div>
                 <ul className="clean-list">
                   <li>Wrong answers earn Effort XP and show worked steps.</li>
@@ -224,7 +198,7 @@ export default function LandingPage({ goApp, goAbout }) {
                   <button type="button" className="lp-carousel-nav" aria-label="Previous dragon" onClick={() => renderSlide(carIdx - 1)}>‹</button>
                   <div className="lp-carousel-stage">
                     <div className="lp-carousel-pedestal">
-                      <img className="lp-carousel-img" src={carPet ? slide.blink : slide.idle} alt={slide.name} />
+                      <img className="lp-carousel-img" src={carPet ? slide.blink : slide.idle} alt={slide.name} loading="lazy" decoding="async" />
                       <div className={`hero-hearts${carPet ? ' active' : ''}`} aria-hidden="true">
                         <img src="./assets/sprites/icon-heart.png?v=1" alt="" /><img src="./assets/sprites/icon-heart.png?v=1" alt="" /><img src="./assets/sprites/icon-heart.png?v=1" alt="" />
                       </div>
@@ -415,7 +389,7 @@ export default function LandingPage({ goApp, goAbout }) {
               <div><h2 style={{ margin: '0 0 6px' }}>Ready to practice?</h2><p className="muted-sm" style={{ margin: 0 }}>Open the app in your browser or book a 1-to-1 lesson.</p></div>
               <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
                 <button type="button" className="btn" onClick={goAbout}>About Us</button>
-                <button type="button" className="btn btn-primary" onClick={goApp}>Start Free →</button>
+                <button type="button" className="btn btn-primary" onPointerEnter={prefetchApp} onFocus={prefetchApp} onClick={goApp}>Start Free →</button>
               </div>
             </div>
           </div>
