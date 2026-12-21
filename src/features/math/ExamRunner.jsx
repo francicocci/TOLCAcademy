@@ -228,8 +228,8 @@ export default function ExamRunner({ autoFlash = false, onConsumedAutoFlash } = 
           <strong>Flash practice</strong> · {track?.shortName} · ⏱ {fmt(flash.left)} · Question {Math.min(flash.idx + 1, flashQs.length)} of {flashQs.length}
         </p>
         {flash.done || !fq ? (
-          <article className="card">
-            <div className="mascot-banner">
+          <article className="card" style={{ textAlign: 'center' }}>
+            <div className="mascot-banner mascot-banner--center">
               {state.mode !== 'serious' && (
                 <SageMascot pose={flash.correct >= Math.ceil(flashQs.length * 0.6) ? 'cheer' : 'oops'} className="mascot-hero" />
               )}
@@ -317,7 +317,7 @@ export default function ExamRunner({ autoFlash = false, onConsumedAutoFlash } = 
     const resultPose = finished.timedOut || pct < 45 ? 'oops' : pct >= 70 ? 'cheer' : 'idle';
     return (
       <article className="card">
-        <div className="mascot-banner">
+        <div className="mascot-banner mascot-banner--center" style={{ marginBottom: 12 }}>
           {state.mode !== 'serious' && (
             <SageMascot pose={resultPose} className="mascot-hero" />
           )}

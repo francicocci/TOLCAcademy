@@ -7,7 +7,7 @@ export default function AboutPage({ goLanding, goApp }) {
       <header className="site-header">
         <div className="header-inner">
           <button type="button" className="brand" onClick={goLanding} style={{ background: 'none', border: 0, padding: 0, cursor: 'pointer' }} aria-label="PrepDragon Home">
-            <img className="brand-lockup" src="./assets/brand/prepdragon-lockup.svg" alt="PrepDragon" height="48" />
+            <img className="brand-lockup" src="./assets/brand/prepdragon-lockup.svg" alt="PrepDragon" height="60" />
           </button>
           <div className="header-controls">
             <ExamModeSwitch />

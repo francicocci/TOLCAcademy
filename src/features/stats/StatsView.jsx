@@ -128,9 +128,12 @@ export default function StatsView() {
         </div>
         {startSkill && (
           <div className="stats-start-card">
-            <div className="mascot-banner">
-              {state.mode !== 'serious' && <SageMascot pose="think" className="mascot-sm" />}
-              <span><strong>Nothing here yet.</strong> <span className="muted-sm">Start with {startSkill.title}.</span></span>
+            <div className="mascot-banner mascot-banner--center">
+              {state.mode !== 'serious' && <SageMascot pose="think" className="mascot-hero" />}
+              <div>
+                <strong>Nothing here yet.</strong>
+                <div className="muted-sm" style={{ marginTop: 2 }}>Start with {startSkill.title}.</div>
+              </div>
             </div>
             <button type="button" className="btn btn-sm btn-primary" onClick={() => navigate('learn', { trackId: startSkill.trackId, skillId: startSkill.id })}>Start first skill →</button>
           </div>

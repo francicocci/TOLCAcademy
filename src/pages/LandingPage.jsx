@@ -74,7 +74,7 @@ export default function LandingPage({ goApp, goAbout }) {
       <header className="site-header">
         <div className="header-inner">
           <a className="brand" href="#top" aria-label="PrepDragon Home">
-            <img className="brand-lockup" src="./assets/brand/prepdragon-lockup.svg" alt="PrepDragon" height="48" fetchPriority="high" />
+            <img className="brand-lockup" src="./assets/brand/prepdragon-lockup.svg" alt="PrepDragon" height="60" fetchPriority="high" />
           </a>
           <nav className="nav-links" aria-label="Page navigation">
             <a href="#modes">Two Modes</a><a href="#companions">Companions</a><a href="#pricing">Pricing</a>
@@ -101,6 +101,7 @@ export default function LandingPage({ goApp, goAbout }) {
         <section className="hero">
           <div className="container hero-grid">
             <div>
+              <img className="brand-lockup brand-lockup--hero" src="./assets/brand/prepdragon-lockup.svg" alt="PrepDragon" height="96" fetchPriority="high" />
               <span className="eyebrow">CISIA TOLC &amp; IB Math / Physics</span>
               <h1>Daily STEM practice. <span className="accent-text">Real timed exams.</span></h1>
               <p className="hero-sub">Build a daily habit with your dragon, then switch to Serious Mode for timed TOLC and IB mocks.</p>
@@ -396,7 +397,7 @@ export default function LandingPage({ goApp, goAbout }) {
         <div className="container">
           <div style={{ margin: '0 0 12px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 14, flexWrap: 'wrap' }}>
             <p style={{ margin: 0, display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
-              <img className="brand-lockup brand-lockup--sm" src="./assets/brand/prepdragon-lockup.svg" alt="PrepDragon" height="40" loading="lazy" decoding="async" />
+              <img className="brand-lockup brand-lockup--sm" src="./assets/brand/prepdragon-lockup.svg" alt="PrepDragon" height="48" loading="lazy" decoding="async" />
               <span className="muted-sm">Independent TOLC &amp; IB STEM Exam Preparation</span>
             </p>
             <nav style={{ display: 'flex', gap: 16, flexWrap: 'wrap', fontWeight: 600 }} aria-label="Footer links">

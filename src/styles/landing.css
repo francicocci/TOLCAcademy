@@ -17,11 +17,11 @@
         --text: #fbf0d9;
         --text-muted: #dfd0bc;
         --border: #7a5134;
-        --primary: #b8500a;
-        --primary-hover: #9c4207;
+        --primary: #c0560c;
+        --primary-hover: #a14608;
         --primary-text: #fff8ec;
-        --accent: #ffb952;
-        --accent-soft: rgba(255, 185, 82, 0.16);
+        --accent: #f29f2e;
+        --accent-soft: rgba(242, 159, 46, 0.16);
         --success: #6bd057;
         --danger: #f07b60;
         --header-bg: rgba(28, 21, 24, 0.96);
@@ -131,15 +131,23 @@
       }
 
       .brand-lockup {
-        height: 48px;
+        height: 60px;
         width: auto;
         display: block;
-        border-radius: 10px;
+        border-radius: 12px;
+      }
+
+      .brand-lockup--hero {
+        height: clamp(72px, 8.5vw, 112px);
+        width: auto;
+        max-width: 100%;
+        border-radius: 16px;
+        margin: 0 0 18px;
       }
 
       .brand-lockup--sm {
-        height: 40px;
-        border-radius: 8px;
+        height: 48px;
+        border-radius: 10px;
       }
 
       .brand-mark-inline {
@@ -153,9 +161,18 @@
         box-shadow: 0 2px 8px rgba(15, 23, 42, 0.14);
       }
 
+      @media (max-width: 960px) {
+        .brand-lockup--hero {
+          margin-inline: auto;
+        }
+      }
+
       @media (max-width: 640px) {
         .brand-lockup {
-          height: 40px;
+          height: 48px;
+        }
+        .brand-lockup--hero {
+          height: 72px;
         }
       }
 
@@ -362,15 +379,15 @@
 
       body[data-theme="gamified"] .site-header .btn-primary,
       body[data-theme="gamified"] main .btn-primary {
-        background: #b8500a;
-        border-color: #b8500a;
+        background: #c0560c;
+        border-color: #c0560c;
         color: #fff8ec;
       }
 
       body[data-theme="gamified"] .site-header .btn-primary:hover,
       body[data-theme="gamified"] main .btn-primary:hover {
-        background: #9c4207;
-        border-color: #9c4207;
+        background: #a14608;
+        border-color: #a14608;
       }
 
       .btn-primary:hover {
@@ -1216,7 +1233,7 @@
         letter-spacing: 0.04em;
         padding: 3px 8px;
         border-radius: 999px;
-        background: #b8500a;
+        background: #c0560c;
         color: #fff8ec;
         margin-bottom: 4px;
       }

@@ -91,7 +91,7 @@ export default function LearnView() {
           {questions.length > 0 ? (
             setDone ? (
               <article className="card">
-                <div className="mascot-banner" style={{ marginBottom: 12 }}>
+                <div className="mascot-banner mascot-banner--center" style={{ marginBottom: 14 }}>
                   {state.mode !== 'serious' && (
                     <SageMascot
                       pose={(questions.length ? (setCorrect / questions.length) * 100 : 0) >= 70 ? 'cheer' : 'think'}
@@ -103,7 +103,7 @@ export default function LearnView() {
                     <h2 style={{ margin: '2px 0 0' }}>{setCorrect}/{questions.length} correct this set</h2>
                   </div>
                 </div>
-                <div className="set-stat-chips">
+                <div className="set-stat-chips" style={{ justifyContent: 'center' }}>
                   <span className="tool-pill">Correct <strong>{setCorrect}/{questions.length}</strong></span>
                   <span className="tool-pill">Accuracy <strong>{questions.length ? Math.round((setCorrect / questions.length) * 100) : 0}%</strong></span>
                   <span className="tool-pill">Mastery now <strong>{LEVEL_LABEL[mastery?.level] || 'Learning'}</strong></span>
@@ -119,7 +119,7 @@ export default function LearnView() {
                     </div>
                   ))}
                 </div>
-                <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', justifyContent: 'center' }}>
                   <button type="button" className="btn btn-primary btn-sm" onClick={() => { setQIdx(0); setResults([]); setSetDone(false); }}>Practice again</button>
                   {recommended && recommended.id !== skill.id && (
                     <button type="button" className="btn btn-sm" onClick={() => pickSkill(recommended.id)}>Next: {recommended.title} →</button>
