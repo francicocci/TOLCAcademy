@@ -27,7 +27,7 @@ export default defineConfig({
     VitePWA({
       registerType: 'autoUpdate',
       injectRegister: false, // registered explicitly in src/pwa/registerPWA.js
-      includeAssets: ['icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-192.png', 'icons/maskable-512.png'],
+      includeAssets: ['icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-192.png', 'icons/maskable-512.png', 'assets/brand/prepdragon-icon.svg', 'assets/brand/prepdragon-mark.svg', 'assets/brand/prepdragon-lockup.svg'],
       manifest: {
         name: 'PrepDragon — TOLC & IB Exam Prep',
         short_name: 'PrepDragon',
@@ -66,7 +66,7 @@ export default defineConfig({
           },
           {
             // Dragon sprites, scenes, decor and any future audio: immutable-ish art, cache-first.
-            urlPattern: ({ url }) => url.pathname.includes('/assets/sprites/') || url.pathname.includes('/assets/scenes/') || url.pathname.includes('roadmap-background'),
+            urlPattern: ({ url }) => url.pathname.includes('/assets/brand/') || url.pathname.includes('/assets/sprites/') || url.pathname.includes('/assets/scenes/') || url.pathname.includes('roadmap-background'),
             handler: 'CacheFirst',
             options: {
               cacheName: 'prepdragon-artwork',

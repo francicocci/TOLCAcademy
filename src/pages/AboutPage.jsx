@@ -6,12 +6,8 @@ export default function AboutPage({ goLanding, goApp }) {
     <>
       <header className="site-header">
         <div className="header-inner">
-          <button type="button" className="brand" onClick={goLanding} style={{ background: 'none', border: 0, cursor: 'pointer' }} aria-label="PrepDragon Home">
-            <img className="brand-logo" src="./assets/brand/prepdragon-logo.png" alt="PrepDragon emblem" width="50" height="50" />
-            <div className="brand-text-stack">
-              <span className="brand-wordmark">Prep<span>Dragon</span></span>
-              <span className="brand-subtag">TOLC · IB · STEM</span>
-            </div>
+          <button type="button" className="brand" onClick={goLanding} style={{ background: 'none', border: 0, padding: 0, cursor: 'pointer' }} aria-label="PrepDragon Home">
+            <img className="brand-lockup" src="./assets/brand/prepdragon-lockup.svg" alt="PrepDragon" height="48" />
           </button>
           <div className="header-controls">
             <ExamModeSwitch />
@@ -65,7 +61,10 @@ export default function AboutPage({ goLanding, goApp }) {
       </main>
       <footer>
         <div className="container" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 14, flexWrap: 'wrap' }}>
-          <span><strong>PrepDragon</strong> · Independent TOLC &amp; IB STEM Preparation</span>
+          <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
+            <img className="brand-mark-inline" src="./assets/brand/prepdragon-mark.svg" alt="" width="26" height="26" />
+            <span><strong>PrepDragon</strong> · Independent TOLC &amp; IB STEM Preparation</span>
+          </span>
           <div style={{ display: 'flex', gap: 16, flexWrap: 'wrap' }}>
             <button type="button" onClick={goLanding} style={{ background: 'none', border: 0, fontWeight: 600, cursor: 'pointer' }}>Home</button>
             <button type="button" onClick={goApp} style={{ background: 'none', border: 0, fontWeight: 600, cursor: 'pointer' }}>Open App</button>

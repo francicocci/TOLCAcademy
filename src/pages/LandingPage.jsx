@@ -74,11 +74,7 @@ export default function LandingPage({ goApp, goAbout }) {
       <header className="site-header">
         <div className="header-inner">
           <a className="brand" href="#top" aria-label="PrepDragon Home">
-            <img className="brand-logo" src="./assets/brand/prepdragon-logo.png" alt="PrepDragon emblem" width="50" height="50" />
-            <div className="brand-text-stack">
-              <span className="brand-wordmark">Prep<span>Dragon</span></span>
-              <span className="brand-subtag">TOLC · IB · STEM</span>
-            </div>
+            <img className="brand-lockup" src="./assets/brand/prepdragon-lockup.svg" alt="PrepDragon" height="48" fetchPriority="high" />
           </a>
           <nav className="nav-links" aria-label="Page navigation">
             <a href="#modes">Two Modes</a><a href="#companions">Companions</a><a href="#pricing">Pricing</a>
@@ -399,12 +395,9 @@ export default function LandingPage({ goApp, goAbout }) {
       <footer>
         <div className="container">
           <div style={{ margin: '0 0 12px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 14, flexWrap: 'wrap' }}>
-            <p style={{ margin: 0, display: 'flex', alignItems: 'center', gap: 12 }}>
-              <img className="brand-logo" src="./assets/brand/prepdragon-logo.png" alt="PrepDragon emblem" width="40" height="40" style={{ width: 40, height: 40, borderRadius: 10 }} />
-              <span style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-                <strong className="brand-wordmark" style={{ fontSize: '1.25rem' }}>Prep<span>Dragon</span></strong>
-                <span className="muted-sm">Independent TOLC &amp; IB STEM Exam Preparation</span>
-              </span>
+            <p style={{ margin: 0, display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
+              <img className="brand-lockup brand-lockup--sm" src="./assets/brand/prepdragon-lockup.svg" alt="PrepDragon" height="40" loading="lazy" decoding="async" />
+              <span className="muted-sm">Independent TOLC &amp; IB STEM Exam Preparation</span>
             </p>
             <nav style={{ display: 'flex', gap: 16, flexWrap: 'wrap', fontWeight: 600 }} aria-label="Footer links">
               <button type="button" onClick={goAbout} style={{ background: 'none', border: 0, fontWeight: 600, cursor: 'pointer' }}>About Us</button>

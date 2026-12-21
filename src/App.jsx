@@ -1,5 +1,6 @@
 import { lazy, Suspense, useCallback, useEffect, useState } from 'react';
 import usePrepStore from './state/usePrepStore.js';
+import useSpringPinchZoom from './utils/useSpringPinchZoom.js';
 
 const loadAppPage = () => import('./pages/AppPage.jsx');
 const LandingPage = lazy(() => import('./pages/LandingPage.jsx'));
@@ -23,6 +24,7 @@ export default function App() {
   const mode = usePrepStore((s) => s.state.mode);
   const toggleMode = usePrepStore((s) => s.toggleMode);
   const examInProgress = usePrepStore((s) => s.state.examInProgress);
+  useSpringPinchZoom();
 
   // Keep both data-theme (landing.css) and data-mode (app.css) aligned across routes.
   useEffect(() => {

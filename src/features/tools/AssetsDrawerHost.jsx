@@ -5,10 +5,10 @@ import { renderAssetsDrawer, wireAssetsEvents } from '../../components/AssetsDra
 export default function AssetsDrawerHost() {
   const state = usePrepStore((s) => s.state);
   const ref = useRef(null);
-  const [, forceUpdate] = useState(0);
-  const html = useMemo(() => { try { return renderAssetsDrawer(state); } catch { return ''; } }, [state, forceUpdate]);
+  const [tick, setTick] = useState(0);
+  const html = useMemo(() => { try { return renderAssetsDrawer(state); } catch { return ''; } }, [state, tick]);
   useEffect(() => {
-    if (ref.current && state.assetsDrawerOpen) wireAssetsEvents(ref.current, () => forceUpdate((n) => n + 1));
+    if (ref.current && state.assetsDrawerOpen) wireAssetsEvents(ref.current, () => setTick((n) => n + 1));
   }, [html, state.assetsDrawerOpen]);
   if (!state.assetsDrawerOpen) return null;
   return (

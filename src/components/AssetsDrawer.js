@@ -198,11 +198,13 @@ export function wireAssetsEvents(root, rerender) {
       formulaQuery = e.target.value;
       const pos = e.target.selectionStart;
       rerender();
-      const next = document.querySelector('#formula-search');
-      if (next) {
-        next.focus();
-        next.setSelectionRange(pos, pos);
-      }
+      requestAnimationFrame(() => {
+        const next = document.querySelector('#formula-search');
+        if (next) {
+          next.focus();
+          next.setSelectionRange(pos, pos);
+        }
+      });
     });
   }
 
@@ -241,12 +243,6 @@ export function wireAssetsEvents(root, rerender) {
   root.querySelectorAll('[data-calc-key]').forEach(btn => {
     btn.addEventListener('click', () => {
       handleCalcKey(btn.dataset.calcKey);
-      // The React bridge passes a no-op rerender; update the display directly
-      // (vanilla rerender re-rendered this drawer synchronously).
-      const exprEl = root.querySelector('.calc-expr');
-      if (exprEl) exprEl.textContent = calcExpr || ' ';
-      const valEl = root.querySelector('.calc-val');
-      if (valEl) valEl.textContent = calcVal;
       rerender();
     });
   });

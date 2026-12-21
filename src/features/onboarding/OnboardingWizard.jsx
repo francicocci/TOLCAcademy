@@ -192,7 +192,10 @@ export default function OnboardingWizard({ onActiveChange }) {
     <div className="onboard-overlay">
     <div ref={modalRef} tabIndex={-1} className="card onboard-modal" role="dialog" aria-modal="true" aria-label="Welcome to PrepDragon — set up your path">
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, flex: 'none' }}>
-        <span className="card-tag" style={{ margin: 0 }}>Welcome to PrepDragon</span>
+        <span className="card-tag" style={{ margin: 0, display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+          <img src="./assets/brand/prepdragon-mark.svg" alt="" width="24" height="24" style={{ display: 'block', flex: 'none' }} />
+          Welcome to PrepDragon
+        </span>
         <button type="button" className="btn btn-sm" style={{ whiteSpace: 'nowrap', flex: 'none' }} onClick={() => finish(false)}>Skip for now</button>
       </div>
       <div className="mq-progress-track" style={{ marginTop: 10, flex: 'none' }} role="progressbar" aria-label="Onboarding progress" aria-valuemin="0" aria-valuemax={steps.length} aria-valuenow={step + 1}>

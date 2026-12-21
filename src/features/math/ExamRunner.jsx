@@ -359,7 +359,7 @@ export default function ExamRunner({ autoFlash = false, onConsumedAutoFlash } = 
         </p>
       )}
       {/* Sticky exam header: timer + progress */}
-      <div className="exam-sticky-head" style={{ position: 'sticky', top: 8, zIndex: 5, background: 'var(--bg-card)', border: '1px solid var(--border)', borderRadius: 12, padding: '10px 14px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, flexWrap: 'wrap', marginBottom: 12 }}>
+      <div className="exam-sticky-head" style={{ position: 'sticky', top: 'calc(env(safe-area-inset-top, 0px) + 68px)', zIndex: 5, background: 'var(--bg-card)', border: '1px solid var(--border)', borderRadius: 12, padding: '10px 14px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, flexWrap: 'wrap', marginBottom: 12 }}>
         <strong>{track?.shortName}</strong>
         {state.mode === 'serious' && <span className="chip">Serious Exam Mode — timed</span>}
         <span className="muted-sm exam-sticky-progress">{q.sectionName} · Question {qIndex + 1} of {questions.length} · {answeredCount}/{questions.length} answered</span>

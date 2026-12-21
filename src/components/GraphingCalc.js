@@ -368,14 +368,16 @@ function evaluateCurrentExpr() {
 }
 
 function focusExprAtEnd(root) {
-  const histEl = root.querySelector('#gdc-history');
-  if (histEl) histEl.scrollTop = histEl.scrollHeight;
-  const inputEl = root.querySelector('#gdc-expr-input');
-  if (inputEl) {
-    inputEl.focus();
-    const len = inputEl.value.length;
-    inputEl.setSelectionRange(len, len);
-  }
+  requestAnimationFrame(() => {
+    const histEl = root.querySelector('#gdc-history');
+    if (histEl) histEl.scrollTop = histEl.scrollHeight;
+    const inputEl = root.querySelector('#gdc-expr-input');
+    if (inputEl) {
+      inputEl.focus();
+      const len = inputEl.value.length;
+      inputEl.setSelectionRange(len, len);
+    }
+  });
 }
 
 function syncGraphInputs(root) {
