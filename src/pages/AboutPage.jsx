@@ -22,42 +22,42 @@ export default function AboutPage({ goLanding, goApp }) {
       <main>
         <section className="hero">
           <div className="container">
-            <span className="eyebrow">About Us · Built by a Tutor &amp; Learner</span>
-            <h1>From both sides of the desk: making hard exam prep feel safe, steady, and human.</h1>
-            <p className="hero-sub">PrepDragon started with a simple observation after years spent both sitting STEM exams as a student and coaching students one-on-one as a tutor: most learners do not fail because they lack ability — they shut down when practice feels punitive, chaotic, or lonely.</p>
+            <span className="eyebrow">About · Francesco</span>
+            <h1>Built by a physics student and tutor, so my students can succeed.</h1>
+            <p className="hero-sub">I’m Francesco, an honors physics student with over three years of tutoring experience in IB Math, IB Physics, and Italian admission tests. I built PrepDragon so my students have a steady place to practice between lessons.</p>
           </div>
         </section>
         <section className="band">
           <div className="container grid-2">
             <article className="card">
-              <span className="card-tag">As a Learner</span><h2>Knowing how exam pressure feels</h2>
-              <p className="muted-sm">Preparing for timed STEM admission tests like CISIA TOLC or IB Math &amp; Physics can feel overwhelming: negative-marking penalties, dense formula booklets, and giant question PDFs make it hard to know where to start without burning out.</p>
-              <p className="muted-sm" style={{ marginBottom: 0 }}>What turns anxiety into momentum is clear structure—small daily units, visual Mastery Boxes that show honest progress, and step-by-step explanations that treat every wrong attempt as feedback rather than failure.</p>
+              <span className="card-tag">My Background</span><h2>Physics student, 3+ years tutoring</h2>
+              <p className="muted-sm">Studying honors physics keeps math at the center of my own week, so I know what it feels like to get stuck on a hard problem and not know where to start.</p>
+              <p className="muted-sm" style={{ marginBottom: 0 }}>Over the past three years I have tutored students in IB Math AA and AI (SL/HL), IB Physics, CISIA TOLC-I and TOLC-S, SAT Math, the Bocconi test, and the Italian Esame di Stato.</p>
             </article>
             <article className="card">
-              <span className="card-tag">As a Tutor</span><h2>Seeing what helps students click</h2>
-              <p className="muted-sm">Sitting across from students in private lessons teaches you what software alone cannot replace: encouragement, calm pacing, and spotting the exact misconception behind a recurring mistake.</p>
-              <p className="muted-sm" style={{ marginBottom: 0 }}>A great tutor should not have to spend half a lesson drilling basic arithmetic tables or guessing which unit went cold during the week. PrepDragon handles the daily habit and skill tracking so human mentoring goes further.</p>
+              <span className="card-tag">Why PrepDragon</span><h2>A platform for my students to succeed</h2>
+              <p className="muted-sm">In 1-to-1 lessons I write tailored LaTeX exercise sheets and walk through tricky problems one step at a time. What my students needed most between sessions was a structured place to keep practicing on their own.</p>
+              <p className="muted-sm" style={{ marginBottom: 0 }}>PrepDragon brings daily drills, worked solutions, and timed mocks into one browser app so every lesson can focus on the concepts that actually make things click.</p>
             </article>
           </div>
         </section>
         <section className="band">
           <div className="container">
-            <span className="card-tag">Our Principles</span><h2>A safe environment with real academic standards</h2>
+            <span className="card-tag">How I Teach</span><h2>Practice that backs up real tutoring</h2>
             <div className="pricing-grid about-principles-grid" style={{ marginTop: 16 }}>
-              <article className="card"><h3>Zero Shame on Mistakes</h3><p className="muted-sm" style={{ marginBottom: 0 }}>Effort XP rewards showing up, reading worked steps, and retrying until you truly earn Proficiency or Mastery—never mocking wrong answers.</p></article>
-              <article className="card"><h3>Pro-Tutor Philosophy</h3><p className="muted-sm" style={{ marginBottom: 0 }}>Built by a tutor, PrepDragon respects teaching. Pair daily self-paced practice with our live strategy webinars and 1-to-1 lessons whenever you want human depth.</p></article>
-              <article className="card"><h3>Safe, Ad-Free Space</h3><p className="muted-sm" style={{ marginBottom: 0 }}>Zero third-party ads, zero predatory mechanics, and a 1-click Serious mode toggle so younger learners practice in peace and test with discipline.</p></article>
+              <article className="card"><h3>Step-by-step, zero panic</h3><p className="muted-sm" style={{ marginBottom: 0 }}>Wrong answers still earn Effort XP and open worked solutions right away, so students keep going after mistakes.</p></article>
+              <article className="card"><h3>Tailored LaTeX drills</h3><p className="muted-sm" style={{ marginBottom: 0 }}>Clean math notation, topic-by-topic practice, and Serious Mode timers match real TOLC and IB exam conditions.</p></article>
+              <article className="card"><h3>Built for real progress</h3><p className="muted-sm" style={{ marginBottom: 0 }}>No ads or trackers. Daily drills build speed on your own; 1-to-1 lessons and workshops fix the gaps that stay stubborn.</p></article>
             </div>
           </div>
         </section>
         <section className="band">
           <div className="container">
             <div className="cta-banner">
-              <div><h2 style={{ marginBottom: 6 }}>Start practicing or meet a specialized tutor</h2><p className="muted-sm" style={{ margin: 0 }}>Jump straight into the interactive app or request a webinar / 1-to-1 lesson.</p></div>
+              <div><h2 style={{ marginBottom: 6 }}>Want to practice or book a lesson?</h2><p className="muted-sm" style={{ margin: 0 }}>Try the app free in your browser, or request a 1-to-1 session.</p></div>
               <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
                 <button type="button" className="btn" onClick={() => { goLanding(); setTimeout(() => document.getElementById('tutoring')?.scrollIntoView({ behavior: 'smooth' }), 50); }}>Webinars &amp; 1-to-1 Tutoring</button>
-                <button type="button" className="btn btn-primary" onClick={goApp}>Launch PrepDragon Free →</button>
+                <button type="button" className="btn btn-primary" onClick={goApp}>Start Free →</button>
               </div>
             </div>
           </div>
