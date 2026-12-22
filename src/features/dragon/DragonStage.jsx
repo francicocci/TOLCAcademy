@@ -38,7 +38,7 @@ export default function DragonStage({ dragon, mode = 'gamified', sanctuary = fal
   if (mode === 'serious') return null; // Exam Mode hides all dragon visuals (legacy rule).
   const placedNames = (dragon.room?.placedItems || []).map((id) => ROOM_DECOR_ITEMS.find((i) => i.id === id)?.name).filter(Boolean);
   return (
-    <div className="dragon-stage-root" role={editGrid ? 'region' : 'img'} aria-label={`${dragon.name} the ${lvl.stage.name} dragon in its room. Bond ${Math.round(dragon.bond)} percent, energy ${Math.round(dragon.energy)} percent.${dragon.isSleeping ? ' Sleeping.' : ''}${placedNames.length ? ` Placed items: ${placedNames.join(', ')}.` : ''} ${dragon.lastActionText || ''}`}>
+    <div className="dragon-stage-root" onDragStart={(e) => e.preventDefault()} role={editGrid ? 'region' : 'img'} aria-label={`${dragon.name} the ${lvl.stage.name} dragon in its room. Bond ${Math.round(dragon.bond)} percent, energy ${Math.round(dragon.energy)} percent.${dragon.isSleeping ? ' Sleeping.' : ''}${placedNames.length ? ` Placed items: ${placedNames.join(', ')}.` : ''} ${dragon.lastActionText || ''}`}>
       <div ref={ref} onClick={handleRoomClick} dangerouslySetInnerHTML={{ __html: html }} />
     </div>
   );

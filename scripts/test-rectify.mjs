@@ -58,4 +58,37 @@ assert.match(stats, /ICON_TROPHY/, 'StatsView League button must use trophy icon
 const exam = read('src/features/math/ExamRunner.jsx');
 assert.doesNotMatch(exam, /Solid risk discipline/, 'ExamRunner must replace stiff risk discipline copy');
 
+// 8. Performance invariants
+const pinch = read('src/utils/useSpringPinchZoom.js');
+assert.match(pinch, /if \(!moveBound\)/, 'useSpringPinchZoom must attach touchmove lazily on 2-finger touch');
+const mainJsx = read('src/main.jsx');
+assert.doesNotMatch(mainJsx, /app\.css/, 'main.jsx must not import app.css eagerly');
+assert.match(appPage, /import '\.\.\/styles\/app\.css';/, 'AppPage.jsx must lazy-import app.css');
+const indexHtml = read('index.html');
+assert.match(indexHtml, /media="print"/, 'index.html must load Google Fonts non-blocking');
+
+// Verify every .webp asset referenced in src/ exists in public/
+const srcFiles = [
+  'src/pages/LandingPage.jsx',
+  'src/pages/AppPage.jsx',
+  'src/components/DragonArt.js',
+  'src/components/SageMascot.jsx',
+  'src/features/path/PathRoadmap.jsx',
+  'src/data/dragonSlides.js',
+  'src/state/store.js',
+];
+const webpRefs = new Set();
+for (const file of srcFiles) {
+  const txt = read(file);
+  for (const m of txt.matchAll(/\.\/(assets\/[^'"`?]+\.webp)/g)) webpRefs.add(m[1]);
+}
+assert.ok(webpRefs.size > 0, 'Expected WebP asset references in src/');
+for (const rel of webpRefs) {
+  const p = new URL(`../public/${rel}`, import.meta.url);
+  assert.ok(fs.existsSync(p), `Missing referenced WebP asset: public/${rel}`);
+}
+
+assert.match(appCss, /\.pixel-room[\s\S]*?user-select:\s*none/, 'app.css must disable text/image selection inside .pixel-room');
+assert.match(appCss, /\.pixel-room[\s\S]*?-webkit-tap-highlight-color:\s*transparent/, 'app.css must disable tap highlight inside .pixel-room');
+
 console.log('RECTIFY OK');

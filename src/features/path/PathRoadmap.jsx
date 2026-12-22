@@ -15,10 +15,10 @@ const UNIT_THEMES = [
 
 // Dedicated roadmap-only scenic landmarks (never sold in the shop or placed in the room).
 const ROADMAP_DECOS = [
-  './assets/sprites/roadmap-campfire.png',
-  './assets/sprites/roadmap-signpost.png',
-  './assets/sprites/roadmap-tree.png',
-  './assets/sprites/roadmap-torch.png',
+  './assets/sprites/roadmap-campfire.webp',
+  './assets/sprites/roadmap-signpost.webp',
+  './assets/sprites/roadmap-tree.webp',
+  './assets/sprites/roadmap-torch.webp',
 ];
 
 function NodeIcon({ level, isCurrent, boss = false, size = 26 }) {
@@ -246,7 +246,7 @@ export default function PathRoadmap() {
                       )}
                       {showPropHere && (
                         <div className={`path-side-vignette is-${resolvedPropSide}`} aria-hidden="true">
-                          <img src={propSrc} alt="" className="path-side-prop" />
+                          <img src={propSrc} alt="" className="path-side-prop" loading="lazy" decoding="async" />
                         </div>
                       )}
                       <div className="path-node-wrap">
@@ -325,7 +325,7 @@ export default function PathRoadmap() {
                 <li className="path-item" style={{ '--off': `${bossOff}px` }}>
                   {!serious && !propOnMid && (
                     <div className={`path-side-vignette is-${resolvedPropSide}`} aria-hidden="true">
-                      <img src={propSrc} alt="" className="path-side-prop" />
+                      <img src={propSrc} alt="" className="path-side-prop" loading="lazy" decoding="async" />
                     </div>
                   )}
                   <div className="path-node-wrap">
@@ -338,7 +338,7 @@ export default function PathRoadmap() {
                       onClick={() => setOpenNodeId((prev) => (prev === bossId ? null : bossId))}
                     >
                       {!serious && isChapterEnd ? (
-                        <img src="./assets/sprites/roadmap-chest.png" alt="" className="path-chapter-chest-img" />
+                        <img src="./assets/sprites/roadmap-chest.webp" alt="" className="path-chapter-chest-img" loading="lazy" decoding="async" />
                       ) : (
                         <NodeIcon boss />
                       )}

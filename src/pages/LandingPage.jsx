@@ -122,8 +122,8 @@ export default function LandingPage({ goApp, goAbout }) {
                 {!serious ? (
                   <div id="preview-dragon">
                     <div className="dragon-stage">
-                      <img className="scene-bg" src="./assets/scenes/room-habbo-25d.png?v=14" alt="Cozy pixel-art study sanctuary" fetchPriority="high" decoding="async" />
-                      <img className="dragon-pet" src={heroPet ? './assets/sprites/hatchling-blink.png' : './assets/sprites/hatchling-idle.png'} alt="Hatchling dragon companion" fetchPriority="high" decoding="async" />
+                      <img className="scene-bg" src="./assets/scenes/room-habbo-25d.webp?v=14" alt="Cozy pixel-art study sanctuary" fetchPriority="high" decoding="async" />
+                      <img className="dragon-pet" src={heroPet ? './assets/sprites/hatchling-blink.webp' : './assets/sprites/hatchling-idle.webp'} alt="Hatchling dragon companion" fetchPriority="high" decoding="async" />
                       <div className={`hero-hearts${heroPet ? ' active' : ''}`} aria-hidden="true">
                         <img src="./assets/sprites/icon-heart.png?v=1" alt="" /><img src="./assets/sprites/icon-heart.png?v=1" alt="" /><img src="./assets/sprites/icon-heart.png?v=1" alt="" />
                       </div>
@@ -156,9 +156,9 @@ export default function LandingPage({ goApp, goAbout }) {
               <article className="card">
                 <span className="card-tag">Students</span><h3>Daily dragon drills</h3>
                 <div className="evo-strip">
-                  <div className="evo-stage"><img src="./assets/sprites/egg-idle.png" alt="Dragon Egg stage" loading="lazy" decoding="async" /><span>1. Egg</span></div>
-                  <div className="evo-stage"><img src="./assets/sprites/hatchling-idle.png" alt="Hatchling Dragon stage" loading="lazy" decoding="async" /><span>2. Hatchling</span></div>
-                  <div className="evo-stage"><img src="./assets/sprites/wyvern-idle.png" alt="Wyvern stage" loading="lazy" decoding="async" /><span>3. Wyvern</span></div>
+                  <div className="evo-stage"><img src="./assets/sprites/egg-idle.webp" alt="Dragon Egg stage" loading="lazy" decoding="async" /><span>1. Egg</span></div>
+                  <div className="evo-stage"><img src="./assets/sprites/hatchling-idle.webp" alt="Hatchling Dragon stage" loading="lazy" decoding="async" /><span>2. Hatchling</span></div>
+                  <div className="evo-stage"><img src="./assets/sprites/wyvern-idle.webp" alt="Wyvern stage" loading="lazy" decoding="async" /><span>3. Wyvern</span></div>
                 </div>
                 <ul className="clean-list">
                   <li>Wrong answers earn Effort XP and show worked steps.</li>

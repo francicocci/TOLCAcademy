@@ -1,7 +1,6 @@
 import React from 'react';
 import { createRoot } from 'react-dom/client';
 import './styles/landing.css'; // extracted verbatim from legacy index.html <style>
-import './styles/app.css'; // legacy app stylesheet, verbatim (5818 lines)
 import App from './App.jsx';
 import { registerPWA } from './pwa/registerPWA.js';
 

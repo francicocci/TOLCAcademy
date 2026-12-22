@@ -11,7 +11,7 @@ export const DRAGON_SPECIES = [
     unlockLevel: 1,
     breathLabel: 'Fire Breath',
     breathType: 'fire',
-    previewSprite: './assets/sprites/hatchling-idle.png?v=10',
+    previewSprite: './assets/sprites/hatchling-idle.webp?v=10',
     stages: [
       { minLevel: 1, id: 'egg', name: 'Ember Egg', title: 'Dormant Spark' },
       { minLevel: 3, id: 'hatchling', name: 'Flame Hatchling', title: 'Curious Scholar' },
@@ -27,7 +27,7 @@ export const DRAGON_SPECIES = [
     unlockLevel: 5,
     breathLabel: 'Lightning Breath',
     breathType: 'electric',
-    previewSprite: './assets/sprites/volt-hatchling-idle.png?v=11',
+    previewSprite: './assets/sprites/volt-hatchling-idle.webp?v=11',
     stages: [
       { minLevel: 1, id: 'egg', name: 'Storm Egg', title: 'Charged Shell' },
       { minLevel: 3, id: 'hatchling', name: 'Sparkling Boltling', title: 'Static Hatchling' },

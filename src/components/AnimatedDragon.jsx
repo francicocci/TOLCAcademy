@@ -11,6 +11,7 @@ export default function AnimatedDragon({ species, stageId, className, style, alt
   const [fi, setFi] = useState(0);
 
   useEffect(() => {
+    frames.slice(1).forEach((src) => { const img = new Image(); img.src = src; });
     if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return undefined;
     let alive = true;
     let timer;
@@ -25,5 +26,5 @@ export default function AnimatedDragon({ species, stageId, className, style, alt
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [slide.idle]);
 
-  return <img className={className} style={style} src={frames[fi]} alt={alt} aria-hidden={alt === '' ? 'true' : undefined} />;
+  return <img className={className} style={style} src={frames[fi]} alt={alt} decoding="async" aria-hidden={alt === '' ? 'true' : undefined} />;
 }

@@ -9682,3 +9682,44 @@ body[data-mode="serious"] .path-popover {
     transition: none;
   }
 }
+
+/* Mobile GPU performance: skip expensive per-frame backdrop-filter blurs and offscreen unit paint */
+.sanctuary-stage-frame,
+.sanctuary-stage-frame *,
+.pixel-room,
+.pixel-room * {
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.sanctuary-stage-frame img,
+.pixel-room img {
+  -webkit-user-drag: none;
+  user-drag: none;
+}
+
+.path-unit:not(:first-child) {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 420px;
+}
+
+@media (max-width: 720px), (pointer: coarse) {
+  .top-header,
+  body[data-mode="gamified"] .mobile-tabbar,
+  .sanctuary-dock,
+  .sanctuary-pill,
+  .profile-overlay,
+  .shop2-overlay {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+  body[data-mode="gamified"] .top-header,
+  body[data-mode="gamified"] .mobile-tabbar {
+    background: rgba(28, 21, 24, 0.97);
+  }
+  body[data-mode="gamified"] .profile-overlay,
+  body[data-mode="gamified"] .shop2-overlay {
+    background: rgba(14, 9, 10, 0.78);
+  }
+}

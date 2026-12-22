@@ -1,3 +1,4 @@
+import '../styles/app.css';
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import usePrepStore from '../state/usePrepStore.js';
@@ -49,14 +50,14 @@ const TABS = [
 ];
 
 const USER_AVATARS = [
-  { name: 'Dragon Hoodie', src: './assets/sprites/avatar-dragon-hoodie.jpg' },
-  { name: 'Scholar Witch', src: './assets/sprites/avatar-scholar-witch.jpg' },
-  { name: 'Cozy Scholar', src: './assets/sprites/avatar-cozy-scholar.jpg' },
-  { name: 'Star Cat', src: './assets/sprites/avatar-star-cat.jpg' },
-  { name: 'Ember Fox', src: './assets/sprites/avatar-ember-fox.jpg' },
-  { name: 'Scholar Owl', src: './assets/sprites/avatar-scholar-owl.jpg' },
-  { name: 'Red Panda', src: './assets/sprites/avatar-red-panda.jpg' },
-  { name: 'Leaf-Hat Frog', src: './assets/sprites/avatar-leaf-frog.jpg' },
+  { name: 'Dragon Hoodie', src: './assets/sprites/avatar-dragon-hoodie.webp' },
+  { name: 'Scholar Witch', src: './assets/sprites/avatar-scholar-witch.webp' },
+  { name: 'Cozy Scholar', src: './assets/sprites/avatar-cozy-scholar.webp' },
+  { name: 'Star Cat', src: './assets/sprites/avatar-star-cat.webp' },
+  { name: 'Ember Fox', src: './assets/sprites/avatar-ember-fox.webp' },
+  { name: 'Scholar Owl', src: './assets/sprites/avatar-scholar-owl.webp' },
+  { name: 'Red Panda', src: './assets/sprites/avatar-red-panda.webp' },
+  { name: 'Leaf-Hat Frog', src: './assets/sprites/avatar-leaf-frog.webp' },
 ];
 
 const CARE_ICONS = {
@@ -446,7 +447,8 @@ export default function AppPage({ goLanding, goAbout }) {
   const [avatar, setAvatar] = useState(() => {
     try {
       const saved = JSON.parse(localStorage.getItem('prepdragon-avatar:v1') || 'null');
-      return USER_AVATARS.find((a) => a.src === saved?.src) || USER_AVATARS[0];
+      const normalized = saved?.src ? saved.src.replace(/\.jpg$/, '.webp') : '';
+      return USER_AVATARS.find((a) => a.src === normalized) || USER_AVATARS[0];
     } catch {
       return USER_AVATARS[0];
     }

@@ -26,18 +26,18 @@ import { isWallSlotValid } from '../state/store.js';
 
 const SPECIES_SPRITES = {
   ember: {
-    egg: { idle: './assets/sprites/egg-idle.png?v=4', blink: './assets/sprites/egg-idle.png?v=4', breath: './assets/sprites/egg-idle.png?v=4', sizeClass: 'size-egg', mouthX: 50, mouthY: 32 },
-    hatchling: { idle: './assets/sprites/hatchling-idle.png?v=4', blink: './assets/sprites/hatchling-blink.png?v=4', breath: './assets/sprites/hatchling-breath.png?v=10', sizeClass: 'size-hatchling', mouthX: 84, mouthY: 48 },
-    wyvern: { idle: './assets/sprites/wyvern-idle.png?v=4', blink: './assets/sprites/wyvern-blink.png?v=1', breath: './assets/sprites/wyvern-breath.png?v=15', sizeClass: 'size-wyvern', mouthX: 70, mouthY: 54 },
-    drake: { idle: './assets/sprites/drake-idle.png?v=12', blink: './assets/sprites/drake-blink.png?v=1', breath: './assets/sprites/drake-breath.png?v=14', sizeClass: 'size-drake', mouthX: 82, mouthY: 38 },
-    sovereign: { idle: './assets/sprites/drake-idle.png?v=12', blink: './assets/sprites/drake-blink.png?v=1', breath: './assets/sprites/drake-breath.png?v=14', sizeClass: 'size-drake', mouthX: 82, mouthY: 38 }
+    egg: { idle: './assets/sprites/egg-idle.webp?v=4', blink: './assets/sprites/egg-idle.webp?v=4', breath: './assets/sprites/egg-idle.webp?v=4', sizeClass: 'size-egg', mouthX: 50, mouthY: 32 },
+    hatchling: { idle: './assets/sprites/hatchling-idle.webp?v=4', blink: './assets/sprites/hatchling-blink.webp?v=4', breath: './assets/sprites/hatchling-breath.webp?v=10', sizeClass: 'size-hatchling', mouthX: 84, mouthY: 48 },
+    wyvern: { idle: './assets/sprites/wyvern-idle.webp?v=4', blink: './assets/sprites/wyvern-blink.webp?v=1', breath: './assets/sprites/wyvern-breath.webp?v=15', sizeClass: 'size-wyvern', mouthX: 70, mouthY: 54 },
+    drake: { idle: './assets/sprites/drake-idle.webp?v=12', blink: './assets/sprites/drake-blink.webp?v=1', breath: './assets/sprites/drake-breath.webp?v=14', sizeClass: 'size-drake', mouthX: 82, mouthY: 38 },
+    sovereign: { idle: './assets/sprites/drake-idle.webp?v=12', blink: './assets/sprites/drake-blink.webp?v=1', breath: './assets/sprites/drake-breath.webp?v=14', sizeClass: 'size-drake', mouthX: 82, mouthY: 38 }
   },
   volt: {
-    egg: { idle: './assets/sprites/volt-egg-idle.png?v=11', blink: './assets/sprites/volt-egg-idle.png?v=11', breath: './assets/sprites/volt-egg-idle.png?v=11', sizeClass: 'size-egg', mouthX: 50, mouthY: 38 },
-    hatchling: { idle: './assets/sprites/volt-hatchling-idle.png?v=11', blink: './assets/sprites/volt-hatchling-blink.png?v=11', breath: './assets/sprites/volt-hatchling-breath.png?v=11', sizeClass: 'size-hatchling', mouthX: 83, mouthY: 50 },
-    wyvern: { idle: './assets/sprites/volt-wyvern-idle.png?v=11', blink: './assets/sprites/volt-wyvern-blink.png?v=1', breath: './assets/sprites/volt-wyvern-breath.png?v=11', sizeClass: 'size-wyvern', mouthX: 76, mouthY: 45 },
-    drake: { idle: './assets/sprites/volt-drake-idle.png?v=11', blink: './assets/sprites/volt-drake-blink.png?v=1', breath: './assets/sprites/volt-drake-breath.png?v=11', sizeClass: 'size-drake', mouthX: 72, mouthY: 44 },
-    sovereign: { idle: './assets/sprites/volt-drake-idle.png?v=11', blink: './assets/sprites/volt-drake-blink.png?v=1', breath: './assets/sprites/volt-drake-breath.png?v=11', sizeClass: 'size-drake', mouthX: 72, mouthY: 44 }
+    egg: { idle: './assets/sprites/volt-egg-idle.webp?v=11', blink: './assets/sprites/volt-egg-idle.webp?v=11', breath: './assets/sprites/volt-egg-idle.webp?v=11', sizeClass: 'size-egg', mouthX: 50, mouthY: 38 },
+    hatchling: { idle: './assets/sprites/volt-hatchling-idle.webp?v=11', blink: './assets/sprites/volt-hatchling-blink.webp?v=11', breath: './assets/sprites/volt-hatchling-breath.webp?v=11', sizeClass: 'size-hatchling', mouthX: 83, mouthY: 50 },
+    wyvern: { idle: './assets/sprites/volt-wyvern-idle.webp?v=11', blink: './assets/sprites/volt-wyvern-blink.webp?v=1', breath: './assets/sprites/volt-wyvern-breath.webp?v=11', sizeClass: 'size-wyvern', mouthX: 76, mouthY: 45 },
+    drake: { idle: './assets/sprites/volt-drake-idle.webp?v=11', blink: './assets/sprites/volt-drake-blink.webp?v=1', breath: './assets/sprites/volt-drake-breath.webp?v=11', sizeClass: 'size-drake', mouthX: 72, mouthY: 44 },
+    sovereign: { idle: './assets/sprites/volt-drake-idle.webp?v=11', blink: './assets/sprites/volt-drake-blink.webp?v=1', breath: './assets/sprites/volt-drake-breath.webp?v=11', sizeClass: 'size-drake', mouthX: 72, mouthY: 44 }
   }
 };
 
@@ -186,7 +186,7 @@ export function renderDragonRoom(dragon, { compact = false, featured = false, sa
     ? (OBJECT_PALETTES.find(p => p.id === (dragon.accessoryPalettes?.[equippedAcc.id] || 'default')) || OBJECT_PALETTES[0])
     : null;
   const accessoryHtml = equippedAcc
-    ? `<img class="pixel-dragon-accessory" src="${equippedAcc.sprite}" alt="" style="filter:${equippedAccPal.filter};" aria-hidden="true" />`
+    ? `<img class="pixel-dragon-accessory" draggable="false" src="${equippedAcc.sprite}" alt="" style="filter:${equippedAccPal.filter};" aria-hidden="true" />`
     : '';
 
   const solidOccupied = new Set();
@@ -262,11 +262,12 @@ export function renderDragonRoom(dragon, { compact = false, featured = false, sa
   return `
     <div class="pixel-room room-theme-${theme.id} ${compact ? 'pixel-room-compact' : ''} ${featured ? 'pixel-room-featured' : ''} ${sanctuary ? 'pixel-room-sanctuary' : ''} ${editGrid ? 'is-grid-editing' : ''} ${!compact && roomView.zoom > 1 ? 'is-zoomed' : ''}" data-dragon-room>
       <div class="pixel-room-viewport" data-room-viewport style="transform:${vpTransform};">
-        <img class="habbo-room-img" src="./assets/scenes/room-habbo-25d.png?v=14" alt="Cozy 2:1 Isometric Dragon Study Room" />
+        <img class="habbo-room-img" draggable="false" src="./assets/scenes/room-habbo-25d.webp?v=14" alt="Cozy 2:1 Isometric Dragon Study Room" />
         <div class="pixel-hearth-glow" aria-hidden="true"></div>
         ${rugDef && rugDef.sprite ? `
           <img
             class="habbo-carpet-img"
+            draggable="false"
             src="${rugDef.sprite}"
             alt="${rugDef.name} (${rugPaletteDef.name})"
             style="filter:${rugFilter};"
@@ -298,6 +299,7 @@ export function renderDragonRoom(dragon, { compact = false, featured = false, sa
             <div class="pixel-dragon-shadow" aria-hidden="true"></div>
             <img
               class="pixel-dragon-sprite ${tintClass}"
+              draggable="false"
               src="${sleepy ? spriteInfo.blink : spriteInfo.idle}"
               alt="${dragon.name} (${stageId})"
             />
@@ -308,10 +310,10 @@ export function renderDragonRoom(dragon, { compact = false, featured = false, sa
           </div>
           <div class="pixel-nap-zzz" aria-hidden="true"><span>z</span><span>Z</span><span>z</span></div>
           <div class="pixel-pet-hearts" aria-hidden="true">
-            <img class="pet-heart-sprite" src="./assets/sprites/icon-heart.png?v=1" alt="" />
-            <img class="pet-heart-sprite" src="./assets/sprites/icon-heart.png?v=1" alt="" />
-            <img class="pet-heart-sprite" src="./assets/sprites/icon-heart.png?v=1" alt="" />
-            <img class="pet-heart-sprite" src="./assets/sprites/icon-heart.png?v=1" alt="" />
+            <img class="pet-heart-sprite" draggable="false" src="./assets/sprites/icon-heart.png?v=1" alt="" />
+            <img class="pet-heart-sprite" draggable="false" src="./assets/sprites/icon-heart.png?v=1" alt="" />
+            <img class="pet-heart-sprite" draggable="false" src="./assets/sprites/icon-heart.png?v=1" alt="" />
+            <img class="pet-heart-sprite" draggable="false" src="./assets/sprites/icon-heart.png?v=1" alt="" />
           </div>
         </div>
       </div>

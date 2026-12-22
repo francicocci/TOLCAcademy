@@ -21,6 +21,7 @@ export default function useSpringPinchZoom() {
     if (!root) return undefined;
 
     let pinching = false;
+    let moveBound = false;
     let startDist = 1;
     let rootLeft = 0;
     let rootTop = 0;
@@ -35,6 +36,12 @@ export default function useSpringPinchZoom() {
       root.style.transformOrigin = '';
       root.style.transition = '';
       root.style.willChange = '';
+    };
+
+    const unbindMove = () => {
+      if (!moveBound) return;
+      window.removeEventListener('touchmove', onTouchMove);
+      moveBound = false;
     };
 
     const onGesture = (e) => {
@@ -57,6 +64,10 @@ export default function useSpringPinchZoom() {
       root.style.transition = 'none';
       root.style.transformOrigin = '0 0';
       root.style.willChange = 'transform';
+      if (!moveBound) {
+        window.addEventListener('touchmove', onTouchMove, { passive: false });
+        moveBound = true;
+      }
     };
 
     const onTouchMove = (e) => {
@@ -72,6 +83,7 @@ export default function useSpringPinchZoom() {
     const release = (e) => {
       if (!pinching || (e.touches && e.touches.length >= 2)) return;
       pinching = false;
+      unbindMove();
       const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
       if (reduced) {
         resetInline();
@@ -91,17 +103,16 @@ export default function useSpringPinchZoom() {
     window.addEventListener('gesturestart', onGesture, { passive: false });
     window.addEventListener('gesturechange', onGesture, { passive: false });
     window.addEventListener('touchstart', onTouchStart, { passive: true });
-    window.addEventListener('touchmove', onTouchMove, { passive: false });
     window.addEventListener('touchend', release, { passive: true });
     window.addEventListener('touchcancel', release, { passive: true });
     root.addEventListener('transitionend', onTransitionEnd);
 
     return () => {
       clearTimeout(clearTimer);
+      unbindMove();
       window.removeEventListener('gesturestart', onGesture);
       window.removeEventListener('gesturechange', onGesture);
       window.removeEventListener('touchstart', onTouchStart);
-      window.removeEventListener('touchmove', onTouchMove);
       window.removeEventListener('touchend', release);
       window.removeEventListener('touchcancel', release);
       root.removeEventListener('transitionend', onTransitionEnd);
