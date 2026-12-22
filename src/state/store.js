@@ -234,7 +234,7 @@ function defaultState() {
     claimedUnitRewards: [],
     billing: {
       primaryCohort: 'all',
-      unlockedBundles: ['tolc', 'ib'],
+      unlockedBundles: ['tolc', 'ib', 'sat'],
       cycle: 'monthly',
       receipts: []
     }

@@ -5,8 +5,31 @@ import { SLIDES } from '../data/dragonSlides.js';
 import ExamModeSwitch from '../components/ExamModeSwitch.jsx';
 
 // Static counts keep the 50 KB question bank out of the Landing bundle.
-const TRACK_COUNTS = { 'tolc-i': 36, 'tolc-s': 18, 'tolc-med': 16, 'ib-math-aa': 18, 'ib-math-ai': 18, 'ib-physics': 18 };
+const TRACK_COUNTS = { 'tolc-i': 36, 'tolc-s': 18, 'tolc-med': 16, 'ib-math-aa': 18, 'ib-math-ai': 18, 'ib-physics': 18, 'sat-math': 28 };
 const prefetchApp = () => import('./AppPage.jsx');
+
+const PLAN_GOALS = [
+  { id: 'tolc', label: 'Italian Uni (TOLC)' },
+  { id: 'ib', label: 'IB Diploma' },
+  { id: 'sat', label: 'International Uni (SAT)' },
+];
+
+const PLANS_BY_GOAL = {
+  tolc: [
+    ['Explore', 'Free Preview', '€0', 'Try lessons, both modes, and built-in tools in your browser.', '', 'Try Free Now'],
+    ['CISIA', 'TOLC Pass', 'Coming soon', 'TOLC-I, TOLC-S, and Med Sciences timed sets with +1 / −0.25 analytics.', 'featured', 'Notify me'],
+  ],
+  ib: [
+    ['Explore', 'Free Preview', '€0', 'Try IB lessons, Paper 1/2 rules, and built-in formula booklet.', '', 'Try Free Now'],
+    ['IB Diploma', 'IB Pass', 'Coming soon', 'IB Math AA, AI, and Physics papers with GDC and Band 1–7 insights.', '', 'Notify me'],
+    ['Best Value', 'IB + Uni Bridge', 'Coming soon', 'IB Diploma prep paired with Digital SAT Math & TOLC for university admissions.', 'featured', 'Notify me'],
+  ],
+  sat: [
+    ['Explore', 'Free Preview', '€0', 'Try Digital SAT Math drills and the built-in graphing calculator.', '', 'Try Free Now'],
+    ['Bocconi · EU · US', 'Digital SAT Math Pass', 'Coming soon', '2-module practice, no guessing penalty, built for Bocconi, Polimi & US/EU apps.', 'featured', 'Notify me'],
+    ['IB + Uni', 'IB + SAT Bundle', 'Coming soon', 'Combine IB Math/Physics with Digital SAT Math in one workspace.', '', 'Notify me'],
+  ],
+};
 
 export default function LandingPage({ goApp, goAbout }) {
   const mode = usePrepStore((s) => s.state.mode);
@@ -27,6 +50,7 @@ export default function LandingPage({ goApp, goAbout }) {
   }, [inqOpen]);
   const [heroPet, setHeroPet] = useState(false);
   const [installable, setInstallable] = useState(false);
+  const [planGoal, setPlanGoal] = useState('tolc');
   const carTimer = useRef(null);
   const blinkTimer = useRef(null);
 
@@ -110,7 +134,7 @@ export default function LandingPage({ goApp, goAbout }) {
                 <a className="btn" href="#tutoring">Webinars &amp; Tutors</a>
               </div>
               <div className="hero-metrics" aria-label="Platform highlights">
-                <div className="metric-box"><strong>6 Exam Tracks</strong><span>TOLC-I/S/MED · IB AA/AI/Phys</span></div>
+                <div className="metric-box"><strong>7 Exam Tracks</strong><span>TOLC · IB · Digital SAT Math</span></div>
                 <div className="metric-box"><strong>Ad-Free</strong><span>No trackers · Effort XP on tries</span></div>
                 <div className="metric-box"><strong>Dual Mode</strong><span>Dragon Habit or Serious Exam</span></div>
               </div>
@@ -336,15 +360,24 @@ export default function LandingPage({ goApp, goAbout }) {
 
         <section id="pricing" className="band reveal">
           <div className="container">
-            <div className="section-head"><h2>Plans</h2><p>Start free in your browser. No credit card required.</p></div>
-            <div className="pricing-grid">
-              {[
-                ['Explore', 'Free Preview', '€0', 'Try lessons, both modes, and built-in tools in your browser.', '', 'Try Free Now'],
-                ['CISIA', 'TOLC Pass', 'Coming soon', 'TOLC-I, S, and MED timed sets plus CISIA analytics.', '', 'Notify me'],
-                ['IB Diploma', 'IB Pass', 'Coming soon', 'IB Math AA, AI, and Physics papers with GDC and Band insights.', '', 'Notify me'],
-                ['Best Value', 'Dual Pass (IB + TOLC)', 'Coming soon', 'All IB and TOLC tracks, GDC, and cross-exam stats.', 'featured', 'Notify me'],
-              ].map(([tag, name, price, desc, cls, cta]) => (
-                <article key={name} className={`price-card ${cls}`}>
+            <div className="section-head"><h2>Plans</h2><p>Pick your study goal — start free in your browser.</p></div>
+            <div className="plan-goal-tabs" role="tablist" aria-label="Choose your exam goal">
+              {PLAN_GOALS.map((g) => (
+                <button
+                  key={g.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={planGoal === g.id}
+                  className={`plan-goal-tab${planGoal === g.id ? ' is-active' : ''}`}
+                  onClick={() => setPlanGoal(g.id)}
+                >
+                  {g.label}
+                </button>
+              ))}
+            </div>
+            <div className={`pricing-grid pricing-grid--${PLANS_BY_GOAL[planGoal].length}`}>
+              {PLANS_BY_GOAL[planGoal].map(([tag, name, price, desc, cls, cta]) => (
+                <article key={`${planGoal}-${name}`} className={`price-card ${cls}`}>
                   <div><span className="card-tag">{tag}</span><h3>{name}</h3><div className="price-num">{price}</div><p className="muted-sm">{desc}</p></div>
                   {name === 'Free Preview'
                     ? <button type="button" className="btn" onClick={goApp}>{cta}</button>

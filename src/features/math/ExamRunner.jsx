@@ -1,11 +1,12 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { EXAM_TRACKS, getTrackById } from '../../data/curriculum.js';
-import { QUESTION_BANK } from '../../data/questions.js';
+import { useTrackQuestions } from '../../data/questionLoader.js';
 import MathText from '../../components/MathText.jsx';
 import MathQuestionCard from './MathQuestionCard.jsx';
 import SageMascot from '../../components/SageMascot.jsx';
 import usePrepStore from '../../state/usePrepStore.js';
 import { shuffleOptions } from '../../utils/shuffleOptions.js';
+import { isSprCorrect } from '../../utils/sprGrade.js';
 
 const LETTERS = ['A', 'B', 'C', 'D', 'E', 'F'];
 const AUTOSAVE_KEY = 'prepdragon_exam_autosave_v1';
@@ -34,7 +35,7 @@ export default function ExamRunner({ autoFlash = false, onConsumedAutoFlash } = 
   const [announce, setAnnounce] = useState('');
   const [navOpen, setNavOpen] = useState(() => (typeof window === 'undefined' ? true : window.matchMedia('(min-width: 641px)').matches));
   const [flash, setFlash] = useState(null); // { idx, left, done, correct }
-  const allQs = useMemo(() => [...QUESTION_BANK, ...((state.customQuestions || []))], [state.customQuestions]);
+  const allQs = useTrackQuestions(trackId, state.customQuestions);
   const flashQs = useMemo(() => allQs.filter((q) => q.trackId === trackId).slice(0, 5), [allQs, trackId]);
   useEffect(() => {
     if (!autoFlash || flashQs.length === 0) return;
@@ -63,6 +64,7 @@ export default function ExamRunner({ autoFlash = false, onConsumedAutoFlash } = 
     const sections = sectionMode === 'all' ? (track?.examSections || []) : (track?.examSections || []).filter((s) => s.id === sectionMode);
     return sections.flatMap((s) => allQs
       .filter((q) => q.trackId === trackId && q.sectionId === s.id)
+      .slice(0, s.questions || 25)
       .map((q) => ({ ...q, sectionName: s.name, sectionCalc: s.calculator })));
   }, [track, trackId, sectionMode, allQs]);
   // Seeded per-question option shuffle (bank is index-0 biased). Answers are
@@ -70,7 +72,9 @@ export default function ExamRunner({ autoFlash = false, onConsumedAutoFlash } = 
   // shuffle, so autosave/resume stays consistent.
   const displayCorrect = useMemo(() => {
     const m = new Map();
-    questions.forEach((q) => m.set(q.id, shuffleOptions(q.options, q.correctIndex, q.id)));
+    questions.forEach((q) => {
+      if (q.type !== 'spr') m.set(q.id, shuffleOptions(q.options, q.correctIndex, q.id));
+    });
     return m;
   }, [questions]);
   const budget = questions.reduce((sum, q) => sum + (q.estSeconds || 60), 0);
@@ -143,11 +147,15 @@ export default function ExamRunner({ autoFlash = false, onConsumedAutoFlash } = 
 
   const finish = (timedOut = false) => {
     const wrongPenalty = isTolc ? 0.25 : 0;
-    const items = questions.map((q, i) => ({
-      skillId: q.skillId,
-      difficulty: q.difficulty,
-      status: answers[i] === undefined ? 'skipped' : answers[i] === (displayCorrect.get(q.id)?.correctIndex ?? q.correctIndex) ? 'correct' : 'wrong',
-    }));
+    const items = questions.map((q, i) => {
+      const rawAns = answers[i];
+      const isBlank = rawAns === undefined || (typeof rawAns === 'string' && !rawAns.trim());
+      if (isBlank) return { skillId: q.skillId, difficulty: q.difficulty, status: 'skipped' };
+      const ok = q.type === 'spr'
+        ? isSprCorrect(rawAns, q.answers, q.tolerance)
+        : rawAns === (displayCorrect.get(q.id)?.correctIndex ?? q.correctIndex);
+      return { skillId: q.skillId, difficulty: q.difficulty, status: ok ? 'correct' : 'wrong' };
+    });
     const correctCount = items.filter((i) => i.status === 'correct').length;
     const wrongCount = items.filter((i) => i.status === 'wrong').length;
     const skipped = items.length - correctCount - wrongCount;
@@ -210,7 +218,7 @@ export default function ExamRunner({ autoFlash = false, onConsumedAutoFlash } = 
       if (k.length === 1 && k >= 'A' && k <= 'F') {
         const idx = k.charCodeAt(0) - 65;
         const cur = questions[qIndex];
-        if (cur && idx < cur.options.length) setAnswers((a) => ({ ...a, [qIndex]: idx }));
+        if (cur && cur.type !== 'spr' && idx < (cur.options?.length || 0)) setAnswers((a) => ({ ...a, [qIndex]: idx }));
       }
     };
     window.addEventListener('keydown', onKey);
@@ -371,16 +379,41 @@ export default function ExamRunner({ autoFlash = false, onConsumedAutoFlash } = 
         <div ref={questionRef} tabIndex={-1} style={{ outline: 'none' }}>
           <p style={{ fontSize: '1.05rem' }}><strong style={{ marginRight: 8 }}>Q{qIndex + 1}.</strong><MathText>{q.prompt}</MathText></p>
         </div>
-        <div className="exam-options" style={{ marginTop: 10 }} title="Taps record instantly — tap another option to change your answer.">
-          {(displayCorrect.get(q.id)?.options || q.options).map((opt, oi) => (
-            <button key={opt} type="button" className={`opt-chip ${answers[qIndex] === oi ? 'selected' : ''}`}
-              aria-pressed={answers[qIndex] === oi} aria-keyshortcuts={LETTERS[oi]}
-              onClick={() => setAnswers((a) => ({ ...a, [qIndex]: oi }))}>
-              <span className="opt-letter" aria-hidden="true">{LETTERS[oi]}</span>
-              <MathText>{opt}</MathText>
-            </button>
-          ))}
-        </div>
+        {q.type === 'spr' ? (
+          <div className="spr-box">
+            <input
+              type="text"
+              inputMode="decimal"
+              autoComplete="off"
+              spellCheck={false}
+              className="spr-input"
+              placeholder="Type your answer (e.g. 42, -3.5, 3/4)"
+              aria-label={`Answer for question ${qIndex + 1}`}
+              value={typeof answers[qIndex] === 'string' ? answers[qIndex] : ''}
+              onChange={(e) => {
+                const val = e.target.value;
+                setAnswers((a) => {
+                  const next = { ...a };
+                  if (!val.trim()) delete next[qIndex];
+                  else next[qIndex] = val;
+                  return next;
+                });
+              }}
+            />
+            <p className="muted-sm" style={{ margin: '6px 0 0' }}>Enter a number or fraction (no spaces needed).</p>
+          </div>
+        ) : (
+          <div className="exam-options" style={{ marginTop: 10 }} title="Taps record instantly — tap another option to change your answer.">
+            {(displayCorrect.get(q.id)?.options || q.options).map((opt, oi) => (
+              <button key={opt} type="button" className={`opt-chip ${answers[qIndex] === oi ? 'selected' : ''}`}
+                aria-pressed={answers[qIndex] === oi} aria-keyshortcuts={LETTERS[oi]}
+                onClick={() => setAnswers((a) => ({ ...a, [qIndex]: oi }))}>
+                <span className="opt-letter" aria-hidden="true">{LETTERS[oi]}</span>
+                <MathText>{opt}</MathText>
+              </button>
+            ))}
+          </div>
+        )}
       </article>
 
       {/* Question navigator, grouped by section — outside the question card */}

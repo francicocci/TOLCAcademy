@@ -3,3 +3,6 @@ dist/
 dev-dist/
 .DS_Store
 .firecrawl/
+docs/question-banks/*.pdf
+docs/question-banks/*.txt
+docs/question-banks/_chunks/

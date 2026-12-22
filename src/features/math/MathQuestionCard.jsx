@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import MathText from '../../components/MathText.jsx';
 import usePrepStore from '../../state/usePrepStore.js';
 import { shuffleOptions } from '../../utils/shuffleOptions.js';
+import { isSprCorrect } from '../../utils/sprGrade.js';
 
 const LETTERS = ['A', 'B', 'C', 'D', 'E', 'F'];
 const REPORTS_KEY = 'prepdragon_question_reports_v1';
@@ -47,7 +48,8 @@ export default function MathQuestionCard({ question, trackId, onNext, onAnswered
   const recordPracticeAttempt = usePrepStore((s) => s.recordPracticeAttempt);
   const dragon = usePrepStore((s) => s.state.dragon);
   const [selected, setSelected] = useState(null);
-  const [picked, setPicked] = useState(null); // recorded answer (post-Check)
+  const [typed, setTyped] = useState('');
+  const [picked, setPicked] = useState(null); // recorded answer (post-Check): idx for MCQ, string for SPR
   const [hintsUsed, setHintsUsed] = useState(0);
   const [showHint, setShowHint] = useState(false);
   const [rating, setRating] = useState(null); // 'easy' | 'hard' | 'reported'
@@ -55,25 +57,30 @@ export default function MathQuestionCard({ question, trackId, onNext, onAnswered
   const [reportDetail, setReportDetail] = useState('');
   const [reportRef, setReportRef] = useState(null);
   const feedbackRef = useRef(null);
+  const isSpr = question?.type === 'spr';
   const totalHints = question?.hints?.length || 0;
   // Seeded shuffle: correct-answer position varies per question (bank is
   // index-0 biased) but is stable for this question id across re-renders.
   const shuffled = useMemo(
-    () => shuffleOptions(question?.options || [], question?.correctIndex ?? 0, question?.id || 'question'),
-    [question],
+    () => (isSpr ? { options: [], correctIndex: -1 } : shuffleOptions(question?.options || [], question?.correctIndex ?? 0, question?.id || 'question')),
+    [question, isSpr],
   );
 
   // Select-then-Check (F6): a tap only selects; recording happens on Check,
   // so a phone misclick can be corrected before it counts.
   const choose = useCallback((idx) => {
-    if (!question || picked !== null) return;
+    if (!question || picked !== null || isSpr) return;
     setSelected(idx);
-  }, [question, picked]);
+  }, [question, picked, isSpr]);
 
   const checkAnswer = useCallback(() => {
-    if (!question || picked !== null || selected === null) return;
-    const isCorrect = selected === shuffled.correctIndex;
-    setPicked(selected);
+    if (!question || picked !== null) return;
+    if (isSpr && !typed.trim()) return;
+    if (!isSpr && selected === null) return;
+    const isCorrect = isSpr
+      ? isSprCorrect(typed, question.answers, question.tolerance)
+      : selected === shuffled.correctIndex;
+    setPicked(isSpr ? typed.trim() : selected);
     setTimeout(() => {
       const el = feedbackRef.current;
       if (!el) return;
@@ -89,7 +96,7 @@ export default function MathQuestionCard({ question, trackId, onNext, onAnswered
       trackId: trackId || question.trackId,
     });
     onAnswered?.(isCorrect, { questionId: question.id, skipped: false });
-  }, [question, picked, selected, hintsUsed, trackId, recordPracticeAttempt, onAnswered, shuffled]);
+  }, [question, picked, selected, typed, isSpr, hintsUsed, trackId, recordPracticeAttempt, onAnswered, shuffled]);
 
   const skipQuestion = useCallback(() => {
     if (!question || picked !== null) return;
@@ -107,45 +114,73 @@ export default function MathQuestionCard({ question, trackId, onNext, onAnswered
       if (e.key === 'Enter') {
         if (picked === null) checkAnswer();
         else if (onNext) onNext();
-      } else if (picked === null && k.length === 1 && k >= 'A' && k <= 'F') {
+      } else if (!isSpr && picked === null && k.length === 1 && k >= 'A' && k <= 'F') {
         const idx = k.charCodeAt(0) - 65;
-        if (idx < question.options.length) choose(idx);
+        if (idx < (question.options?.length || 0)) choose(idx);
       }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [question, picked, choose, checkAnswer, onNext]);
+  }, [question, picked, isSpr, choose, checkAnswer, onNext]);
 
   if (!question) return null;
-  const correct = picked !== null && picked === shuffled.correctIndex;
+  const correct = picked !== null && (isSpr
+    ? isSprCorrect(picked, question.answers, question.tolerance)
+    : picked === shuffled.correctIndex);
   const steps = picked !== null ? splitSteps(question.explanation) : [];
 
   return (
     <article className="card">
       <div style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: 8 }}>
-        <span className="card-tag">{question.difficulty} · ~{question.estSeconds}s{skillTitle ? ` · ${skillTitle}` : ''}</span>
+        <span className="card-tag">{question.difficulty} · ~{question.estSeconds}s{isSpr ? ' · Free response' : ''}{skillTitle ? ` · ${skillTitle}` : ''}</span>
       </div>
       <MathText as="p" style={{ fontSize: '1.05rem' }}>{question.prompt}</MathText>
-      <div className="options-grid" style={{ marginTop: 10 }}>
-        {shuffled.options.map((opt, i) => {
-          const isPicked = picked !== null && i === picked;
-          const isRight = picked !== null && i === shuffled.correctIndex;
-          const cls = [
-            'opt-chip',
-            picked === null && selected === i ? 'selected' : '',
-            isRight ? 'is-correct' : '',
-            isPicked && !isRight ? 'is-wrong-pick' : '',
-          ].filter(Boolean).join(' ');
-          return (
-            <button key={opt} type="button" className={cls} disabled={picked !== null} aria-pressed={picked === null && selected === i} aria-keyshortcuts={LETTERS[i]} onClick={() => choose(i)}>
-              <span className="opt-letter" aria-hidden="true">{isRight ? (
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round"><path d="M4 12.5 9.5 18 20 6.5" /></svg>
-              ) : LETTERS[i]}</span>
-              <MathText>{opt}</MathText>
-            </button>
-          );
-        })}
-      </div>
+      {isSpr ? (
+        <div className="spr-box">
+          <input
+            type="text"
+            inputMode="decimal"
+            autoComplete="off"
+            spellCheck={false}
+            className={`spr-input${picked !== null ? (correct ? ' is-correct' : ' is-wrong-pick') : ''}`}
+            placeholder="Type your answer (e.g. 42, -3.5, 3/4)"
+            aria-label="Your answer"
+            value={typed}
+            disabled={picked !== null}
+            onChange={(e) => setTyped(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' && picked === null && typed.trim()) {
+                e.preventDefault();
+                checkAnswer();
+              }
+            }}
+          />
+          {picked !== null && !correct && (
+            <p className="spr-answer-key">Correct answer: <strong>{question.answers?.[0]}</strong></p>
+          )}
+        </div>
+      ) : (
+        <div className="options-grid" style={{ marginTop: 10 }}>
+          {shuffled.options.map((opt, i) => {
+            const isPicked = picked !== null && i === picked;
+            const isRight = picked !== null && i === shuffled.correctIndex;
+            const cls = [
+              'opt-chip',
+              picked === null && selected === i ? 'selected' : '',
+              isRight ? 'is-correct' : '',
+              isPicked && !isRight ? 'is-wrong-pick' : '',
+            ].filter(Boolean).join(' ');
+            return (
+              <button key={opt} type="button" className={cls} disabled={picked !== null} aria-pressed={picked === null && selected === i} aria-keyshortcuts={LETTERS[i]} onClick={() => choose(i)}>
+                <span className="opt-letter" aria-hidden="true">{isRight ? (
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round"><path d="M4 12.5 9.5 18 20 6.5" /></svg>
+                ) : LETTERS[i]}</span>
+                <MathText>{opt}</MathText>
+              </button>
+            );
+          })}
+        </div>
+      )}
 
       {picked === null && (
         <div className="mq-actions">
@@ -159,7 +194,14 @@ export default function MathQuestionCard({ question, trackId, onNext, onAnswered
               </button>
             )}
           </span>
-          <button type="button" className="btn btn-primary btn-sm mq-check" disabled={selected === null} title={selected === null ? 'Select an option first' : 'A–F select · Enter checks'} aria-label={selected === null ? 'Check answer (select an option first)' : 'Check answer'} onClick={checkAnswer}>
+          <button
+            type="button"
+            className="btn btn-primary btn-sm mq-check"
+            disabled={isSpr ? !typed.trim() : selected === null}
+            title={isSpr ? 'Enter checks your answer' : selected === null ? 'Select an option first' : 'A–F select · Enter checks'}
+            aria-label={isSpr ? 'Check answer' : selected === null ? 'Check answer (select an option first)' : 'Check answer'}
+            onClick={checkAnswer}
+          >
             Check answer
           </button>
         </div>
@@ -169,8 +211,8 @@ export default function MathQuestionCard({ question, trackId, onNext, onAnswered
           {question.hints.slice(0, hintsUsed).map((h) => <li key={h}><MathText>{h}</MathText></li>)}
         </ul>
       )}
-      {picked === null && selected === null && (
-        <p className="muted-sm" style={{ marginTop: 8 }}>Select an option first.</p>
+      {picked === null && (isSpr ? !typed.trim() : selected === null) && (
+        <p className="muted-sm" style={{ marginTop: 8 }}>{isSpr ? 'Type a number or fraction (e.g. 42, -3.5, 3/4).' : 'Select an option first.'}</p>
       )}
 
       {picked !== null && (

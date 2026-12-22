@@ -38,13 +38,31 @@ export const BILLING_PLANS = [
     description: 'Unlock IB Math AA, Math AI, Physics & Exam GDC for TOLC takers.'
   },
   {
-    id: 'all-access',
-    name: 'Dual Pass (IB + TOLC)',
-    bundles: ['tolc', 'ib'],
+    id: 'sat-pass',
+    name: 'Digital SAT Math Pass',
+    bundles: ['sat'],
+    monthly: 19,
+    annual: 149,
+    badge: 'New',
+    description: 'Bocconi, Polimi, EU & US admissions · adaptive modules + graphing calculator.'
+  },
+  {
+    id: 'ib-uni-bridge',
+    name: 'IB + Uni Bridge (SAT & TOLC)',
+    bundles: ['ib', 'sat', 'tolc'],
     monthly: 29,
     annual: 229,
     badge: 'Best Value',
-    description: 'Full access to every IB & TOLC track, GDC, and cross-exam stats.'
+    description: 'IB Math AA, AI & Physics paired with Digital SAT Math and TOLC entrance prep.'
+  },
+  {
+    id: 'all-access',
+    name: 'All Access (TOLC + IB + SAT)',
+    bundles: ['tolc', 'ib', 'sat'],
+    monthly: 29,
+    annual: 229,
+    badge: 'Best Value',
+    description: 'Full access to every TOLC, IB & Digital SAT Math track, GDC, and stats.'
   }
 ];
 
@@ -54,7 +72,10 @@ const PROMO_CODES = {
 };
 
 export function getTrackBundle(trackId) {
-  return String(trackId || '').startsWith('ib-') ? 'ib' : 'tolc';
+  const id = String(trackId || '');
+  if (id.startsWith('ib-')) return 'ib';
+  if (id.startsWith('sat-')) return 'sat';
+  return 'tolc';
 }
 
 export function getUnlockedBundles(state) {
@@ -73,8 +94,8 @@ export function isTrackUnlocked(state, trackId) {
 export function getCrossUnlockPlanId(state) {
   const hasTolc = hasBundle(state, 'tolc');
   const hasIb = hasBundle(state, 'ib');
+  // One-way bridge: IB students often take TOLC/SAT for university, while TOLC takers rarely need IB.
   if (hasIb && !hasTolc) return 'cross-unlock-tolc';
-  if (hasTolc && !hasIb) return 'cross-unlock-ib';
   return null;
 }
 

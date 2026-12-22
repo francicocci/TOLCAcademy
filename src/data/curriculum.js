@@ -598,6 +598,118 @@ export const EXAM_TRACKS = [
         ]
       }
     ]
+  },
+  {
+    id: 'sat-math',
+    shortName: 'SAT Math',
+    name: 'Digital SAT Math (Bocconi / EU / US)',
+    provider: 'College Board',
+    color: '#3b82f6',
+    tagline: '2 adaptive modules (22 Qs / 35 min each) · Built-in graphing calculator · No guessing penalty',
+    calculatorAllowed: true,
+    scoring: { label: '+1 correct · 0 wrong (No Penalty)', correct: 1, wrong: 0 },
+    examSections: [
+      { id: 'sat-m1', name: 'Module 1: Algebra & Advanced Math (22 Qs)', questions: 22, calculator: true },
+      { id: 'sat-m2', name: 'Module 2: Data, Geometry & Trig (22 Qs)', questions: 22, calculator: true }
+    ],
+    modules: [
+      {
+        id: 'sat-mod-core',
+        title: 'Algebra & Advanced Math',
+        skills: [
+          {
+            id: 'sat-algebra',
+            title: 'Linear Equations, Systems & Inequalities',
+            sectionId: 'sat-m1',
+            lesson: {
+              summary: 'Solve linear functions, parallel/infinite-solution systems, and real-world rate models quickly using slope-intercept form or your graphing calculator.',
+              diagramType: 'logs-exp',
+              keyPoints: [
+                'In $y = mx + b$, equal slopes + different intercepts = **no solution**; identical equations = **infinitely many solutions**.',
+                'For fixed-base plus hourly-rate pricing after $k$ hours, write $f(x) = C_0 + r(x - k)$.',
+                'No guessing penalty on Digital SAT — never leave a question blank.'
+              ],
+              workedExample: {
+                problem: 'If $f(x) = 4x + b$ and $f(7) = 28$, find $b$.',
+                steps: [
+                  'Substitute $x = 7, f(7) = 28$: $28 = 4(7) + b$.',
+                  'Simplify: $28 = 28 + b \\implies b = 0$.'
+                ]
+              }
+            }
+          },
+          {
+            id: 'sat-adv-math',
+            title: 'Quadratics, Exponentials & Nonlinear Functions',
+            sectionId: 'sat-m1',
+            lesson: {
+              summary: 'Manipulate exponent rules, factor common terms, rearrange formulas, and solve quadratic equations via completing the square or graphing.',
+              diagramType: 'logs-exp',
+              keyPoints: [
+                'Multiply powers with equal bases by adding exponents: $x^a x^b = x^{a+b}$.',
+                'Geometric sequences starting at $a_1$ with ratio $r$ follow $w = a_1 r^{n-1}$.',
+                'Check vertex/roots rapidly with the built-in graphing calculator.'
+              ],
+              workedExample: {
+                problem: 'Solve $x^2 - 2x - 9 = 0$ in the form $1 \\pm \\sqrt{k}$.',
+                steps: [
+                  'Rewrite as $x^2 - 2x = 9$ and add $1$ to both sides.',
+                  '$(x - 1)^2 = 10 \\implies x = 1 \\pm \\sqrt{10}$, so $k = 10$.'
+                ]
+              }
+            }
+          }
+        ]
+      },
+      {
+        id: 'sat-mod-applied',
+        title: 'Data, Geometry & Trigonometry',
+        skills: [
+          {
+            id: 'sat-data',
+            title: 'Ratios, Percentages, Models & Probability',
+            sectionId: 'sat-m2',
+            lesson: {
+              summary: 'Interpret sampling surveys, margin of error, percent decreases, probability, and box-plot five-number summaries.',
+              diagramType: 'logs-exp',
+              keyPoints: [
+                'Decreasing $x$ by $n\\%$ multiplies by $(1 - n/100)$: e.g. $0.35x$ is a $65\\%$ decrease.',
+                'Margin of error is half the confidence interval width (sample mean $\\pm$ ME).',
+                'Box plots show medians and quartiles directly, never exact means.'
+              ],
+              workedExample: {
+                problem: 'A sample mean is $16.59$ with interval $[15.86, 17.32]$. Find the margin of error.',
+                steps: [
+                  '$\\text{ME} = 16.59 - 15.86 = 0.73$.',
+                  'Verify upper bound: $16.59 + 0.73 = 17.32$.'
+                ]
+              }
+            }
+          },
+          {
+            id: 'sat-geo-trig',
+            title: 'Lines, Triangles, Circles & Volume',
+            sectionId: 'sat-m2',
+            lesson: {
+              summary: 'Use congruence/similarity, right-triangle trigonometry, angle-sum rules, and cylinder/circle formulas.',
+              diagramType: 'incline-forces',
+              keyPoints: [
+                'Congruent or similar triangles have equal corresponding angles and equal trig ratios.',
+                'Triangle angles sum to $180^\\circ$; right-triangle sides obey $a^2 + b^2 = c^2$.',
+                'Cylinder volume: $V = \\pi r^2 h$ (always halve diameter to get radius $r$).'
+              ],
+              workedExample: {
+                problem: 'A cylinder has base circumference $20\\pi$ m and height $6$ m. Find its volume.',
+                steps: [
+                  '$2\\pi r = 20\\pi \\implies r = 10\\text{ m}$.',
+                  '$V = \\pi(10^2)(6) = 600\\pi\\text{ m}^3$.'
+                ]
+              }
+            }
+          }
+        ]
+      }
+    ]
   }
 ];
 

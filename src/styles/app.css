@@ -2315,6 +2315,46 @@ body[data-mode="serious"] .ui-icon-gamified {
   gap: 10px;
 }
 
+.spr-box {
+  margin-top: 12px;
+}
+
+.spr-input {
+  width: 100%;
+  max-width: 320px;
+  min-height: 48px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  border: 2px solid var(--border);
+  background: var(--bg-elevated);
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-size: 1.08rem;
+  font-weight: 700;
+}
+
+.spr-input:focus-visible {
+  border-color: var(--accent);
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.spr-input.is-correct {
+  border-color: var(--success);
+  background: color-mix(in srgb, var(--success) 14%, var(--bg-elevated));
+}
+
+.spr-input.is-wrong-pick {
+  border-color: var(--danger);
+  background: color-mix(in srgb, var(--danger) 14%, var(--bg-elevated));
+}
+
+.spr-answer-key {
+  font-size: 0.92rem;
+  margin: 8px 0 0;
+  color: var(--text);
+}
+
 .option-btn {
   width: 100%;
   text-align: left;

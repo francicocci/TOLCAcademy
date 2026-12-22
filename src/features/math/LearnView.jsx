@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { EXAM_TRACKS, getAllSkills, getTrackById } from '../../data/curriculum.js';
-import { QUESTION_BANK } from '../../data/questions.js';
+import { useTrackQuestions } from '../../data/questionLoader.js';
 import MathText from '../../components/MathText.jsx';
 import { renderConceptPlayer } from '../../components/LessonDiagrams.js';
 import MathQuestionCard from './MathQuestionCard.jsx';
@@ -28,7 +28,8 @@ export default function LearnView() {
 
   const skills = useMemo(() => getAllSkills(state.selectedTrackId), [state.selectedTrackId]);
   const skill = skills.find((s) => s.id === skillId) || skills[0];
-  const questions = useMemo(() => [...QUESTION_BANK, ...(state.customQuestions || [])].filter((q) => q.skillId === skill?.id), [skill?.id, state.customQuestions]);
+  const trackQs = useTrackQuestions(state.selectedTrackId, state.customQuestions);
+  const questions = useMemo(() => trackQs.filter((q) => q.skillId === skill?.id), [trackQs, skill?.id]);
   const mastery = skill ? state.mastery[skill.id] : null;
 
   const recommended = useMemo(() => {
