@@ -67,6 +67,7 @@ const CARE_ICONS = {
   moon: <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />,
   gem: <><path d="M6 3h12l4 6-10 12L2 9Z" /><path d="M2 9h20M12 21 8 9l1.5-6M12 21l4-12L14.5 3M8 9l4 12 4-12" /></>,
   bag: <><path d="M6 8h12l1 12H5L6 8Z" /><path d="M9 8V6a3 3 0 0 1 6 0v2" /></>,
+  spark: <path d="M12 3l1.9 5.6L19.5 10.5l-5.6 1.9L12 18l-1.9-5.6L4.5 10.5l5.6-1.9L12 3Z" />,
   move: <><path d="M12 3v18M3 12h18M12 3l-2.5 2.5M12 3l2.5 2.5M12 21l-2.5-2.5M12 21l2.5-2.5M3 12l2.5-2.5M3 12l2.5 2.5M21 12l-2.5-2.5M21 12l2.5 2.5" /></>,
   undo: <><path d="M9 14 4 9l5-5" /><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11" /></>,
 };
@@ -153,12 +154,25 @@ function SanctuarySection({ onOpenShop }) {
   const [previewForm, setPreviewForm] = useState(null); // render-only carousel preview (never writes profile)
   const [showUndo, setShowUndo] = useState(false);
   const [pulseAction, setPulseAction] = useState(null);
+  const [dockHint, setDockHint] = useState('');
   const undoTimer = useRef(null);
   const pulseTimer = useRef(null);
-  const handleCare = (action) => {
-    careForDragon(action);
+  const hintTimer = useRef(null);
+  const showDockHint = (msg) => {
+    setDockHint(msg);
+    clearTimeout(hintTimer.current);
+    hintTimer.current = setTimeout(() => setDockHint(''), 2800);
+  };
+  useEffect(() => () => {
+    clearTimeout(undoTimer.current);
+    clearTimeout(pulseTimer.current);
+    clearTimeout(hintTimer.current);
+  }, []);
+  const handleCare = (b) => {
+    careForDragon(b.action);
     setShowUndo(true);
-    setPulseAction(action);
+    setPulseAction(b.action);
+    showDockHint(`${b.label} · ${b.sub}`);
     clearTimeout(undoTimer.current);
     clearTimeout(pulseTimer.current);
     undoTimer.current = setTimeout(() => setShowUndo(false), 6000);
@@ -175,7 +189,7 @@ function SanctuarySection({ onOpenShop }) {
   const careBtns = [
     { action: 'feed', icon: 'berry', label: 'Feed', sub: '−1 Starberry', disabled: d.starberries < 1 },
     { action: 'treat', icon: 'cup', label: 'Honey Tea', sub: '−2 Starberries', disabled: d.starberries < 2 },
-    { action: 'train', icon: 'flame', label: 'Train', sub: '−1 Essence', disabled: d.essence < 1 },
+    { action: 'train', icon: 'spark', label: 'Train', sub: '−1 Essence', disabled: d.essence < 1 },
     { action: 'pet', icon: 'heart', label: 'Pet', sub: 'Free', disabled: false },
     { action: 'sleep', icon: 'moon', label: d.isSleeping ? 'Wake up' : 'Sleep', sub: d.isSleeping ? 'Rise' : '+20% energy', disabled: false },
   ];
@@ -208,7 +222,8 @@ function SanctuarySection({ onOpenShop }) {
         )}
         {!editMode && (
           <div className="sanctuary-dock" role="toolbar" aria-label="Sanctuary actions">
-            <span className="sr-only" role="status" aria-live="polite">{d.lastCareText || ''}</span>
+            <span className="sr-only" role="status" aria-live="polite">{dockHint || d.lastCareText || ''}</span>
+            {dockHint && <div className="sanctuary-dock-hint" aria-hidden="true">{dockHint}</div>}
             <div className="sanctuary-dock-row">
               <button
                 type="button"
@@ -231,22 +246,27 @@ function SanctuarySection({ onOpenShop }) {
               </button>
               <span className="sanctuary-dock-divider" aria-hidden="true" />
               {careBtns.map((b, i) => {
-                const reason = b.action === 'train' ? 'needs 1 Essence' : b.action === 'treat' ? 'needs 2 Starberries' : 'needs 1 Starberry';
+                const reason = b.action === 'train' ? '1 Essence' : b.action === 'treat' ? '2 Starberries' : '1 Starberry';
                 const tooltip = `${b.label} (${b.sub})`;
-                const btn = (
+                return (
                   <button
                     key={b.action}
                     type="button"
-                    className={`sanctuary-cta${i === 3 ? ' sanctuary-cta--primary' : ''}${pulseAction === b.action ? ' is-pulsing' : ''}`}
-                    disabled={b.disabled}
-                    aria-label={b.disabled ? `${b.label} unavailable — ${reason}` : tooltip}
-                    title={b.disabled ? `${b.label} unavailable — ${reason}` : tooltip}
-                    onClick={() => handleCare(b.action)}
+                    className={`sanctuary-cta${i === 3 ? ' sanctuary-cta--primary' : ''}${pulseAction === b.action ? ' is-pulsing' : ''}${b.disabled ? ' is-disabled' : ''}`}
+                    aria-disabled={b.disabled || undefined}
+                    aria-label={b.disabled ? `${b.label} unavailable — needs ${reason}` : tooltip}
+                    title={b.disabled ? `${b.label} unavailable — needs ${reason}` : tooltip}
+                    onClick={() => {
+                      if (b.disabled) {
+                        showDockHint(`${b.label} needs ${reason}`);
+                        return;
+                      }
+                      handleCare(b);
+                    }}
                   >
                     <CareIcon name={b.icon} />
                   </button>
                 );
-                return b.disabled ? <span key={b.action} title={`${b.label} unavailable — ${reason}`} style={{ display: 'contents' }}>{btn}</span> : btn;
               })}
               {showUndo && (
                 <button
@@ -254,7 +274,7 @@ function SanctuarySection({ onOpenShop }) {
                   className="sanctuary-cta sanctuary-cta--undo"
                   aria-label="Undo last care action"
                   title="Undo last care action"
-                  onClick={() => { undoCare(); setShowUndo(false); clearTimeout(undoTimer.current); }}
+                  onClick={() => { undoCare(); setShowUndo(false); showDockHint('Undone'); clearTimeout(undoTimer.current); }}
                 >
                   <CareIcon name="undo" />
                 </button>
@@ -545,10 +565,10 @@ export default function AppPage({ goLanding, goAbout }) {
                         <img className="profile-panel-avatar" src={avatar.src} alt="" />
                         <div style={{ minWidth: 0, flex: 1 }}>
                           <div className="glance-name-row">
-                            <strong style={{ fontSize: '1.1rem' }}>{state.dragon.name}</strong>
+                            <strong style={{ fontSize: '1.1rem' }}>{avatar.name}</strong>
                             <span className="profile-plan-badge">{latestReceipt ? 'PLUS' : hasPreviewAccess ? 'PREVIEW' : 'FREE'}</span>
                           </div>
-                          <div className="muted-sm">Lv {lvl.level} · {lvl.stage.name} · {state.dragon.xp} XP total</div>
+                          <div className="muted-sm">{state.dragon.name} · Lv {lvl.level} {lvl.stage.name}</div>
                         </div>
                         <button type="button" className="btn btn-sm profile-close" aria-label="Close profile" onClick={() => setProfileOpen(false)}>
                           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg>
@@ -566,6 +586,7 @@ export default function AppPage({ goLanding, goAbout }) {
                         ))}
                       </div>
                       <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginTop: 10 }}>
+                        <span className="tool-pill" title="Total dragon XP">{state.dragon.xp} XP</span>
                         <span className="tool-pill" title="Starberries — earned from correct answers, spent on food and decor">{state.dragon.starberries} Starberries</span>
                         <span className="tool-pill" title="Essence — earned from daily quests and streaks, spent on training">{state.dragon.essence} Essence</span>
                         <span className="tool-pill" title="Consecutive correct answers">Streak {state.dragon.streak}</span>
@@ -589,13 +610,13 @@ export default function AppPage({ goLanding, goAbout }) {
                         <div className="profile-plan-row">
                           <div style={{ minWidth: 0 }}>
                             <strong>{latestReceipt ? latestReceipt.planName : hasPreviewAccess ? 'Preview access' : 'Free plan'}</strong>
-                            <div className="muted-sm">{latestReceipt ? `${latestReceipt.cycle || ''}${latestReceipt.last4 ? ` · •• ${latestReceipt.last4}` : ''}${latestReceipt.email ? ` · ${latestReceipt.email}` : ''}` : hasPreviewAccess ? 'All bundles unlocked in preview' : 'Upgrade for unlimited exams & stats'}</div>
+                            <div className="muted-sm">{latestReceipt ? `${latestReceipt.cycle || ''}${latestReceipt.last4 ? ` · •• ${latestReceipt.last4}` : ''}${latestReceipt.email ? ` · ${latestReceipt.email}` : ''}` : hasPreviewAccess ? 'All bundles unlocked in preview' : 'Full mocks and stats'}</div>
                           </div>
                           {VERIFIED_ICON}
                         </div>
                         <div className="profile-plan-actions">
                           <button type="button" className="btn btn-primary btn-sm" onClick={() => { setProfileOpen(false); navigate('billing'); }}>{latestReceipt ? 'Manage plan' : 'View plans'}</button>
-                          <button type="button" className="btn btn-sm" onClick={() => setPlanMsg(latestReceipt ? 'Plan active on this device.' : hasPreviewAccess ? 'Preview access is active on this device.' : 'No purchase found on this device.')}>Restore</button>
+                          <button type="button" className="btn btn-sm" onClick={() => setPlanMsg(latestReceipt ? 'Plan active on this device.' : hasPreviewAccess ? 'Preview active on this device.' : 'No purchase found on this device.')}>Restore</button>
                         </div>
                         {planMsg && <p className="muted-sm" role="status" style={{ margin: 0 }}>{planMsg}</p>}
                       </div>
@@ -644,7 +665,7 @@ export default function AppPage({ goLanding, goAbout }) {
                   aria-label={`Open dragon shop (${state.dragon.starberries} Starberries)`}
                   onClick={() => { setShopOpen((v) => !v); setProfileOpen(false); setMoreOpen(false); }}
                 >
-                  <img className="shop-header-icon" src="./assets/sprites/icon-chest.png" alt="" />
+                  <CareIcon name="bag" />
                   <span className="profile-level-badge shop-berry-badge" aria-hidden="true">{state.dragon.starberries}</span>
                 </button>
               </div>

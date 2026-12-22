@@ -1381,7 +1381,7 @@ class Store {
             wrongPenalty: 0.25,
             elapsedSec: 690,
             daysAgo: 2,
-            strategyNote: 'Solid risk discipline: 1 strategic skip protected ~0.20 expected pts.'
+            strategyNote: '1 skip avoided a −0.25 penalty.'
           })
         ],
         badges: ['first-step', 'streak-5', 'mastery-1', 'exam-finisher']
@@ -1467,7 +1467,7 @@ class Store {
             wrongPenalty: 0.25,
             elapsedSec: 640,
             daysAgo: 3,
-            strategyNote: 'Solid risk discipline: 1 strategic skip protected ~0.20 expected pts.'
+            strategyNote: '1 skip avoided a −0.25 penalty.'
           }),
           makeExam({
             trackId: 'tolc-i',
@@ -1479,7 +1479,7 @@ class Store {
             wrongPenalty: 0.25,
             elapsedSec: 660,
             daysAgo: 5,
-            strategyNote: 'Solid risk discipline: 1 strategic skip protected ~0.20 expected pts.'
+            strategyNote: '1 skip avoided a −0.25 penalty.'
           })
         ],
         badges: BADGE_DEFS.map(b => b.id)

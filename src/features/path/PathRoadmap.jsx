@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { getAllSkills } from '../../data/curriculum.js';
+import { getAllSkills, getTrackById } from '../../data/curriculum.js';
 import { computeLevelInfo } from '../../state/store.js';
 import AnimatedDragon from '../../components/AnimatedDragon.jsx';
 import usePrepStore from '../../state/usePrepStore.js';
@@ -72,6 +72,10 @@ export default function PathRoadmap() {
   const rootRef = useRef(null);
 
   const skills = useMemo(() => getAllSkills(state.selectedTrackId), [state.selectedTrackId]);
+  const upcomingSections = useMemo(
+    () => (getTrackById(state.selectedTrackId)?.examSections || []).filter((sec) => !skills.some((s) => s.sectionId === sec.id)),
+    [state.selectedTrackId, skills],
+  );
   const recommended = useMemo(
     () => [...skills].sort((a, b) => (LEVEL_ORDER[state.mastery[a.id]?.level || 'new'] - LEVEL_ORDER[state.mastery[b.id]?.level || 'new']))[0],
     [skills, state.mastery],
@@ -133,7 +137,9 @@ export default function PathRoadmap() {
         const offsetFor = (i) => CURVE[i % CURVE.length] * dir;
 
         const dragonSide = currentIdxInUnit >= 0 ? (offsetFor(currentIdxInUnit) >= 0 ? 'left' : 'right') : null;
-        const bossOff = offsetFor(unitSkills.length);
+        const isChapterEnd = unitIdx === groups.length - 1;
+        const unitUpcoming = isChapterEnd ? upcomingSections : [];
+        const bossOff = offsetFor(unitSkills.length + unitUpcoming.length);
         const midIdx = unitSkills.length >= 3 ? Math.floor(unitSkills.length / 2) : -1;
         const propOnMid = midIdx >= 0 && midIdx !== currentIdxInUnit;
         const propSide = propOnMid
@@ -143,7 +149,6 @@ export default function PathRoadmap() {
           ? (propSide === 'left' ? 'right' : 'left')
           : propSide;
         const propSrc = ROADMAP_DECOS[unitIdx % ROADMAP_DECOS.length];
-        const isChapterEnd = unitIdx === groups.length - 1;
         const topicsOpen = openUnitIdx === unitIdx;
         const bossId = `boss:${unitIdx}`;
 
@@ -275,6 +280,41 @@ export default function PathRoadmap() {
                             onClick={() => { setOpenNodeId(null); navigate('learn', { trackId: state.selectedTrackId, skillId: s.id }); }}
                           >
                             Start →
+                          </button>
+                        </div>
+                      )}
+                    </li>
+                  );
+                })}
+
+                {unitUpcoming.map((sec, idx) => {
+                  const secId = `upcoming:${unitIdx}:${sec.id}`;
+                  const secOff = offsetFor(unitSkills.length + idx);
+                  const isOpen = openNodeId === secId;
+                  return (
+                    <li key={sec.id} className="path-item" style={{ '--off': `${secOff}px` }}>
+                      <div className="path-node-wrap">
+                        <button
+                          type="button"
+                          className="path-node is-upcoming"
+                          aria-expanded={isOpen}
+                          aria-label={`${sec.name} — coming soon`}
+                          title={`${sec.name} (coming soon)`}
+                          onClick={() => setOpenNodeId((prev) => (prev === secId ? null : secId))}
+                        >
+                          <NodeIcon level="new" isCurrent={false} />
+                        </button>
+                      </div>
+                      {isOpen && (
+                        <div className="path-popover" role="dialog" aria-label={sec.name}>
+                          <strong className="path-popover-title">{sec.name}</strong>
+                          <span className="path-popover-sub">Coming soon</span>
+                          <button
+                            type="button"
+                            className="path-popover-btn"
+                            onClick={() => { setOpenNodeId(null); navigate('exam', { trackId: state.selectedTrackId }); }}
+                          >
+                            Practice in Exam →
                           </button>
                         </div>
                       )}

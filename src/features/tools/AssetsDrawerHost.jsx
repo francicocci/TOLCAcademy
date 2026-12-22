@@ -1,3 +1,4 @@
+import 'katex/dist/katex.min.css';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import usePrepStore from '../../state/usePrepStore.js';
 import { renderAssetsDrawer, wireAssetsEvents } from '../../components/AssetsDrawer.js';

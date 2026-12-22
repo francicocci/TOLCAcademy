@@ -27,11 +27,26 @@ const RUG_THUMBS = {
   'star-runner': './assets/sprites/decor-carpet-star.png',
 };
 
-function formatCost(berries, essence) {
+function renderCost(berries, essence) {
+  return (
+    <>
+      {berries > 0 && (
+        <>
+          <img src="./assets/sprites/icon-starberry.png" alt="" aria-hidden="true" className="shop2-cta-icon" />
+          <span>{berries}</span>
+        </>
+      )}
+      {berries > 0 && essence > 0 && <span aria-hidden="true">·</span>}
+      {essence > 0 && <span>{essence} ◆</span>}
+    </>
+  );
+}
+
+function formatCostLabel(berries, essence) {
   const parts = [];
-  if (berries > 0) parts.push(`${berries} 🍓`);
-  if (essence > 0) parts.push(`${essence} ◆`);
-  return parts.join(' · ');
+  if (berries > 0) parts.push(`${berries} ${berries === 1 ? 'Starberry' : 'Starberries'}`);
+  if (essence > 0) parts.push(`${essence} Essence`);
+  return parts.join(', ');
 }
 
 /**
@@ -164,6 +179,7 @@ export default function DragonShopModal({ onClose }) {
   // Status tag & primary action pill
   let statusTag = active.tag || '';
   let actionLabel = 'Buy';
+  let actionAriaLabel = undefined;
   let actionDisabled = false;
   let actionActive = false;
   let onAction = () => {};
@@ -171,7 +187,8 @@ export default function DragonShopModal({ onClose }) {
   if (active._kind === 'food') {
     const canAfford = d.starberries >= active.costBerries && d.essence >= active.costEssence;
     statusTag = pulseMsg || active.tag;
-    actionLabel = `Feed · ${formatCost(active.costBerries, active.costEssence)}`;
+    actionLabel = <>Feed · {renderCost(active.costBerries, active.costEssence)}</>;
+    actionAriaLabel = `Feed for ${formatCostLabel(active.costBerries, active.costEssence)}`;
     actionDisabled = !canAfford;
     onAction = () => {
       if (buyDragonFood(active.id)) flash(`Yum! +${active.energy}% ⚡`);
@@ -182,7 +199,8 @@ export default function DragonShopModal({ onClose }) {
     const canAfford = d.starberries >= active.costBerries && d.essence >= active.costEssence;
     statusTag = owned ? (placed ? 'In room' : 'Stored') : (active.zone === 'ceiling' ? 'Ceiling' : 'Floor');
     if (!owned) {
-      actionLabel = `Buy · ${formatCost(active.costBerries, active.costEssence)}`;
+      actionLabel = <>Buy · {renderCost(active.costBerries, active.costEssence)}</>;
+      actionAriaLabel = `Buy for ${formatCostLabel(active.costBerries, active.costEssence)}`;
       actionDisabled = !canAfford;
       onAction = () => {
         if (buyOrToggleRoomItem(active.id, currentPalId)) flash('Placed!');
@@ -220,6 +238,7 @@ export default function DragonShopModal({ onClose }) {
       onAction = () => unlockOrSelectElement(elDef.id);
     } else {
       actionLabel = 'Unlock · 2 ◆';
+      actionAriaLabel = 'Unlock for 2 Essence';
       actionDisabled = d.essence < 2;
       onAction = () => {
         if (unlockOrSelectElement(elDef.id)) flash('Unlocked!');
@@ -232,7 +251,8 @@ export default function DragonShopModal({ onClose }) {
     const canAfford = d.starberries >= active.costBerries && d.essence >= active.costEssence;
     statusTag = owned ? (equipped ? 'Equipped' : 'Owned') : active.tag;
     if (!owned) {
-      actionLabel = `Buy · ${formatCost(active.costBerries, active.costEssence)}`;
+      actionLabel = <>Buy · {renderCost(active.costBerries, active.costEssence)}</>;
+      actionAriaLabel = `Buy for ${formatCostLabel(active.costBerries, active.costEssence)}`;
       actionDisabled = !canAfford;
       onAction = () => {
         if (buyOrToggleAccessory(active.id, currentPalId)) flash('Equipped!');
@@ -380,33 +400,39 @@ export default function DragonShopModal({ onClose }) {
           </button>
         </div>
 
-        <div className="shop2-palettes" role="group" aria-label={`Palette for ${active.name}`}>
-          {palettes.map((p) => {
-            const selected = currentPalId === p.id;
-            return (
-              <button
-                key={p.id}
-                type="button"
-                className={`shop2-swatch${selected ? ' is-active' : ''}${p.locked ? ' is-locked' : ''}`}
-                style={{ '--swatch': p.swatch }}
-                aria-label={`${p.name}${p.locked ? ' (locked, 2 Essence)' : ''}`}
-                aria-pressed={selected}
-                title={`${p.name}${p.locked ? ' · 2 ◆' : ''}`}
-                onClick={() => pickPalette(p.id)}
-              />
-            );
-          })}
-        </div>
+        {active._kind !== 'food' && palettes.length > 1 && (
+          <div className="shop2-palettes" role="group" aria-label={`Palette for ${active.name}`}>
+            {palettes.map((p) => {
+              const selected = currentPalId === p.id;
+              return (
+                <button
+                  key={p.id}
+                  type="button"
+                  className={`shop2-swatch${selected ? ' is-active' : ''}${p.locked ? ' is-locked' : ''}`}
+                  style={{ '--swatch': p.swatch }}
+                  aria-label={`${p.name}${p.locked ? ' (locked, 2 Essence)' : ''}`}
+                  aria-pressed={selected}
+                  title={`${p.name}${p.locked ? ' · 2 ◆' : ''}`}
+                  onClick={() => pickPalette(p.id)}
+                />
+              );
+            })}
+          </div>
+        )}
 
         <div className="shop2-action-wrap">
           <button
             type="button"
             className={`shop2-cta${actionActive ? ' is-active' : ''}`}
             disabled={actionDisabled}
+            aria-label={actionAriaLabel}
             onClick={onAction}
           >
             {actionLabel}
           </button>
+          {actionDisabled && !actionActive && (
+            <p className="shop2-disabled-hint">Answer questions to earn Starberries &amp; ◆.</p>
+          )}
         </div>
 
         <div className="shop2-rail" role="listbox" aria-label={`${tab} items`}>

@@ -80,8 +80,8 @@ function texToHtml(tex) {
 }
 
 // Bundled KaTeX (React/Vite build) — replaces the legacy CDN <script> in app.html.
-// Importing KaTeX CSS here keeps it out of Landing and Overview initial bundles.
-import 'katex/dist/katex.min.css';
+// KaTeX CSS is imported in view components (MathText, AssetsDrawerHost) so Node
+// ESM tests can import this module without a CSS loader and initial bundles stay lean.
 import katex from 'katex';
 
 export function renderMath(tex, displayMode = false) {

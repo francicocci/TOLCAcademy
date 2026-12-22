@@ -13,14 +13,10 @@ function findTab(viewId) {
 }
 
 const STEPS = [
-  { title: 'Welcome!', body: 'Tap any circle on your path to open a topic.', pose: 'idle', view: 'dashboard', find: () => document.querySelector('.path-node.is-current') || findTab('dashboard') },
-  { title: 'Home', body: 'Your learning path and quick drills live here.', pose: 'explain', view: 'dashboard', find: () => findTab('dashboard') },
-  { title: 'Learn', body: 'Practice step by step. Every try earns XP.', pose: 'explain', view: 'learn', find: () => findTab('learn') },
-  { title: 'Dragon Room', body: 'Feed, pet, and decorate for your dragon.', pose: 'cheer', view: 'sanctuary', find: () => findTab('sanctuary') },
-  { title: 'Exam', body: 'Timed simulations with real scoring rules.', pose: 'think', view: 'exam', find: () => findTab('exam') },
-  { title: 'Dragon Shop', body: 'Spend Starberries on food, furniture, and accessories.', pose: 'cheer', view: 'dashboard', find: () => document.querySelector('.shop-header-btn') },
-  { title: 'Profile', body: 'Switch avatars, exam tracks, and daily goals.', pose: 'idle', view: 'dashboard', find: () => document.querySelector('.profile-avatar-btn') },
-  { title: 'Dragon or Serious', body: 'Switch to Serious anytime for distraction-free exams.', pose: 'explain', view: 'dashboard', find: () => document.querySelector('.mode-segmented') },
+  { title: 'Learning Path', body: 'Tap any circle on your path to start a topic.', pose: 'idle', view: 'dashboard', find: () => document.querySelector('.path-node.is-current') || findTab('dashboard') },
+  { title: 'Dragon Shop', body: 'Spend Starberries on food, furniture, and accessories.', pose: 'cheer', view: 'dashboard', find: () => document.querySelector('.shop-header-btn') || findTab('sanctuary') },
+  { title: 'Timed Exams', body: 'Run full TOLC and IB mocks with official scoring rules.', pose: 'think', view: 'dashboard', find: () => findTab('exam') },
+  { title: 'Dragon or Serious', body: 'Switch to Serious anytime for distraction-free study.', pose: 'explain', view: 'dashboard', find: () => document.querySelector('.mode-segmented') },
 ];
 
 /** Non-blocking spotlight-cutout popover tour guided by Sage Scholar.

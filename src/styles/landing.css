@@ -209,18 +209,12 @@
 
       .brand-wordmark span,
       .hero-text-logo span {
-        background: linear-gradient(135deg, #fbbf24 0%, #e07a38 100%);
-        -webkit-background-clip: text;
-        background-clip: text;
-        color: transparent;
+        color: var(--accent);
       }
 
       body[data-theme="serious"] .brand-wordmark span,
       body[data-theme="serious"] .hero-text-logo span {
-        background: linear-gradient(135deg, #0369a1 0%, #0284c7 100%);
-        -webkit-background-clip: text;
-        background-clip: text;
-        color: transparent;
+        color: var(--primary);
       }
 
       .brand-subtag {

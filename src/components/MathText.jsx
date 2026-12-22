@@ -1,3 +1,4 @@
+import 'katex/dist/katex.min.css';
 import { renderRichText } from '../utils/mathRender.js';
 
 /** Flatten React children to plain text (strings/numbers only) so an

@@ -22,6 +22,7 @@ function Icon({ d }) {
 const ICON_PLAY = <path d="M7 4.5v15l13-7.5Z" fill="currentColor" stroke="none" />;
 const ICON_CLOCK = <><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3.5 2" /></>;
 const ICON_TARGET = <><circle cx="12" cy="12" r="9" /><circle cx="12" cy="12" r="5" /><circle cx="12" cy="12" r="1.2" fill="currentColor" /></>;
+const ICON_TROPHY = <><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6" /><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18" /><path d="M4 22h16" /><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22" /><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22" /><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z" /></>;
 const ICON_BOOK = <><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V4a2 2 0 0 0-2-2H6.5A2.5 2.5 0 0 0 4 4.5Z" /><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5" /></>;
 
 function BarChart({ items, unit, gold = false }) {
@@ -78,7 +79,7 @@ export default function StatsView() {
         <div className="stats-overview-top">
           <div>
             <span className="card-tag">Readiness</span>
-            <div className="stats-headline">{ov.totalSolved < 3 ? 'Your stats start here' : `${ov.readinessPct}% overall`}</div>
+            <div className="stats-headline">{ov.totalSolved < 3 ? 'No practice data yet' : `${ov.readinessPct}% overall`}</div>
           </div>
           <div className="stats-kpi-grid">
             <div className="stats-kpi"><strong>{ov.examsTaken}</strong><span className="muted-sm">Exams taken</span></div>
@@ -101,6 +102,11 @@ export default function StatsView() {
           </div>
         </div>
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+          {ov.totalSolved === 0 && startSkill && (
+            <button type="button" className="btn btn-sm btn-primary" onClick={() => navigate('learn', { trackId: startSkill.trackId, skillId: startSkill.id })}>
+              <Icon d={ICON_PLAY} /> Start first skill →
+            </button>
+          )}
           {weakest && (
             <button type="button" className="btn btn-sm btn-primary" onClick={() => navigate('learn', { trackId: weakest.trackId, skillId: weakest.id })}>
               <Icon d={ICON_TARGET} /> Practice weakest: {weakest.title} →
@@ -109,7 +115,7 @@ export default function StatsView() {
           <button type="button" className="btn btn-sm" onClick={() => navigate('exam', { trackId: state.selectedTrackId })}>
             <Icon d={ICON_CLOCK} /> Take an exam
           </button>
-          <button type="button" className="btn btn-sm" onClick={() => navigate('league')}><Icon d={ICON_TARGET} /> League</button>
+          <button type="button" className="btn btn-sm" onClick={() => navigate('league')}><Icon d={ICON_TROPHY} /> League</button>
         </div>
       </article>
 
@@ -171,7 +177,7 @@ export default function StatsView() {
           </div>
           {snap.recommendations.length === 0 ? (
             <div>
-              <p style={{ marginTop: 0 }}><strong>Great standing across current topics!</strong></p>
+              <p style={{ marginTop: 0 }}><strong>All tracked topics look strong. Try another mock exam.</strong></p>
               <button type="button" className="btn btn-sm btn-primary" title="Run another timed simulation or add custom questions to push further." onClick={() => navigate('exam', { trackId: state.selectedTrackId })}>Start an exam →</button>
             </div>
           ) : (

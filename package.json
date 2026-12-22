@@ -9,7 +9,9 @@
     "preview": "vite preview",
     "test:engine": "node scripts/test-engine.mjs",
     "test:shuffle": "node scripts/test-shuffle.mjs",
-    "test:safe-math": "node scripts/test-safe-math.mjs"
+    "test:safe-math": "node scripts/test-safe-math.mjs",
+    "test:rectify": "node scripts/test-rectify.mjs",
+    "test": "npm run test:engine && npm run test:shuffle && npm run test:safe-math && npm run test:rectify"
   },
   "dependencies": {
     "headroom-ai": "^0.46.0",

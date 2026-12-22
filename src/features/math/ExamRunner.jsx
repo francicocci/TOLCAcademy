@@ -169,7 +169,7 @@ export default function ExamRunner({ autoFlash = false, onConsumedAutoFlash } = 
             ? 'No correct answers yet — review worked steps in Learn before retaking.'
             : wrongCount > 0 && isTolc
               ? 'Review the −0.25 items in Learn: guess only when you can eliminate options.'
-              : 'Solid risk discipline — skipped questions protected your score.',
+              : 'Skipped questions protected your score.',
     };
     completeExam(summary);
     clearAutosave();
