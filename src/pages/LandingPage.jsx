@@ -6,6 +6,7 @@ import ExamModeSwitch from '../components/ExamModeSwitch.jsx';
 
 // Static counts keep the 50 KB question bank out of the Landing bundle.
 const TRACK_COUNTS = { 'tolc-i': 36, 'tolc-s': 18, 'tolc-med': 16, 'ib-math-aa': 18, 'ib-math-ai': 18, 'ib-physics': 18, 'sat-math': 28 };
+const HERO_TRACKS = ['TOLC-I', 'IB Math', 'Digital SAT', 'IB Physics'];
 const prefetchApp = () => import('./AppPage.jsx');
 
 const PLAN_GOALS = [
@@ -16,18 +17,18 @@ const PLAN_GOALS = [
 
 const PLANS_BY_GOAL = {
   tolc: [
-    ['Explore', 'Free Preview', '€0', 'Try lessons, both modes, and built-in tools in your browser.', '', 'Try Free Now'],
-    ['CISIA', 'TOLC Pass', 'Coming soon', 'TOLC-I, TOLC-S, and Med Sciences timed sets with +1 / −0.25 analytics.', 'featured', 'Notify me'],
+    ['Explore', 'Free Preview', '€0', 'Lessons, both modes, and built-in tools in your browser.', '', 'Start Free'],
+    ['CISIA', 'TOLC Pass', 'Coming soon', 'Timed TOLC-I, TOLC-S, and Med sets with +1 / −0.25 insights.', 'featured', 'Notify me'],
   ],
   ib: [
-    ['Explore', 'Free Preview', '€0', 'Try IB lessons, Paper 1/2 rules, and built-in formula booklet.', '', 'Try Free Now'],
-    ['IB Diploma', 'IB Pass', 'Coming soon', 'IB Math AA, AI, and Physics papers with GDC and Band 1–7 insights.', '', 'Notify me'],
-    ['Best Value', 'IB + Uni Bridge', 'Coming soon', 'IB Diploma prep paired with Digital SAT Math & TOLC for university admissions.', 'featured', 'Notify me'],
+    ['Explore', 'Free Preview', '€0', 'IB lessons, Paper 1/2 rules, and formula booklet.', '', 'Start Free'],
+    ['IB Diploma', 'IB Pass', 'Coming soon', 'Math AA, AI, and Physics papers with GDC and Band 1–7 tracking.', '', 'Notify me'],
+    ['Best Value', 'IB + Uni Bridge', 'Coming soon', 'IB Diploma prep paired with Digital SAT Math & TOLC.', 'featured', 'Notify me'],
   ],
   sat: [
-    ['Explore', 'Free Preview', '€0', 'Try Digital SAT Math drills and the built-in graphing calculator.', '', 'Try Free Now'],
-    ['Bocconi · EU · US', 'Digital SAT Math Pass', 'Coming soon', '2-module practice, no guessing penalty, built for Bocconi, Polimi & US/EU apps.', 'featured', 'Notify me'],
-    ['IB + Uni', 'IB + SAT Bundle', 'Coming soon', 'Combine IB Math/Physics with Digital SAT Math in one workspace.', '', 'Notify me'],
+    ['Explore', 'Free Preview', '€0', 'Digital SAT Math drills and graphing calculator.', '', 'Start Free'],
+    ['Bocconi · EU · US', 'SAT Math Pass', 'Coming soon', '2-module drills with no guessing penalty for Bocconi, Polimi & US/EU.', 'featured', 'Notify me'],
+    ['IB + Uni', 'IB + SAT Bundle', 'Coming soon', 'Combine IB Math/Physics with Digital SAT Math in one place.', '', 'Notify me'],
   ],
 };
 
@@ -35,53 +36,91 @@ export default function LandingPage({ goApp, goAbout }) {
   const mode = usePrepStore((s) => s.state.mode);
   const toggleMode = usePrepStore((s) => s.toggleMode);
   const serious = mode === 'serious';
+
   const [carIdx, setCarIdx] = useState(0);
   const [carPet, setCarPet] = useState(false);
+  const [heroPet, setHeroPet] = useState(false);
+  const [trackIdx, setTrackIdx] = useState(0);
+  const [reducedMotion, setReducedMotion] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [installable, setInstallable] = useState(false);
+  const [planGoal, setPlanGoal] = useState('tolc');
+
   const [inqOpen, setInqOpen] = useState(false);
   const [inqService, setInqService] = useState('1-to-1 Private Lesson');
   const [inqDone, setInqDone] = useState(null);
-  const [inqCopied, setInqCopied] = useState(false); // false | true | 'fail'
-  // Controlled fields (F21): typed values survive close/reopen instead of being discarded.
+  const [inqCopied, setInqCopied] = useState(false);
   const [inqFields, setInqFields] = useState({ track: 'TOLC-I (Engineering)', name: '', email: '', goal: '' });
+
   const inqNameRef = useRef(null);
   const inqConfirmRef = useRef(null);
+  const blinkTimer = useRef(null);
+  const heroPetTimer = useRef(null);
+
   useEffect(() => {
     if (inqOpen) inqNameRef.current?.focus({ preventScroll: true });
   }, [inqOpen]);
-  const [heroPet, setHeroPet] = useState(false);
-  const [installable, setInstallable] = useState(false);
-  const [planGoal, setPlanGoal] = useState('tolc');
-  const carTimer = useRef(null);
-  const blinkTimer = useRef(null);
 
   useEffect(() => {
-    const onKey = (e) => { if (e.key === 'Escape' && inqOpen) setInqOpen(false); };
+    const onKey = (e) => {
+      if (e.key === 'Escape') {
+        if (menuOpen) setMenuOpen(false);
+        if (inqOpen) setInqOpen(false);
+      }
+    };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [inqOpen]);
+  }, [inqOpen, menuOpen]);
+
   useEffect(() => onInstallAvailability(setInstallable), []);
+
   useEffect(() => {
-    const els = document.querySelectorAll('.reveal');
-    if (!('IntersectionObserver' in window)) { els.forEach((el) => el.classList.add('is-visible')); return undefined; }
-    const obs = new IntersectionObserver((entries) => entries.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('is-visible'); obs.unobserve(e.target); } }), { threshold: 0.12 });
-    els.forEach((el) => obs.observe(el));
-    return () => obs.disconnect();
+    const mq = window.matchMedia?.('(prefers-reduced-motion: reduce)');
+    if (!mq) return undefined;
+    const sync = () => setReducedMotion(mq.matches);
+    sync();
+    mq.addEventListener?.('change', sync);
+    return () => mq.removeEventListener?.('change', sync);
   }, []);
-  // Periodic blink on the carousel sprite (was setInterval in the vanilla script).
+
+  useEffect(() => {
+    if (reducedMotion) return undefined;
+    const id = setInterval(() => {
+      if (!document.hidden) setTrackIdx((i) => (i + 1) % HERO_TRACKS.length);
+    }, 2800);
+    return () => clearInterval(id);
+  }, [reducedMotion]);
+
   useEffect(() => {
     if (serious) return undefined;
     const id = setInterval(() => {
-      if (carPet) return;
+      if (carPet || document.hidden) return;
       setCarPet(true);
       blinkTimer.current = setTimeout(() => setCarPet(false), 240);
     }, 3200);
-    return () => { clearInterval(id); clearTimeout(blinkTimer.current); };
+    return () => {
+      clearInterval(id);
+      clearTimeout(blinkTimer.current);
+    };
   }, [serious, carPet]);
+
+  useEffect(() => () => clearTimeout(heroPetTimer.current), []);
 
   const slide = SLIDES[carIdx];
   const renderSlide = (n) => setCarIdx(((n % SLIDES.length) + SLIDES.length) % SLIDES.length);
-  const petCarousel = () => { setCarPet(true); clearTimeout(carTimer.current); carTimer.current = setTimeout(() => setCarPet(false), 1450); };
-  const petHero = () => { setHeroPet(true); setTimeout(() => setHeroPet(false), 1450); };
+  const petHero = () => {
+    setHeroPet(true);
+    clearTimeout(heroPetTimer.current);
+    heroPetTimer.current = setTimeout(() => setHeroPet(false), 1450);
+  };
+
+  const trackWord = reducedMotion ? 'TOLC, IB & SAT' : HERO_TRACKS[trackIdx];
+  const totalQuestions = Object.values(TRACK_COUNTS).reduce((sum, n) => sum + n, 0);
+
+  const openAbout = () => {
+    setMenuOpen(false);
+    goAbout();
+  };
 
   const submitInquiry = (e) => {
     e.preventDefault();
@@ -98,50 +137,97 @@ export default function LandingPage({ goApp, goAbout }) {
       <header className="site-header">
         <div className="header-inner">
           <a className="brand" href="#top" aria-label="PrepDragon Home">
-            <img className="brand-lockup" src="./assets/brand/prepdragon-lockup.svg" alt="PrepDragon" height="60" fetchPriority="high" />
+            <img className="brand-mark" src="./assets/brand/prepdragon-mark.svg" alt="" width="34" height="34" fetchPriority="high" />
+            <span className="brand-name">Prep<span>Dragon</span></span>
           </a>
+
           <nav className="nav-links" aria-label="Page navigation">
-            <a href="#modes">Two Modes</a><a href="#companions">Companions</a><a href="#pricing">Pricing</a>
-            <button type="button" className="nav-link-btn" onClick={goAbout}>About Us</button>
+            <a href="#exams">Exams</a>
+            <a href="#pricing">Plans</a>
+            <button type="button" className="nav-link-btn" onClick={openAbout}>About</button>
           </nav>
-          <details className="lp-mobile-menu">
-            <summary className="btn btn-sm" aria-label="Open navigation menu">Menu</summary>
-            <div className="lp-mobile-menu-list">
-              <a href="#modes">Two Modes</a>
-              <a href="#companions">Companions</a>
-              <a href="#pricing">Pricing</a>
-              <button type="button" onClick={goAbout}>About Us</button>
-            </div>
-          </details>
+
           <div className="header-controls">
-            <ExamModeSwitch />
-            {installable && <button type="button" className="btn btn-sm" onClick={() => promptInstall()}>Install App</button>}
-            <button type="button" className="btn btn-sm btn-primary" onPointerEnter={prefetchApp} onFocus={prefetchApp} onClick={goApp}>Open App</button>
+            <div className="header-mode-switch">
+              <ExamModeSwitch />
+            </div>
+            <button type="button" className="btn btn-sm btn-primary" onPointerEnter={prefetchApp} onFocus={prefetchApp} onClick={goApp}>
+              Open App
+            </button>
+            <button
+              type="button"
+              className="lp-menu-btn"
+              aria-expanded={menuOpen}
+              aria-controls="lp-mobile-drawer"
+              aria-label={menuOpen ? 'Close menu' : 'Open menu'}
+              onClick={() => setMenuOpen((o) => !o)}
+            >
+              {menuOpen ? (
+                <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                  <path d="M5 5l10 10M15 5L5 15" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+                </svg>
+              ) : (
+                <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                  <path d="M3 6.5h14M3 13.5h14" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+                </svg>
+              )}
+            </button>
           </div>
         </div>
+
+        {menuOpen && (
+          <div id="lp-mobile-drawer" className="lp-mobile-drawer">
+            <nav className="lp-mobile-drawer-links" aria-label="Mobile navigation">
+              <a href="#companions" onClick={() => setMenuOpen(false)}>Companions</a>
+              <a href="#exams" onClick={() => setMenuOpen(false)}>Exams</a>
+              <a href="#pricing" onClick={() => setMenuOpen(false)}>Plans</a>
+              <a href="#tutoring" onClick={() => setMenuOpen(false)}>Tutoring</a>
+              <button type="button" onClick={openAbout}>About</button>
+            </nav>
+            <div className="lp-mobile-drawer-mode">
+              <span>Mode</span>
+              <ExamModeSwitch />
+            </div>
+          </div>
+        )}
       </header>
 
       <main id="top">
         <section className="hero">
           <div className="container hero-grid">
             <div>
-              <img className="brand-lockup brand-lockup--hero" src="./assets/brand/prepdragon-lockup.svg" alt="PrepDragon" height="96" fetchPriority="high" />
-              <span className="eyebrow">CISIA TOLC &amp; IB Math / Physics</span>
-              <h1>Daily STEM practice. <span className="accent-text">Real timed exams.</span></h1>
-              <p className="hero-sub">Build a daily habit with your dragon, then switch to Serious Mode for timed TOLC and IB mocks.</p>
-              <div className="hero-ctas">
-                <button type="button" className="btn btn-primary" onPointerEnter={prefetchApp} onFocus={prefetchApp} onClick={goApp}>Start Free →</button>
-                <a className="btn" href="#tutoring">Webinars &amp; Tutors</a>
+              <h1>
+                <span className="hero-line-mask"><span className="hero-line" style={{ '--d': '0ms' }}>Daily practice for</span></span>
+                <span className="hero-line-mask">
+                  <span className="hero-line" style={{ '--d': '90ms' }}>
+                    <span className="hero-kinetic-wrap">
+                      <span key={trackWord} className="hero-kinetic-word">{trackWord}</span>
+                    </span>
+                  </span>
+                </span>
+                <span className="hero-line-mask"><span className="hero-line" style={{ '--d': '180ms' }}>with real timed mocks.</span></span>
+              </h1>
+              <p className="hero-sub hero-fade-in" style={{ '--d': '220ms' }}>
+                Build a daily habit with your dragon, or flip to Serious Mode for official exam rules.
+              </p>
+              <div className="hero-ctas hero-fade-in" style={{ '--d': '280ms' }}>
+                <button type="button" className="btn btn-primary" onPointerEnter={prefetchApp} onFocus={prefetchApp} onClick={goApp}>
+                  Start Free →
+                </button>
+                <a className="btn" href="#tutoring">Tutoring</a>
               </div>
-              <div className="hero-metrics" aria-label="Platform highlights">
-                <div className="metric-box"><strong>7 Exam Tracks</strong><span>TOLC · IB · Digital SAT Math</span></div>
-                <div className="metric-box"><strong>Ad-Free</strong><span>No trackers · Effort XP on tries</span></div>
-                <div className="metric-box"><strong>Dual Mode</strong><span>Dragon Habit or Serious Exam</span></div>
+              <div className="hero-highlights hero-fade-in" style={{ '--d': '340ms' }} aria-label="Platform highlights">
+                <span>7 exam tracks</span>
+                <span>{totalQuestions}+ questions</span>
+                <span>Ad-free</span>
               </div>
             </div>
 
-            <aside className="preview-card" aria-label="Live Dual-Mode App Preview">
-              <div className="preview-topbar"><span className="preview-label">Live Preview</span><span className="muted-sm">Toggle mode in header</span></div>
+            <aside className="preview-card hero-fade-in" style={{ '--d': '180ms' }} aria-label="Live Dual-Mode App Preview">
+              <div className="preview-topbar">
+                <span className="preview-label">Live preview</span>
+                <ExamModeSwitch />
+              </div>
               <div className="preview-body">
                 {!serious ? (
                   <div id="preview-dragon">
@@ -149,23 +235,43 @@ export default function LandingPage({ goApp, goAbout }) {
                       <img className="scene-bg" src="./assets/scenes/room-habbo-25d.webp?v=14" alt="Cozy pixel-art study sanctuary" fetchPriority="high" decoding="async" />
                       <img className="dragon-pet" src={heroPet ? './assets/sprites/hatchling-blink.webp' : './assets/sprites/hatchling-idle.webp'} alt="Hatchling dragon companion" fetchPriority="high" decoding="async" />
                       <div className={`hero-hearts${heroPet ? ' active' : ''}`} aria-hidden="true">
-                        <img src="./assets/sprites/icon-heart.png?v=1" alt="" /><img src="./assets/sprites/icon-heart.png?v=1" alt="" /><img src="./assets/sprites/icon-heart.png?v=1" alt="" />
+                        <img src="./assets/sprites/icon-heart.png?v=1" alt="" />
+                        <img src="./assets/sprites/icon-heart.png?v=1" alt="" />
+                        <img src="./assets/sprites/icon-heart.png?v=1" alt="" />
                       </div>
                       <span className="pixel-pill">LV 4 IGNIS · 7-DAY STREAK</span>
                       <button type="button" className="stage-pet-btn" title="Pet Ignis" onClick={petHero}>
-                        <img src="./assets/sprites/icon-pet.png?v=1" alt="" aria-hidden="true" /><span>Pet</span>
+                        <img src="./assets/sprites/icon-pet.png?v=1" alt="" aria-hidden="true" />
+                        <span>Pet</span>
                       </button>
                     </div>
                     <div className="xp-row"><span>Daily Study Quest</span><strong>240 / 300 XP</strong></div>
                     <div className="xp-bar" aria-hidden="true"><div className="xp-fill" /></div>
-                    <div className="math-snippet"><span className="math-expr">log<sub>2</sub>(x − 1) = 3 &nbsp;→&nbsp; x = 9</span><span className="xp-gain">+25 XP · 1 Starberry</span></div>
+                    <div className="math-snippet">
+                      <span className="math-expr">log<sub>2</sub>(x − 1) = 3 &nbsp;→&nbsp; x = 9</span>
+                      <span className="xp-gain">+25 XP · 1 Starberry</span>
+                    </div>
                   </div>
                 ) : (
-                  <div id="preview-serious" className="serious-panel" aria-hidden="true">
-                    <div className="serious-head"><span>TOLC-I · Mathematics · 48:12</span><span className="score-chip">+1 · −0.25 · 0</span></div>
-                    <div className="serious-q"><strong>Q4.</strong> Solve for <em>x</em>: &nbsp;<span className="math-expr">log<sub>2</sub>(x − 1) = 3</span></div>
-                    <div className="options-grid"><div className="opt-chip">A. 7</div><div className="opt-chip selected">B. 9</div><div className="opt-chip">C. 10</div><div className="opt-chip">D. 11</div></div>
-                    <div className="tools-row"><span className="tool-tag">Formula Booklet</span><span className="tool-tag">Periodic Table</span><span className="tool-tag">Scratchpad</span></div>
+                  <div id="preview-serious" className="serious-panel">
+                    <div className="serious-head">
+                      <span>TOLC-I · Mathematics · 48:12</span>
+                      <span className="score-chip">+1 · −0.25 · 0</span>
+                    </div>
+                    <div className="serious-q">
+                      <strong>Q4.</strong> Solve for <em>x</em>: &nbsp;<span className="math-expr">log<sub>2</sub>(x − 1) = 3</span>
+                    </div>
+                    <div className="options-grid">
+                      <div className="opt-chip">A. 7</div>
+                      <div className="opt-chip selected">B. 9</div>
+                      <div className="opt-chip">C. 10</div>
+                      <div className="opt-chip">D. 11</div>
+                    </div>
+                    <div className="tools-row">
+                      <span className="tool-tag">Formula Booklet</span>
+                      <span className="tool-tag">Periodic Table</span>
+                      <span className="tool-tag">Scratchpad</span>
+                    </div>
                   </div>
                 )}
               </div>
@@ -173,194 +279,87 @@ export default function LandingPage({ goApp, goAbout }) {
           </div>
         </section>
 
-        <section id="modes" className="band reveal">
-          <div className="container">
-            <div className="section-head"><h2>Two modes</h2><p>Dragon Mode keeps daily practice light. Serious Mode strips every game element for timed tests.</p></div>
-            <div className="grid-2">
-              <article className="card">
-                <span className="card-tag">Students</span><h3>Daily dragon drills</h3>
-                <div className="evo-strip">
-                  <div className="evo-stage"><img src="./assets/sprites/egg-idle.webp" alt="Dragon Egg stage" loading="lazy" decoding="async" /><span>1. Egg</span></div>
-                  <div className="evo-stage"><img src="./assets/sprites/hatchling-idle.webp" alt="Hatchling Dragon stage" loading="lazy" decoding="async" /><span>2. Hatchling</span></div>
-                  <div className="evo-stage"><img src="./assets/sprites/wyvern-idle.webp" alt="Wyvern stage" loading="lazy" decoding="async" /><span>3. Wyvern</span></div>
-                </div>
-                <ul className="clean-list">
-                  <li>Wrong answers earn Effort XP and show worked steps.</li>
-                  <li>Earn Starberries to decorate your room or use an Everstone anytime.</li>
-                  <li>Clear LaTeX math and solutions after every check.</li>
-                </ul>
-              </article>
-              <article className="card">
-                <span className="card-tag">Parents &amp; Tutors</span><h3>Serious Exam Mode</h3>
-                <p className="muted-sm">One click (or <kbd>Alt+M</kbd>) hides every dragon element.</p>
-                <ul className="clean-list">
-                  <li>Section timers with CISIA scoring (<strong>+1</strong> right, <strong>−0.25</strong> wrong, <strong>0</strong> skip).</li>
-                  <li>IB Paper 1 (no calc) and Paper 2 (GDC enabled) rules.</li>
-                  <li>Built-in Formula Booklet, Periodic Table, and Scratchpad.</li>
-                  <li>Ad-free browser app for phone and laptop.</li>
-                </ul>
-              </article>
-            </div>
-          </div>
-        </section>
-
         <section id="companions" className="band reveal">
           <div className="container">
-            <div className="section-head"><h2>Study companions</h2><p>Unlock Fire and Electro evolutions as you practice. Switch to Serious Mode anytime to hide them.</p></div>
+            <div className="section-head">
+              <h2>Study companions</h2>
+              <p>Unlock Fire and Electro dragons as you practice, or hide them anytime in Serious Mode.</p>
+            </div>
             {serious ? (
-              <div className="serious-companions-note" style={{ display: 'flex' }}>
-                <span><strong>Serious mode is on:</strong> Dragon companion previews are hidden so the interface stays distraction-free.</span>
-                <button type="button" className="btn btn-sm" onClick={() => toggleMode()}>Turn Serious mode OFF</button>
+              <div className="serious-companions-note">
+                <span><strong>Serious Mode is on.</strong> Companions are hidden during focused practice.</span>
+                <button type="button" className="btn btn-sm" onClick={() => toggleMode()}>Switch to Dragon</button>
               </div>
             ) : (
-              <div id="companions-interactive">
-                <div className="lp-carousel" id="lp-dragon-carousel" tabIndex="0" role="group" aria-label="Dragon companion showcase"
-                  onKeyDown={(e) => { if (e.key === 'ArrowLeft') renderSlide(carIdx - 1); if (e.key === 'ArrowRight') renderSlide(carIdx + 1); }}>
-                  <button type="button" className="lp-carousel-nav" aria-label="Previous dragon" onClick={() => renderSlide(carIdx - 1)}>‹</button>
-                  <div className="lp-carousel-stage">
-                    <div className="lp-carousel-pedestal">
-                      <img className="lp-carousel-img" src={carPet ? slide.blink : slide.idle} alt={slide.name} loading="lazy" decoding="async" />
-                      <div className={`hero-hearts${carPet ? ' active' : ''}`} aria-hidden="true">
-                        <img src="./assets/sprites/icon-heart.png?v=1" alt="" /><img src="./assets/sprites/icon-heart.png?v=1" alt="" /><img src="./assets/sprites/icon-heart.png?v=1" alt="" />
-                      </div>
-                    </div>
-                    <div>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', marginBottom: 8 }}>
-                        <span className="card-tag" style={{ margin: 0 }}>{slide.lineage}</span>
-                        <span className="tool-pill" style={{ padding: '3px 10px' }}>{slide.unlock}</span>
-                      </div>
-                      <h3 style={{ margin: '0 0 6px', fontSize: '1.35rem' }}>{slide.name}</h3>
-                      <p className="muted-sm" style={{ margin: '0 0 14px', fontSize: '0.94rem' }}>{slide.desc}</p>
-                      <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center' }}>
-                        <button type="button" className="btn btn-sm" onClick={goApp}>Raise in Sanctuary →</button>
-                        <span className="muted-sm" aria-live="polite">{carIdx + 1} / {SLIDES.length}</span>
-                      </div>
+              <div
+                className="lp-carousel"
+                id="lp-dragon-carousel"
+                tabIndex="0"
+                role="group"
+                aria-label="Dragon companion showcase"
+                onKeyDown={(e) => {
+                  if (e.key === 'ArrowLeft') renderSlide(carIdx - 1);
+                  if (e.key === 'ArrowRight') renderSlide(carIdx + 1);
+                }}
+              >
+                <button type="button" className="lp-carousel-nav" aria-label="Previous dragon" onClick={() => renderSlide(carIdx - 1)}>‹</button>
+                <div className="lp-carousel-stage">
+                  <div className="lp-carousel-pedestal">
+                    <img className="lp-carousel-img" src={carPet ? slide.blink : slide.idle} alt={slide.name} loading="lazy" decoding="async" />
+                    <div className={`hero-hearts${carPet ? ' active' : ''}`} aria-hidden="true">
+                      <img src="./assets/sprites/icon-heart.png?v=1" alt="" />
+                      <img src="./assets/sprites/icon-heart.png?v=1" alt="" />
+                      <img src="./assets/sprites/icon-heart.png?v=1" alt="" />
                     </div>
                   </div>
-                  <button type="button" className="lp-carousel-nav" aria-label="Next dragon" onClick={() => renderSlide(carIdx + 1)}>›</button>
+                  <div>
+                    <div className="lp-carousel-meta">
+                      <span className="card-tag" style={{ margin: 0 }}>{slide.lineage}</span>
+                      <span className="tool-pill">{slide.unlock}</span>
+                    </div>
+                    <h3 style={{ margin: '0 0 8px', fontSize: '1.45rem' }}>{slide.name}</h3>
+                    <p className="muted-sm" style={{ margin: '0 0 18px', maxWidth: '46ch' }}>{slide.desc}</p>
+                    <div className="lp-carousel-actions">
+                      <button type="button" className="btn btn-sm" onClick={goApp}>Raise in Sanctuary →</button>
+                      <span className="muted-sm" aria-live="polite">{carIdx + 1} / {SLIDES.length}</span>
+                    </div>
+                  </div>
                 </div>
-                <p className="muted-sm" style={{ marginTop: 8 }}>Use ‹ › or arrow keys to browse companions.</p>
+                <button type="button" className="lp-carousel-nav" aria-label="Next dragon" onClick={() => renderSlide(carIdx + 1)}>›</button>
               </div>
             )}
-          </div>
-        </section>
-
-        <section id="for-parents" className="band reveal">
-          <div className="container">
-            <div className="section-head"><h2>Built for real exams</h2><p>The dragon drives the daily habit. Timed mocks run in Serious Mode with official rules.</p></div>
-            <div className="grid-2">
-              <div className="objection-stack">
-                {[
-                  ['"Is the dragon a distraction?"', 'Short 15-minute streaks beat cramming. Timed mocks run in Serious Mode with all game visuals hidden.'],
-                  ['"Does it teach negative marking?"', 'Yes. TOLC tracks enforce section timers and −0.25 penalties so students learn when to skip.'],
-                  ['"How do we spot weak topics?"', 'Each skill tracks accuracy across drills and unit tests so study time goes straight to gaps.'],
-                  ['"Is it ad-free?"', 'Yes. No ads, no lootboxes, and no ad trackers.'],
-                ].map(([q, a]) => <div key={q} className="objection-item"><strong>{q}</strong><p>{a}</p></div>)}
-              </div>
-              <div className="card">
-                <span className="card-tag">Sample Progress</span><h3>Readiness: 74%</h3>
-                <p className="muted-sm" style={{ marginTop: 0 }}>14-day streak · 4 TOLC-I mocks</p>
-                <div className="progress-row"><div className="progress-meta"><span>Mathematics (20 Qs)</span><strong>78%</strong></div><div className="progress-track"><div className="progress-fill" style={{ width: '78%' }} /></div></div>
-                <div className="progress-row"><div className="progress-meta"><span>Logic (10 Qs)</span><strong>65%</strong></div><div className="progress-track"><div className="progress-fill" style={{ width: '65%', background: 'var(--accent)' }} /></div></div>
-                <div className="progress-row"><div className="progress-meta"><span>Sciences (10 Qs)</span><strong>82%</strong></div><div className="progress-track"><div className="progress-fill" style={{ width: '82%' }} /></div></div>
-                <div className="math-snippet" style={{ marginTop: 14 }}><span>Review next: <strong>Logarithms &amp; Stoichiometry</strong></span></div>
-                <p className="muted-sm" style={{ margin: '12px 0 0' }}>Sample data. Share stats directly with a tutor.</p>
-              </div>
-            </div>
           </div>
         </section>
 
         <section id="exams" className="band reveal">
           <div className="container">
-            <div className="section-head"><h2>Exam tracks &amp; tools</h2><p>Built for Italian TOLC admission tests and IB STEM papers.</p></div>
-            <div className="tracks-grid">
-              <div className="track-card"><strong>TOLC-I</strong><span>Engineering · {TRACK_COUNTS['tolc-i'] || 0} Qs (+1 / −0.25)</span></div>
-              <div className="track-card"><strong>TOLC-S</strong><span>Sciences · {TRACK_COUNTS['tolc-s'] || 0} Qs</span></div>
-              <div className="track-card"><strong>TOLC-MED</strong><span>Medicine · {TRACK_COUNTS['tolc-med'] || 0} Qs</span></div>
-              <div className="track-card"><strong>IB Math AA &amp; AI</strong><span>SL / HL · {(TRACK_COUNTS['ib-math-aa'] || 0) + (TRACK_COUNTS['ib-math-ai'] || 0)} Qs</span></div>
-              <div className="track-card"><strong>IB Physics</strong><span>SL / HL · {TRACK_COUNTS['ib-physics'] || 0} Qs</span></div>
-            </div>
-            <p className="muted-sm" style={{ marginTop: 10 }}>Each exam brief shows exact question counts per section.</p>
-            <div className="tool-strip"><span className="tool-pill">Formula Booklet</span><span className="tool-pill">Periodic Table</span><span className="tool-pill">IB Graphing Calculator</span><span className="tool-pill">Scratchpad &amp; Builder</span></div>
-          </div>
-        </section>
-
-        <section id="tutoring" className="band reveal">
-          <div className="container">
             <div className="section-head">
-              <span className="card-tag">Tutoring</span>
-              <h2>Webinars &amp; 1-to-1 lessons</h2>
-              <p>Daily drills build speed. Tutors help fix stubborn gaps.</p>
+              <h2>Exam tracks</h2>
+              <p>Official section rules for Italian TOLC, IB Diploma STEM, and Digital SAT Math.</p>
             </div>
-            <div className="grid-2">
-              <article className="card">
-                <span className="card-tag">Small Group</span><h3>Live Strategy Webinars</h3>
-                <p className="muted-sm">60-minute live workshops covering TOLC and IB traps, pacing, and Q&amp;A.</p>
-                <ul className="clean-list"><li>TOLC negative-marking strategy and mental math</li><li>IB Math AA Paper 1 and Physics markscheme tips</li><li>Open Q&amp;A for students and parents</li></ul>
-                <div style={{ marginTop: 16 }}><button type="button" className="btn btn-sm" onClick={() => { setInqService('Live Strategy Webinar'); setInqOpen(true); }}>Reserve Webinar →</button></div>
-              </article>
-              <article className="card">
-                <span className="card-tag">1-to-1</span><h3>Private Lessons</h3>
-                <p className="muted-sm">Work directly with a STEM tutor in English or Italian using your PrepDragon stats.</p>
-                <ul className="clean-list"><li>Focus straight on your weakest topics</li><li>Custom practice packs added to your path</li><li>Flexible timing around your exam date</li></ul>
-                <div style={{ marginTop: 16 }}><button type="button" className="btn btn-sm btn-primary" onClick={() => { setInqService('1-to-1 Private Lesson'); setInqOpen(true); }}>Request Lesson →</button></div>
-              </article>
+            <div className="tracks-grid">
+              <div className="track-card"><strong>TOLC-I</strong><span>Engineering · {TRACK_COUNTS['tolc-i']} Qs · +1 / −0.25</span></div>
+              <div className="track-card"><strong>TOLC-S</strong><span>Sciences · {TRACK_COUNTS['tolc-s']} Qs</span></div>
+              <div className="track-card"><strong>TOLC-MED</strong><span>Medicine · {TRACK_COUNTS['tolc-med']} Qs</span></div>
+              <div className="track-card"><strong>IB Math AA &amp; AI</strong><span>SL / HL · {TRACK_COUNTS['ib-math-aa'] + TRACK_COUNTS['ib-math-ai']} Qs</span></div>
+              <div className="track-card"><strong>IB Physics</strong><span>SL / HL · {TRACK_COUNTS['ib-physics']} Qs</span></div>
+              <div className="track-card"><strong>Digital SAT Math</strong><span>MCQ + Free Response · {TRACK_COUNTS['sat-math']} Qs</span></div>
             </div>
-            {inqOpen && (
-              <div className="tutor-inquiry-panel" id="tutor-inquiry-box">
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
-                  <div><span className="card-tag" style={{ margin: 0 }}>Direct Tutoring &amp; Webinar Request</span><h3 style={{ margin: '4px 0 0' }}>Tell us what you are preparing for</h3></div>
-                  <button type="button" className="btn btn-sm" onClick={() => setInqOpen(false)}>Close</button>
-                </div>
-                <form onSubmit={submitInquiry}>
-                  <div className="form-grid">
-                    <div className="lp-field"><label htmlFor="inq-service">Session Type</label>
-                      <select id="inq-service" name="service" className="lp-select" value={inqService} onChange={(e) => setInqService(e.target.value)}>
-                        <option>1-to-1 Private Lesson</option><option>Live Strategy Webinar</option><option value="Diagnostic Consultation">Free 15-min Study Plan Call</option>
-                      </select></div>
-                    <div className="lp-field"><label htmlFor="inq-track">Exam Track</label>
-                      <select id="inq-track" name="track" className="lp-select" value={inqFields.track} onChange={(e) => setInqFields((f) => ({ ...f, track: e.target.value }))}>
-                        <option>TOLC-I (Engineering)</option><option>TOLC-S (Sciences)</option><option>TOLC-MED (Medicine)</option><option>IB Math AA / AI</option><option>IB Physics</option>
-                      </select></div>
-                    <div className="lp-field"><label htmlFor="inq-name">Student or Parent Name</label><input ref={inqNameRef} id="inq-name" name="name" className="lp-input" type="text" required placeholder="e.g. Marco R." value={inqFields.name} onChange={(e) => setInqFields((f) => ({ ...f, name: e.target.value }))} /></div>
-                    <div className="lp-field"><label htmlFor="inq-email">Contact Email</label><input id="inq-email" name="email" className="lp-input" type="email" required placeholder="you@example.com" value={inqFields.email} onChange={(e) => setInqFields((f) => ({ ...f, email: e.target.value }))} /></div>
-                  </div>
-                  <div className="lp-field" style={{ marginTop: 12 }}><label htmlFor="inq-goal">Target Exam Date &amp; Topics to Focus On</label><textarea id="inq-goal" name="goal" className="lp-textarea" rows="2" placeholder="e.g. Politecnico di Milano TOLC-I in April — logarithms & geometry" value={inqFields.goal} onChange={(e) => setInqFields((f) => ({ ...f, goal: e.target.value }))} /></div>
-                  <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', marginTop: 14, alignItems: 'center' }}>
-                    <button type="submit" className="btn btn-primary btn-sm">Prepare Email Request</button>
-                    <span className="muted-sm">Nothing is sent yet. You’ll review a draft email next.</span>
-                  </div>
-                </form>
-                {inqDone && (
-                  <div className="inquiry-confirm" ref={inqConfirmRef} tabIndex={-1} role="status">
-                    <strong>Your {inqDone.service} request ({inqDone.track}) is saved on this device. Nothing has been sent yet.</strong>
-                    <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', marginTop: 10, alignItems: 'center' }}>
-                      <a className="btn btn-primary btn-sm" href={`mailto:tutoring@prepdragon.app?subject=${encodeURIComponent(`PrepDragon ${inqDone.service} - ${inqDone.track}`)}&body=${inqDone.mailBody}`}>
-                        Email this to the tutoring team →
-                      </a>
-                      <button type="button" className="btn btn-sm" onClick={async () => {
-                        const text = `Session: ${inqDone.service}\nTrack: ${inqDone.track}\nName: ${inqDone.name}\nEmail: ${inqDone.email}\nGoal: ${inqDone.goal || 'Not specified'}`;
-                        try { await navigator.clipboard.writeText(text); setInqCopied(true); }
-                        catch { setInqCopied('fail'); }
-                      }}>
-                        {inqCopied === true ? 'Copied ✓' : inqCopied === 'fail' ? 'Copy failed — try again' : 'Copy request details'}
-                      </button>
-                      <span className="muted-sm">
-                        {inqCopied === 'fail'
-                          ? 'Copy was blocked by the browser. Use the email button above, or type the details into any email to tutoring@prepdragon.app.'
-                          : 'No mail app? Copy the details and paste them into any email to tutoring@prepdragon.app.'}
-                      </span>
-                    </div>
-                  </div>
-                )}
-              </div>
-            )}
+            <div className="tool-strip">
+              <span className="tool-pill">Formula Booklet</span>
+              <span className="tool-pill">Periodic Table</span>
+              <span className="tool-pill">Graphing Calculator</span>
+              <span className="tool-pill">Scratchpad</span>
+            </div>
           </div>
         </section>
 
         <section id="pricing" className="band reveal">
           <div className="container">
-            <div className="section-head"><h2>Plans</h2><p>Pick your study goal — start free in your browser.</p></div>
+            <div className="section-head">
+              <h2>Plans</h2>
+              <p>Pick your goal. Start free right in your browser.</p>
+            </div>
             <div className="plan-goal-tabs" role="tablist" aria-label="Choose your exam goal">
               {PLAN_GOALS.map((g) => (
                 <button
@@ -378,22 +377,132 @@ export default function LandingPage({ goApp, goAbout }) {
             <div className={`pricing-grid pricing-grid--${PLANS_BY_GOAL[planGoal].length}`}>
               {PLANS_BY_GOAL[planGoal].map(([tag, name, price, desc, cls, cta]) => (
                 <article key={`${planGoal}-${name}`} className={`price-card ${cls}`}>
-                  <div><span className="card-tag">{tag}</span><h3>{name}</h3><div className="price-num">{price}</div><p className="muted-sm">{desc}</p></div>
-                  {name === 'Free Preview'
-                    ? <button type="button" className="btn" onClick={goApp}>{cta}</button>
-                    : (
-                      <>
-                        <span className="tool-pill" style={{ alignSelf: 'flex-start' }}>Coming soon</span>
-                        <button type="button" className="btn" onClick={() => { setInqService('Diagnostic Consultation'); setInqOpen(true); document.getElementById('tutoring')?.scrollIntoView({ behavior: 'smooth' }); }}>
-                          Notify me →
-                        </button>
-                        <span className="muted-sm">No payment yet. We’ll email you at launch.</span>
-                      </>
-                    )}
+                  <div>
+                    <span className="card-tag">{tag}</span>
+                    <h3>{name}</h3>
+                    <div className="price-num">{price}</div>
+                    <p className="muted-sm" style={{ margin: 0 }}>{desc}</p>
+                  </div>
+                  {name === 'Free Preview' ? (
+                    <button type="button" className="btn btn-primary" onClick={goApp}>{cta} →</button>
+                  ) : (
+                    <button
+                      type="button"
+                      className="btn"
+                      onClick={() => {
+                        setInqService('Diagnostic Consultation');
+                        setInqOpen(true);
+                        document.getElementById('tutoring')?.scrollIntoView({ behavior: 'smooth' });
+                      }}
+                    >
+                      {cta} →
+                    </button>
+                  )}
                 </article>
               ))}
             </div>
-            <p className="muted-sm" style={{ marginTop: 14 }}>Open browser preview. Book optional webinars or 1-to-1 lessons in Tutoring above.</p>
+          </div>
+        </section>
+
+        <section id="tutoring" className="band reveal">
+          <div className="container">
+            <div className="section-head">
+              <h2>Tutoring</h2>
+              <p>Daily drills build speed. Live sessions fix stubborn gaps.</p>
+            </div>
+            <div className="grid-2">
+              <article className="card">
+                <span className="card-tag">Small Group</span>
+                <h3>Live Webinars</h3>
+                <p className="muted-sm" style={{ margin: '0 0 18px' }}>60-minute workshops on pacing, traps, and live Q&amp;A.</p>
+                <button type="button" className="btn btn-sm" onClick={() => { setInqService('Live Strategy Webinar'); setInqOpen(true); }}>
+                  Reserve Webinar →
+                </button>
+              </article>
+              <article className="card">
+                <span className="card-tag">1-to-1</span>
+                <h3>Private Lessons</h3>
+                <p className="muted-sm" style={{ margin: '0 0 18px' }}>Work directly in English or Italian using your PrepDragon stats.</p>
+                <button type="button" className="btn btn-sm btn-primary" onClick={() => { setInqService('1-to-1 Private Lesson'); setInqOpen(true); }}>
+                  Request Lesson →
+                </button>
+              </article>
+            </div>
+
+            {inqOpen && (
+              <div className="tutor-inquiry-panel" id="tutor-inquiry-box">
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
+                  <div>
+                    <span className="card-tag" style={{ margin: 0 }}>Tutoring Request</span>
+                    <h3 style={{ margin: '4px 0 0' }}>Tell us what you are preparing for</h3>
+                  </div>
+                  <button type="button" className="btn btn-sm" onClick={() => setInqOpen(false)}>Close</button>
+                </div>
+                <form onSubmit={submitInquiry}>
+                  <div className="form-grid">
+                    <div className="lp-field">
+                      <label htmlFor="inq-service">Session Type</label>
+                      <select id="inq-service" name="service" className="lp-select" value={inqService} onChange={(e) => setInqService(e.target.value)}>
+                        <option>1-to-1 Private Lesson</option>
+                        <option>Live Strategy Webinar</option>
+                        <option value="Diagnostic Consultation">Free 15-min Study Plan Call</option>
+                      </select>
+                    </div>
+                    <div className="lp-field">
+                      <label htmlFor="inq-track">Exam Track</label>
+                      <select id="inq-track" name="track" className="lp-select" value={inqFields.track} onChange={(e) => setInqFields((f) => ({ ...f, track: e.target.value }))}>
+                        <option>TOLC-I (Engineering)</option>
+                        <option>TOLC-S (Sciences)</option>
+                        <option>TOLC-MED (Medicine)</option>
+                        <option>IB Math AA / AI</option>
+                        <option>IB Physics</option>
+                        <option>Digital SAT Math</option>
+                      </select>
+                    </div>
+                    <div className="lp-field">
+                      <label htmlFor="inq-name">Name</label>
+                      <input ref={inqNameRef} id="inq-name" name="name" className="lp-input" type="text" required placeholder="e.g. Marco R." value={inqFields.name} onChange={(e) => setInqFields((f) => ({ ...f, name: e.target.value }))} />
+                    </div>
+                    <div className="lp-field">
+                      <label htmlFor="inq-email">Email</label>
+                      <input id="inq-email" name="email" className="lp-input" type="email" required placeholder="you@example.com" value={inqFields.email} onChange={(e) => setInqFields((f) => ({ ...f, email: e.target.value }))} />
+                    </div>
+                  </div>
+                  <div className="lp-field" style={{ marginTop: 12 }}>
+                    <label htmlFor="inq-goal">Target Date &amp; Focus Topics</label>
+                    <textarea id="inq-goal" name="goal" className="lp-textarea" rows="2" placeholder="e.g. Politecnico di Milano TOLC-I in April — logarithms & geometry" value={inqFields.goal} onChange={(e) => setInqFields((f) => ({ ...f, goal: e.target.value }))} />
+                  </div>
+                  <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', marginTop: 14, alignItems: 'center' }}>
+                    <button type="submit" className="btn btn-primary btn-sm">Prepare Email Request</button>
+                    <span className="muted-sm">Draft only — nothing is sent automatically.</span>
+                  </div>
+                </form>
+                {inqDone && (
+                  <div className="inquiry-confirm" ref={inqConfirmRef} tabIndex={-1} role="status">
+                    <strong>Saved on this device: {inqDone.service} ({inqDone.track}).</strong>
+                    <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', marginTop: 10, alignItems: 'center' }}>
+                      <a
+                        className="btn btn-primary btn-sm"
+                        href={`mailto:tutoring@prepdragon.app?subject=${encodeURIComponent(`PrepDragon ${inqDone.service} - ${inqDone.track}`)}&body=${inqDone.mailBody}`}
+                      >
+                        Open Email Draft →
+                      </a>
+                      <button
+                        type="button"
+                        className="btn btn-sm"
+                        onClick={async () => {
+                          const text = `Session: ${inqDone.service}\nTrack: ${inqDone.track}\nName: ${inqDone.name}\nEmail: ${inqDone.email}\nGoal: ${inqDone.goal || 'Not specified'}`;
+                          try { await navigator.clipboard.writeText(text); setInqCopied(true); }
+                          catch { setInqCopied('fail'); }
+                        }}
+                      >
+                        {inqCopied === true ? 'Copied ✓' : inqCopied === 'fail' ? 'Copy failed' : 'Copy details'}
+                      </button>
+                    </div>
+                  </div>
+                )}
+              </div>
+            )}
           </div>
         </section>
 
@@ -402,13 +511,16 @@ export default function LandingPage({ goApp, goAbout }) {
             <div className="section-head"><h2>FAQ</h2></div>
             <div className="faq-list">
               {[
-                ["Isn't Dragon Mode a distraction?", 'No. It keeps daily drills light. Switch to Serious Mode anytime to hide all game visuals during timed mocks.'],
-                ['Do mocks follow real CISIA and IB rules?', 'Yes. TOLC uses official timers and +1 / −0.25 / 0 scoring. IB separates no-calc Paper 1 and GDC Paper 2.'],
-                ['Can I use PrepDragon with a tutor?', 'Yes. Students drill daily between lessons, and tutors can review weak-topic stats directly.'],
-                ['Is PrepDragon affiliated with CISIA or IBO?', 'No. It is an independent practice tool with original questions.'],
-                ['Does it work on phones?', 'Yes. It runs in modern mobile and desktop browsers.'],
-                ['How is data stored?', 'Progress saves locally in your browser with no ads or ad trackers.'],
-              ].map(([q, a]) => <details key={q} className="faq-item"><summary>{q}</summary><p>{a}</p></details>)}
+                ["Isn't Dragon Mode a distraction?", 'Switch to Serious Mode anytime to hide every game element during timed mocks.'],
+                ['Do mocks follow official rules?', 'Yes. TOLC uses +1 / −0.25 / 0 scoring, IB splits Paper 1 and Paper 2, and Digital SAT includes free-response math.'],
+                ['Can I use PrepDragon with a tutor?', 'Yes. Students drill daily between lessons and share weak-topic stats directly.'],
+                ['How is my data stored?', 'Progress saves locally in your browser with no ads or trackers.'],
+              ].map(([q, a]) => (
+                <details key={q} className="faq-item">
+                  <summary>{q}</summary>
+                  <p>{a}</p>
+                </details>
+              ))}
             </div>
           </div>
         </section>
@@ -416,10 +528,15 @@ export default function LandingPage({ goApp, goAbout }) {
         <section className="band reveal">
           <div className="container">
             <div className="cta-banner">
-              <div><h2 style={{ margin: '0 0 6px' }}>Ready to practice?</h2><p className="muted-sm" style={{ margin: 0 }}>Open the app in your browser or book a 1-to-1 lesson.</p></div>
+              <div>
+                <h2>Ready to practice?</h2>
+                <p className="muted-sm" style={{ margin: 0 }}>Start free in your browser — no account needed.</p>
+              </div>
               <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
-                <button type="button" className="btn" onClick={goAbout}>About Us</button>
-                <button type="button" className="btn btn-primary" onPointerEnter={prefetchApp} onFocus={prefetchApp} onClick={goApp}>Start Free →</button>
+                <button type="button" className="btn" onClick={openAbout}>About</button>
+                <button type="button" className="btn btn-primary" onPointerEnter={prefetchApp} onFocus={prefetchApp} onClick={goApp}>
+                  Start Free →
+                </button>
               </div>
             </div>
           </div>
@@ -428,21 +545,21 @@ export default function LandingPage({ goApp, goAbout }) {
 
       <footer>
         <div className="container">
-          <div style={{ margin: '0 0 12px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 14, flexWrap: 'wrap' }}>
-            <p style={{ margin: 0, display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
-              <img className="brand-lockup brand-lockup--sm" src="./assets/brand/prepdragon-lockup.svg" alt="PrepDragon" height="48" loading="lazy" decoding="async" />
-              <span className="muted-sm">Independent TOLC &amp; IB STEM Exam Preparation</span>
-            </p>
-            <nav style={{ display: 'flex', gap: 16, flexWrap: 'wrap', fontWeight: 600 }} aria-label="Footer links">
-              <button type="button" onClick={goAbout} style={{ background: 'none', border: 0, fontWeight: 600, cursor: 'pointer' }}>About Us</button>
-              <a href="#tutoring">Webinars &amp; 1-to-1 Tutoring</a><a href="#exams">Exams</a>
-              <button type="button" onClick={goApp} style={{ background: 'none', border: 0, fontWeight: 600, cursor: 'pointer' }}>Open Web App</button>
+          <div className="footer-top">
+            <div className="footer-brand">
+              <img className="brand-mark--sm" src="./assets/brand/prepdragon-mark.svg" alt="" width="26" height="26" loading="lazy" decoding="async" />
+              <span className="brand-name" style={{ fontSize: '1.05rem' }}>Prep<span>Dragon</span></span>
+            </div>
+            <nav className="footer-nav" aria-label="Footer links">
+              <button type="button" onClick={openAbout}>About</button>
+              <a href="#exams">Exams</a>
+              <a href="#tutoring">Tutoring</a>
+              {installable && <button type="button" onClick={() => promptInstall()}>Install App</button>}
+              <button type="button" onClick={goApp}>Open App</button>
             </nav>
           </div>
-          <p style={{ margin: 0 }}>
-            Disclaimer: PrepDragon is not affiliated with, approved by, or connected to CISIA or the International Baccalaureate Organization (IBO).
-            TOLC, CISIA, and International Baccalaureate (IB) are trademarks of their respective owners. Practice simulations are for study purposes only
-            and do not guarantee exam scores or university admission.
+          <p className="footer-note">
+            Independent practice tool. Not affiliated with CISIA, IBO, or College Board. Scores are for study use only.
           </p>
         </div>
       </footer>
