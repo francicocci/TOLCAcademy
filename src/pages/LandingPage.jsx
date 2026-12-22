@@ -5,7 +5,7 @@ import { SLIDES } from '../data/dragonSlides.js';
 import ExamModeSwitch from '../components/ExamModeSwitch.jsx';
 
 // Static counts keep the 50 KB question bank out of the Landing bundle.
-const TRACK_COUNTS = { 'tolc-i': 36, 'tolc-s': 18, 'tolc-med': 16, 'ib-math-aa': 6, 'ib-math-ai': 6, 'ib-physics': 6 };
+const TRACK_COUNTS = { 'tolc-i': 36, 'tolc-s': 18, 'tolc-med': 16, 'ib-math-aa': 18, 'ib-math-ai': 18, 'ib-physics': 18 };
 const prefetchApp = () => import('./AppPage.jsx');
 
 export default function LandingPage({ goApp, goAbout }) {

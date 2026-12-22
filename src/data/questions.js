@@ -138,10 +138,10 @@ export const QUESTION_BANK = [
     trackId: 'ib-math-aa',
     moduleId: 'ib-aa-topic5',
     skillId: 'ib-aa-calc',
-    sectionId: 'ib-aa-p2',
+    sectionId: 'ib-aa-p1',
     difficulty: 'Medium',
     estSeconds: 150,
-    prompt: '[Paper 2 · Calculator Allowed] A particle moves along a straight line with velocity $v(t) = 3t^2 - 12t + 9\\text{ m s}^{-1}$ for $t \\ge 0$. What is the total distance travelled during the first $4$ seconds?',
+    prompt: '[Paper 1 · Calculator Not Allowed] A particle moves along a straight line with velocity $v(t) = 3t^2 - 12t + 9\\text{ m s}^{-1}$ for $t \\ge 0$. What is the total distance travelled during the first $4$ seconds?',
     options: ['$12\\text{ m}$', '$4\\text{ m}$', '$8\\text{ m}$', '$16\\text{ m}$'],
     correctIndex: 0,
     hints: ['Factor $v(t) = 3(t-1)(t-3)$ to find where the particle reverses direction, then integrate $|v(t)|$.'],
@@ -861,6 +861,315 @@ export const QUESTION_BANK = [
     options: ['$10\\text{ }\\Omega$', '$2.4\\text{ }\\Omega$', '$5\\text{ }\\Omega$', '$1.5\\text{ }\\Omega$'], correctIndex: 1,
     hints: ['Use $1/R = 1/R_1 + 1/R_2$.'],
     explanation: '$1/R = 1/4 + 1/6 = 5/12$, so $R = 12/5 = 2.4\\text{ }\\Omega$.'
+  },
+
+  // ================= IB MATH AA EXPANSION (P1 + P2) =================
+  {
+    id: 'ib-aa-q7', trackId: 'ib-math-aa', moduleId: 'ib-aa-topic1', skillId: 'ib-aa-logs', sectionId: 'ib-aa-p1',
+    difficulty: 'Medium', estSeconds: 100,
+    prompt: '[Paper 1 · Calculator Not Allowed] Find the sum of all real solutions to $2^{2x} - 6 \\cdot 2^x + 8 = 0$.',
+    options: ['$3$', '$6$', '$8$', '$2$'], correctIndex: 0,
+    hints: ['Substitute $t = 2^x > 0$ and solve the resulting quadratic in $t$.'],
+    explanation: 'With $t = 2^x$: $t^2 - 6t + 8 = 0 \\implies (t-2)(t-4) = 0$, so $2^x = 2 \\implies x = 1$ and $2^x = 4 \\implies x = 2$. Sum $= 1 + 2 = 3$.'
+  },
+  {
+    id: 'ib-aa-q8', trackId: 'ib-math-aa', moduleId: 'ib-aa-topic1', skillId: 'ib-aa-logs', sectionId: 'ib-aa-p1',
+    difficulty: 'Easy', estSeconds: 90,
+    prompt: '[Paper 1 · Calculator Not Allowed] For which values of $k$ does $x^2 + kx + 9 = 0$ have no real roots?',
+    options: ['$k < 6$', '$-6 < k < 6$', '$k > 6$ or $k < -6$', '$-9 < k < 9$'], correctIndex: 1,
+    hints: ['A quadratic has no real roots when its discriminant $\\Delta = b^2 - 4ac < 0$.'],
+    explanation: 'Require $\\Delta = k^2 - 4(1)(9) < 0 \\implies k^2 < 36 \\implies -6 < k < 6$.'
+  },
+  {
+    id: 'ib-aa-q9', trackId: 'ib-math-aa', moduleId: 'ib-aa-topic1', skillId: 'ib-aa-complex', sectionId: 'ib-aa-p1',
+    difficulty: 'Medium', estSeconds: 120,
+    prompt: '[HL · Paper 1 · Calculator Not Allowed] Evaluate $(1 + i\\sqrt{3})^6$ in exact Cartesian form.',
+    options: ['$-64$', '$64i$', '$64$', '$32$'], correctIndex: 2,
+    hints: ['Write $1 + i\\sqrt{3} = 2(\\cos\\frac{\\pi}{3} + i\\sin\\frac{\\pi}{3})$ and apply de Moivre’s theorem.'],
+    explanation: 'Here $r = \\sqrt{1 + 3} = 2$ and $\\theta = \\frac{\\pi}{3}$. Thus $(1 + i\\sqrt{3})^6 = 2^6(\\cos 2\\pi + i\\sin 2\\pi) = 64(1 + 0) = 64$.'
+  },
+  {
+    id: 'ib-aa-q10', trackId: 'ib-math-aa', moduleId: 'ib-aa-topic1', skillId: 'ib-aa-complex', sectionId: 'ib-aa-p1',
+    difficulty: 'Easy', estSeconds: 85,
+    prompt: '[HL · Paper 1 · Calculator Not Allowed] A cubic polynomial with real coefficients has roots $2$ and $1 + 3i$. What is the sum of all three roots?',
+    options: ['$3 + 3i$', '$2$', '$6$', '$4$'], correctIndex: 3,
+    hints: ['Complex roots of real polynomials come in conjugate pairs.'],
+    explanation: 'By the conjugate root theorem, the third root is $1 - 3i$. Sum $= 2 + (1 + 3i) + (1 - 3i) = 4$.'
+  },
+  {
+    id: 'ib-aa-q11', trackId: 'ib-math-aa', moduleId: 'ib-aa-topic5', skillId: 'ib-aa-calc', sectionId: 'ib-aa-p1',
+    difficulty: 'Medium', estSeconds: 110,
+    prompt: '[Paper 1 · Calculator Not Allowed] Find the exact value of $\\int_0^2 \\frac{2x}{x^2 + 1}\\,dx$.',
+    options: ['$\\ln 5$', '$\\ln 4$', '$2\\ln 5$', '$\\frac{1}{2}\\ln 5$'], correctIndex: 0,
+    hints: ['Notice the numerator is the derivative of the denominator: $\\int \\frac{f\'(x)}{f(x)}\\,dx = \\ln|f(x)|$.'],
+    explanation: '$\\int_0^2 \\frac{2x}{x^2 + 1}\\,dx = \\bigl[\\ln(x^2 + 1)\\bigr]_0^2 = \\ln 5 - \\ln 1 = \\ln 5$.'
+  },
+  {
+    id: 'ib-aa-q12', trackId: 'ib-math-aa', moduleId: 'ib-aa-topic5', skillId: 'ib-aa-calc', sectionId: 'ib-aa-p1',
+    difficulty: 'Hard', estSeconds: 140,
+    prompt: '[Paper 1 · Calculator Not Allowed] A particle has velocity $v(t) = 3t^2 - 12\\text{ m s}^{-1}$ for $t \\ge 0$. Find the total distance travelled on $[0, 3]$.',
+    options: ['$9\\text{ m}$', '$23\\text{ m}$', '$16\\text{ m}$', '$25\\text{ m}$'], correctIndex: 1,
+    hints: ['Solve $v(t) = 0$ to find where direction reverses, then add absolute displacements on each interval.'],
+    explanation: '$v(t) = 0$ at $t = 2$. With $s(t) = t^3 - 12t$: on $[0, 2]$, $\\Delta s = -16 - 0 = -16$; on $[2, 3]$, $\\Delta s = -9 - (-16) = +7$. Total distance $= 16 + 7 = 23\\text{ m}$.'
+  },
+  {
+    id: 'ib-aa-q13', trackId: 'ib-math-aa', moduleId: 'ib-aa-topic5', skillId: 'ib-aa-calc', sectionId: 'ib-aa-p1',
+    difficulty: 'Easy', estSeconds: 90,
+    prompt: '[Paper 1 · Calculator Not Allowed] Find the gradient of the tangent to $y = x e^{2x}$ at $x = 0$.',
+    options: ['$0$', '$2$', '$1$', '$e$'], correctIndex: 2,
+    hints: ['Differentiate using the product rule before substituting $x = 0$.'],
+    explanation: '$y\' = 1 \\cdot e^{2x} + x \\cdot 2e^{2x} = e^{2x}(1 + 2x)$. At $x = 0$, $y\'(0) = 1(1) = 1$.'
+  },
+  {
+    id: 'ib-aa-q14', trackId: 'ib-math-aa', moduleId: 'ib-aa-topic4', skillId: 'ib-aa-prob-gdc', sectionId: 'ib-aa-p2',
+    difficulty: 'Easy', estSeconds: 95,
+    prompt: '[Paper 2 · Calculator Allowed] Events $A$ and $B$ satisfy $\\Pr(A) = 0.5$, $\\Pr(B) = 0.4$, and $\\Pr(A \\cup B) = 0.7$. Find $\\Pr(A \\mid B)$.',
+    options: ['$0.40$', '$0.20$', '$0.28$', '$0.50$'], correctIndex: 3,
+    hints: ['First find $\\Pr(A \\cap B) = \\Pr(A) + \\Pr(B) - \\Pr(A \\cup B)$, then divide by $\\Pr(B)$.'],
+    explanation: '$\\Pr(A \\cap B) = 0.5 + 0.4 - 0.7 = 0.2$. Thus $\\Pr(A \\mid B) = \\frac{0.2}{0.4} = 0.50$.'
+  },
+  {
+    id: 'ib-aa-q15', trackId: 'ib-math-aa', moduleId: 'ib-aa-topic4', skillId: 'ib-aa-prob-gdc', sectionId: 'ib-aa-p2',
+    difficulty: 'Easy', estSeconds: 85,
+    prompt: '[Paper 2 · Calculator Allowed] A discrete random variable $X$ takes values $0, 1, 2$ with probabilities $0.2, 0.5, 0.3$ respectively. Find $E(X)$.',
+    options: ['$1.1$', '$1.0$', '$1.3$', '$0.9$'], correctIndex: 0,
+    hints: ['Use $E(X) = \\sum x \\Pr(X = x)$.'],
+    explanation: '$E(X) = 0(0.2) + 1(0.5) + 2(0.3) = 0 + 0.5 + 0.6 = 1.1$.'
+  },
+  {
+    id: 'ib-aa-q16', trackId: 'ib-math-aa', moduleId: 'ib-aa-topic4', skillId: 'ib-aa-prob-gdc', sectionId: 'ib-aa-p2',
+    difficulty: 'Easy', estSeconds: 80,
+    prompt: '[Paper 2 · Calculator Allowed] If $X \\sim B(10, 0.3)$, what is the variance $\\text{Var}(X)$?',
+    options: ['$3.0$', '$2.1$', '$1.45$', '$7.0$'], correctIndex: 1,
+    hints: ['For a binomial distribution $B(n, p)$, $\\text{Var}(X) = np(1 - p)$.'],
+    explanation: '$\\text{Var}(X) = 10 \\times 0.3 \\times 0.7 = 2.1$.'
+  },
+  {
+    id: 'ib-aa-q17', trackId: 'ib-math-aa', moduleId: 'ib-aa-topic4', skillId: 'ib-aa-prob-gdc', sectionId: 'ib-aa-p2',
+    difficulty: 'Medium', estSeconds: 110,
+    prompt: '[Paper 2 · Calculator Allowed] Let $X \\sim N(50, 4^2)$. Given $\\Pr(Z < 1.5) = 0.933$, find $\\Pr(44 < X < 56)$.',
+    options: ['$0.933$', '$0.433$', '$0.866$', '$0.683$'], correctIndex: 2,
+    hints: ['Standardise both bounds to $z$-scores and use symmetry of the normal curve.'],
+    explanation: '$z = \\frac{44 - 50}{4} = -1.5$ and $\\frac{56 - 50}{4} = +1.5$. Thus $\\Pr(-1.5 < Z < 1.5) = 2(0.933) - 1 = 0.866$.'
+  },
+  {
+    id: 'ib-aa-q18', trackId: 'ib-math-aa', moduleId: 'ib-aa-topic4', skillId: 'ib-aa-prob-gdc', sectionId: 'ib-aa-p2',
+    difficulty: 'Medium', estSeconds: 115,
+    prompt: '[Paper 2 · Calculator Allowed] A sample decays according to $M(t) = 120 e^{-0.08t}$. Find $t$ when $M(t) = 30$, to 3 s.f.',
+    options: ['$8.66$', '$12.5$', '$25.0$', '$17.3$'], correctIndex: 3,
+    hints: ['Divide by $120$ first, take natural logarithms, then solve for $t$.'],
+    explanation: '$e^{-0.08t} = \\frac{30}{120} = 0.25 \\implies -0.08t = -\\ln 4 \\implies t = \\frac{\\ln 4}{0.08} \\approx 17.329 \\approx 17.3$.'
+  },
+
+  // ================= IB MATH AI EXPANSION (SL + HL) =================
+  {
+    id: 'ib-ai-q7', trackId: 'ib-math-ai', moduleId: 'ib-ai-topic1', skillId: 'ib-ai-finance', sectionId: 'ib-ai-sl',
+    difficulty: 'Easy', estSeconds: 95,
+    prompt: '[Calculator Allowed] A machine bought for $20\\,000\\text{ EUR}$ depreciates at $15\\%$ per year. Find its value after $4$ years, to 3 s.f.',
+    options: ['$10\\,400\\text{ EUR}$', '$8\\,000\\text{ EUR}$', '$12\\,300\\text{ EUR}$', '$17\\,000\\text{ EUR}$'], correctIndex: 0,
+    hints: ['Multiply the initial value by $(1 - 0.15)^4$.'],
+    explanation: '$20\\,000 \\times 0.85^4 = 20\\,000 \\times 0.522006 = 10\\,440.13 \\approx 10\\,400\\text{ EUR}$ (3 s.f.).'
+  },
+  {
+    id: 'ib-ai-q8', trackId: 'ib-math-ai', moduleId: 'ib-ai-topic1', skillId: 'ib-ai-finance', sectionId: 'ib-ai-sl',
+    difficulty: 'Medium', estSeconds: 110,
+    prompt: '[Calculator Allowed] An account offers $8\\%$ nominal annual interest compounded quarterly. What is the effective annual rate (to 3 s.f.)?',
+    options: ['$8.00\\%$', '$8.24\\%$', '$8.33\\%$', '$8.16\\%$'], correctIndex: 1,
+    hints: ['Compute $(1 + r/4)^4 - 1$ and convert to a percentage.'],
+    explanation: '$(1 + 0.08/4)^4 - 1 = 1.02^4 - 1 = 0.082432 \\approx 8.24\\%$.'
+  },
+  {
+    id: 'ib-ai-q9', trackId: 'ib-math-ai', moduleId: 'ib-ai-topic3-4', skillId: 'ib-ai-voronoi', sectionId: 'ib-ai-sl',
+    difficulty: 'Easy', estSeconds: 100,
+    prompt: '[Calculator Allowed] Find the equation of the perpendicular bisector of sites $A(2, 1)$ and $B(6, 5)$.',
+    options: ['$y = x - 1$', '$y = -x + 4$', '$y = -x + 7$', '$y = -x + 3$'], correctIndex: 2,
+    hints: ['Find the midpoint $M$ and take the negative reciprocal of the gradient $m_{AB}$.'],
+    explanation: '$M = (4, 3)$ and $m_{AB} = \\frac{5 - 1}{6 - 2} = 1$, so $m_\\perp = -1$. Thus $y - 3 = -(x - 4) \\implies y = -x + 7$.'
+  },
+  {
+    id: 'ib-ai-q10', trackId: 'ib-math-ai', moduleId: 'ib-ai-topic3-4', skillId: 'ib-ai-voronoi', sectionId: 'ib-ai-sl',
+    difficulty: 'Easy', estSeconds: 95,
+    prompt: '[Calculator Allowed] Two clinics sit at $P(0, 0)$ and $Q(6, 2)$. Which clinic is closer to a house at $X(4, 0)$, and what is the distance (to 3 s.f.)?',
+    options: ['$P$, $4.00$', '$Q$, $3.16$', '$P$, $2.83$', '$Q$, $2.83$'], correctIndex: 3,
+    hints: ['Compare Euclidean distances $d(X, P)$ and $d(X, Q)$.'],
+    explanation: '$d(X, P) = 4.00$ and $d(X, Q) = \\sqrt{(4-6)^2 + (0-2)^2} = \\sqrt{8} \\approx 2.83$. So $Q$ is closer at $2.83$ units.'
+  },
+  {
+    id: 'ib-ai-q11', trackId: 'ib-math-ai', moduleId: 'ib-ai-topic3-4', skillId: 'ib-ai-voronoi', sectionId: 'ib-ai-sl',
+    difficulty: 'Medium', estSeconds: 105,
+    prompt: '[Calculator Allowed] On a Voronoi toxic-waste diagram, vertex $V(3, 4)$ is equidistant from the three nearest towns, one of which is $A(0, 0)$. What is the radius of the largest empty circle centred at $V$?',
+    options: ['$5\\text{ km}$', '$7\\text{ km}$', '$3.5\\text{ km}$', '$25\\text{ km}$'], correctIndex: 0,
+    hints: ['Compute the Euclidean distance from the vertex $V$ to one of its defining sites.'],
+    explanation: 'The largest empty circle centred at $V$ touches the nearest site $A(0, 0)$, so $R = \\sqrt{3^2 + 4^2} = 5\\text{ km}$.'
+  },
+  {
+    id: 'ib-ai-q12', trackId: 'ib-math-ai', moduleId: 'ib-ai-topic1', skillId: 'ib-ai-matrices', sectionId: 'ib-ai-hl',
+    difficulty: 'Medium', estSeconds: 120,
+    prompt: '[HL · Calculator Allowed] A Markov chain has transition matrix $T = \\begin{pmatrix} 0.8 & 0.4 \\\\ 0.2 & 0.6 \\end{pmatrix}$ and initial state $\\mathbf{s}_0 = \\begin{pmatrix} 1 \\\\ 0 \\end{pmatrix}$. Find $\\mathbf{s}_2$.',
+    options: [
+      '$\\begin{pmatrix} 0.80 \\\\ 0.20 \\end{pmatrix}$',
+      '$\\begin{pmatrix} 0.72 \\\\ 0.28 \\end{pmatrix}$',
+      '$\\begin{pmatrix} 0.64 \\\\ 0.36 \\end{pmatrix}$',
+      '$\\begin{pmatrix} 0.67 \\\\ 0.33 \\end{pmatrix}$'
+    ], correctIndex: 1,
+    hints: ['Compute $\\mathbf{s}_1 = T\\mathbf{s}_0$, then multiply again: $\\mathbf{s}_2 = T\\mathbf{s}_1$.'],
+    explanation: '$\\mathbf{s}_1 = \\begin{pmatrix} 0.8 \\\\ 0.2 \\end{pmatrix}$. Then $\\mathbf{s}_2 = \\begin{pmatrix} 0.8(0.8) + 0.4(0.2) \\\\ 0.2(0.8) + 0.6(0.2) \\end{pmatrix} = \\begin{pmatrix} 0.72 \\\\ 0.28 \\end{pmatrix}$.'
+  },
+  {
+    id: 'ib-ai-q13', trackId: 'ib-math-ai', moduleId: 'ib-ai-topic1', skillId: 'ib-ai-matrices', sectionId: 'ib-ai-hl',
+    difficulty: 'Medium', estSeconds: 115,
+    prompt: '[HL · Calculator Allowed] For $T = \\begin{pmatrix} 0.8 & 0.4 \\\\ 0.2 & 0.6 \\end{pmatrix}$, find the exact steady-state proportion in state 1.',
+    options: ['$\\frac{1}{3}$', '$\\frac{1}{2}$', '$\\frac{2}{3}$', '$\\frac{4}{5}$'], correctIndex: 2,
+    hints: ['Solve $0.8a + 0.4b = a$ together with $a + b = 1$.'],
+    explanation: '$0.8a + 0.4b = a \\implies 0.2a = 0.4b \\implies a = 2b$. Since $a + b = 1$, $3b = 1 \\implies b = \\frac{1}{3}$ and $a = \\frac{2}{3}$.'
+  },
+  {
+    id: 'ib-ai-q14', trackId: 'ib-math-ai', moduleId: 'ib-ai-topic3-4', skillId: 'ib-ai-stats', sectionId: 'ib-ai-hl',
+    difficulty: 'Easy', estSeconds: 95,
+    prompt: '[HL · Calculator Allowed] A $\\chi^2$ test of independence is run on a $3 \\times 4$ contingency table at $\\alpha = 5\\%$, yielding $p = 0.032$. State the degrees of freedom $\\nu$ and conclusion.',
+    options: [
+      '$\\nu = 12$; reject $H_0$',
+      '$\\nu = 6$; fail to reject $H_0$',
+      '$\\nu = 5$; reject $H_0$',
+      '$\\nu = 6$; reject $H_0$'
+    ], correctIndex: 3,
+    hints: ['Use $\\nu = (r - 1)(c - 1)$ and compare $p$ with $\\alpha = 0.05$.'],
+    explanation: '$\\nu = (3 - 1)(4 - 1) = 6$. Since $p = 0.032 < 0.05$, reject $H_0$ (the variables are not independent).'
+  },
+  {
+    id: 'ib-ai-q15', trackId: 'ib-math-ai', moduleId: 'ib-ai-topic3-4', skillId: 'ib-ai-stats', sectionId: 'ib-ai-hl',
+    difficulty: 'Easy', estSeconds: 80,
+    prompt: '[HL · Calculator Allowed] For the data $(1, 1), (2, 8), (3, 27), (4, 64)$, which statement compares Spearman’s rank correlation $r_s$ and Pearson’s $r$?',
+    options: [
+      '$r_s = 1$ and $r < 1$',
+      '$r = 1$ and $r_s < 1$',
+      '$r_s = r = 1$',
+      '$r_s = 0$ and $r > 0$'
+    ], correctIndex: 0,
+    hints: ['Notice the relation $y = x^3$ is strictly increasing, but curved rather than linear.'],
+    explanation: 'Because $y$ increases strictly with $x$, the ranks match identically ($r_s = 1$). Because the points do not lie on a straight line, $r < 1$.'
+  },
+  {
+    id: 'ib-ai-q16', trackId: 'ib-math-ai', moduleId: 'ib-ai-topic3-4', skillId: 'ib-ai-stats', sectionId: 'ib-ai-hl',
+    difficulty: 'Easy', estSeconds: 75,
+    prompt: '[HL · Calculator Allowed] If $X \\sim \\text{Po}(4)$, what is the standard deviation of $X$?',
+    options: ['$4$', '$2$', '$16$', '$\\sqrt{2}$'], correctIndex: 1,
+    hints: ['For a Poisson distribution, both mean and variance equal $\\lambda$.'],
+    explanation: '$\\text{Var}(X) = \\lambda = 4$, so the standard deviation is $\\sigma = \\sqrt{4} = 2$.'
+  },
+  {
+    id: 'ib-ai-q17', trackId: 'ib-math-ai', moduleId: 'ib-ai-topic3-4', skillId: 'ib-ai-graphs', sectionId: 'ib-ai-hl',
+    difficulty: 'Easy', estSeconds: 95,
+    prompt: '[HL · Calculator Allowed] A connected graph on $\\{A, B, C, D\\}$ has edge weights $AB = 2, BC = 3, AC = 4, CD = 5, BD = 6$. Find the weight of its minimum spanning tree.',
+    options: ['$9$', '$11$', '$10$', '$14$'], correctIndex: 2,
+    hints: ['Apply Kruskal’s algorithm: pick the shortest edges without forming a cycle until $4 - 1 = 3$ edges are chosen.'],
+    explanation: 'Order edges: $AB(2), BC(3), AC(4), CD(5), BD(6)$. Pick $AB(2)$, $BC(3)$, skip $AC(4)$ (cycle $ABC$), pick $CD(5)$. Total $= 2 + 3 + 5 = 10$.'
+  },
+  {
+    id: 'ib-ai-q18', trackId: 'ib-math-ai', moduleId: 'ib-ai-topic3-4', skillId: 'ib-ai-graphs', sectionId: 'ib-ai-hl',
+    difficulty: 'Easy', estSeconds: 80,
+    prompt: '[HL · Calculator Allowed] For a travelling salesman problem, the deleted-vertex algorithm gives $42$ and a nearest-neighbour tour has weight $51$. What holds for the optimal tour weight $W$?',
+    options: ['$W < 42$', '$W > 51$', '$W = 46.5$', '$42 \\le W \\le 51$'], correctIndex: 3,
+    hints: ['Deleted-vertex gives a lower bound; any valid Hamiltonian cycle gives an upper bound.'],
+    explanation: 'The optimal tour weight must be at least the lower bound and at most any valid tour weight: $42 \\le W \\le 51$.'
+  },
+
+  // ================= IB PHYSICS 2025 EXPANSION (SL + HL) =================
+  {
+    id: 'ib-phys-q7', trackId: 'ib-physics', moduleId: 'ib-phys-theme-a-b-c', skillId: 'ib-phys-motion', sectionId: 'ib-phys-sl',
+    difficulty: 'Easy', estSeconds: 95,
+    prompt: '[2025 Syllabus · Calculator Allowed] A ball is launched horizontally at $15\\text{ m s}^{-1}$ from a $20\\text{ m}$ high cliff ($g = 10\\text{ m s}^{-2}$, no air resistance). Find its horizontal range.',
+    options: ['$30\\text{ m}$', '$15\\text{ m}$', '$60\\text{ m}$', '$20\\text{ m}$'], correctIndex: 0,
+    hints: ['Find fall time $t$ from $h = \\frac{1}{2}gt^2$, then multiply by horizontal speed $v_x$.'],
+    explanation: '✓ $t = \\sqrt{\\frac{2h}{g}} = \\sqrt{\\frac{40}{10}} = 2.0\\text{ s}$.\n✓ Horizontal range $R = v_x t = 15 \\times 2.0 = 30\\text{ m}$.'
+  },
+  {
+    id: 'ib-phys-q8', trackId: 'ib-physics', moduleId: 'ib-phys-theme-a-b-c', skillId: 'ib-phys-motion', sectionId: 'ib-phys-sl',
+    difficulty: 'Medium', estSeconds: 115,
+    prompt: '[2025 Syllabus · Calculator Allowed] A $2.0\\text{ kg}$ trolley moving at $6.0\\text{ m s}^{-1}$ sticks to a stationary $4.0\\text{ kg}$ trolley. How much kinetic energy is dissipated in the collision?',
+    options: ['$12\\text{ J}$', '$24\\text{ J}$', '$36\\text{ J}$', '$0\\text{ J}$'], correctIndex: 1,
+    hints: ['Use conservation of momentum to find the combined speed, then compare initial and final kinetic energies.'],
+    explanation: '✓ $v_f = \\frac{2.0 \\times 6.0}{2.0 + 4.0} = 2.0\\text{ m s}^{-1}$.\n✓ $E_{k,i} = \\frac{1}{2}(2.0)(6.0)^2 = 36\\text{ J}$ and $E_{k,f} = \\frac{1}{2}(6.0)(2.0)^2 = 12\\text{ J}$.\n✓ Energy dissipated $= 36 - 12 = 24\\text{ J}$.'
+  },
+  {
+    id: 'ib-phys-q9', trackId: 'ib-physics', moduleId: 'ib-phys-theme-a-b-c', skillId: 'ib-phys-motion', sectionId: 'ib-phys-sl',
+    difficulty: 'Easy', estSeconds: 95,
+    prompt: '[2025 Syllabus · Calculator Allowed] A block starts from rest on a frictionless $30^\\circ$ slope ($g = 9.8\\text{ m s}^{-2}$). How far does it slide in $2.0\\text{ s}$?',
+    options: ['$4.9\\text{ m}$', '$19.6\\text{ m}$', '$9.8\\text{ m}$', '$17.0\\text{ m}$'], correctIndex: 2,
+    hints: ['Acceleration along a smooth slope is $a = g\\sin 30^\\circ$; then use $s = \\frac{1}{2}at^2$.'],
+    explanation: '✓ $a = 9.8\\sin 30^\\circ = 4.9\\text{ m s}^{-2}$.\n✓ $s = \\frac{1}{2}(4.9)(2.0)^2 = 9.8\\text{ m}$.'
+  },
+  {
+    id: 'ib-phys-q10', trackId: 'ib-physics', moduleId: 'ib-phys-theme-a-b-c', skillId: 'ib-phys-gas', sectionId: 'ib-phys-sl',
+    difficulty: 'Easy', estSeconds: 80,
+    prompt: '[2025 Syllabus · Calculator Allowed] A fixed amount of ideal gas in a rigid $2.0\\text{ L}$ tank is at $100\\text{ kPa}$ and $300\\text{ K}$. It is heated to $600\\text{ K}$. What is the new pressure?',
+    options: ['$50\\text{ kPa}$', '$100\\text{ kPa}$', '$400\\text{ kPa}$', '$200\\text{ kPa}$'], correctIndex: 3,
+    hints: ['At constant volume and moles, $p / T$ is constant (with $T$ in kelvin).'],
+    explanation: '✓ $\\frac{p_2}{T_2} = \\frac{p_1}{T_1} \\implies p_2 = 100\\text{ kPa} \\times \\frac{600}{300} = 200\\text{ kPa}$.'
+  },
+  {
+    id: 'ib-phys-q11', trackId: 'ib-physics', moduleId: 'ib-phys-theme-a-b-c', skillId: 'ib-phys-gas', sectionId: 'ib-phys-sl',
+    difficulty: 'Easy', estSeconds: 80,
+    prompt: '[2025 Paper 1A MCQ] The absolute temperature $T$ of an ideal gas is quadrupled. By what factor does the rms speed of its molecules change?',
+    options: ['$2$', '$4$', '$16$', '$\\sqrt{2}$'], correctIndex: 0,
+    hints: ['Average molecular kinetic energy $\\propto T$, so $c_{\\text{rms}} \\propto \\sqrt{T}$.'],
+    explanation: '✓ Since $\\frac{1}{2}m c_{\\text{rms}}^2 = \\frac{3}{2}k_B T$, quadrupling $T$ multiplies $c_{\\text{rms}}$ by $\\sqrt{4} = 2$.'
+  },
+  {
+    id: 'ib-phys-q12', trackId: 'ib-physics', moduleId: 'ib-phys-theme-a-b-c', skillId: 'ib-phys-gas', sectionId: 'ib-phys-sl',
+    difficulty: 'Medium', estSeconds: 100,
+    prompt: '[2025 Syllabus · Calculator Allowed] Calculate the internal energy of $2.0\\text{ mol}$ of a monatomic ideal gas at $300\\text{ K}$ ($R = 8.31\\text{ J K}^{-1}\\text{ mol}^{-1}$, to 2 s.f.).',
+    options: ['$5.0\\text{ kJ}$', '$7.5\\text{ kJ}$', '$3.7\\text{ kJ}$', '$15\\text{ kJ}$'], correctIndex: 1,
+    hints: ['Use $U = \\frac{3}{2}nRT$ for a monatomic ideal gas.'],
+    explanation: '✓ $U = \\frac{3}{2}(2.0)(8.31)(300) = 7479\\text{ J} \\approx 7.5\\text{ kJ}$.'
+  },
+  {
+    id: 'ib-phys-q13', trackId: 'ib-physics', moduleId: 'ib-phys-theme-a-b-c', skillId: 'ib-phys-shm', sectionId: 'ib-phys-sl',
+    difficulty: 'Easy', estSeconds: 90,
+    prompt: '[2025 Syllabus · Calculator Allowed] An oscillator undergoes SHM with frequency $f = 2.0\\text{ Hz}$ and amplitude $x_0 = 0.050\\text{ m}$. Find its maximum speed (to 2 s.f.).',
+    options: ['$0.10\\text{ m s}^{-1}$', '$0.31\\text{ m s}^{-1}$', '$0.63\\text{ m s}^{-1}$', '$1.3\\text{ m s}^{-1}$'], correctIndex: 2,
+    hints: ['Use $v_{\\max} = \\omega x_0$ with $\\omega = 2\\pi f$.'],
+    explanation: '✓ $\\omega = 2\\pi(2.0) = 4\\pi\\text{ rad s}^{-1}$.\n✓ $v_{\\max} = 4\\pi(0.050) = 0.20\\pi \\approx 0.63\\text{ m s}^{-1}$.'
+  },
+  {
+    id: 'ib-phys-q14', trackId: 'ib-physics', moduleId: 'ib-phys-theme-a-b-c', skillId: 'ib-phys-shm', sectionId: 'ib-phys-sl',
+    difficulty: 'Medium', estSeconds: 95,
+    prompt: '[2025 Paper 1A MCQ] For a fixed mass undergoing SHM, its amplitude $x_0$ is doubled while its angular frequency $\\omega$ is halved. How does the total energy $E_T$ change?',
+    options: ['Halves', 'Doubles', 'Quadruples', 'Remains unchanged'], correctIndex: 3,
+    hints: ['Check how $E_T = \\frac{1}{2}m\\omega^2 x_0^2$ scales with $\\omega$ and $x_0$.'],
+    explanation: '✓ $E_{T,\\text{new}} = \\frac{1}{2}m\\left(\\frac{\\omega}{2}\\right)^2 (2x_0)^2 = \\frac{1}{4} \\cdot 4 \\cdot E_T = E_T$ (remains unchanged).'
+  },
+  {
+    id: 'ib-phys-q15', trackId: 'ib-physics', moduleId: 'ib-phys-theme-d-e', skillId: 'ib-phys-fields', sectionId: 'ib-phys-hl',
+    difficulty: 'Medium', estSeconds: 95,
+    prompt: '[HL · 2025 Paper 1A MCQ] A planet has mass $2M_E$ and radius $2R_E$, where $M_E, R_E$ are Earth’s mass and radius. What is its escape speed relative to Earth’s $v_E$?',
+    options: ['$v_E$', '$2v_E$', '$\\sqrt{2}\\,v_E$', '$v_E / 2$'], correctIndex: 0,
+    hints: ['Substitute $M \\to 2M$ and $R \\to 2R$ into $v_{\\text{esc}} = \\sqrt{\\frac{2GM}{R}}$.'],
+    explanation: '✓ $v_{\\text{esc}} = \\sqrt{\\frac{2G(2M_E)}{2R_E}} = \\sqrt{\\frac{2GM_E}{R_E}} = v_E$.'
+  },
+  {
+    id: 'ib-phys-q16', trackId: 'ib-physics', moduleId: 'ib-phys-theme-d-e', skillId: 'ib-phys-fields', sectionId: 'ib-phys-hl',
+    difficulty: 'Easy', estSeconds: 90,
+    prompt: '[HL · 2025 Syllabus] A satellite moves from a circular orbit of radius $r$ to one of radius $4r$ around the same planet. By what factor does its orbital period $T$ increase?',
+    options: ['$4$', '$8$', '$2$', '$16$'], correctIndex: 1,
+    hints: ['Apply Kepler’s third law: $T^2 \\propto r^3$.'],
+    explanation: '✓ $\\frac{T_2}{T_1} = \\left(\\frac{4r}{r}\\right)^{3/2} = 4^{3/2} = 8$.'
+  },
+  {
+    id: 'ib-phys-q17', trackId: 'ib-physics', moduleId: 'ib-phys-theme-d-e', skillId: 'ib-phys-quantum', sectionId: 'ib-phys-hl',
+    difficulty: 'Medium', estSeconds: 95,
+    prompt: '[HL · 2025 Paper 1A MCQ] Electrons are accelerated from rest through a potential difference $V$ and have de Broglie wavelength $\\lambda$. If $V$ is increased to $4V$, what is the new wavelength?',
+    options: ['$\\lambda / 4$', '$2\\lambda$', '$\\lambda / 2$', '$\\lambda / \\sqrt{2}$'], correctIndex: 2,
+    hints: ['Relate $E_k = eV = \\frac{p^2}{2m}$ to $\\lambda = \\frac{h}{p}$.'],
+    explanation: '✓ $\\lambda = \\frac{h}{\\sqrt{2meV}} \\propto V^{-1/2}$. Increasing $V$ by $4\\times$ halves the wavelength to $\\lambda / 2$.'
+  },
+  {
+    id: 'ib-phys-q18', trackId: 'ib-physics', moduleId: 'ib-phys-theme-d-e', skillId: 'ib-phys-quantum', sectionId: 'ib-phys-hl',
+    difficulty: 'Easy', estSeconds: 75,
+    prompt: '[HL · 2025 Syllabus] Photons of energy $4.2\\text{ eV}$ strike a metal surface of work function $\\phi = 2.5\\text{ eV}$. What is the maximum kinetic energy of emitted photoelectrons?',
+    options: ['$6.7\\text{ eV}$', '$2.5\\text{ eV}$', '$4.2\\text{ eV}$', '$1.7\\text{ eV}$'], correctIndex: 3,
+    hints: ['Apply Einstein’s photoelectric equation $E_{k,\\max} = E_{\\text{photon}} - \\phi$.'],
+    explanation: '✓ $E_{k,\\max} = 4.2\\text{ eV} - 2.5\\text{ eV} = 1.7\\text{ eV}$.'
   },
 ];
 

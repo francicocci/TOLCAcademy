@@ -91,4 +91,14 @@ for (const rel of webpRefs) {
 assert.match(appCss, /\.pixel-room[\s\S]*?user-select:\s*none/, 'app.css must disable text/image selection inside .pixel-room');
 assert.match(appCss, /\.pixel-room[\s\S]*?-webkit-tap-highlight-color:\s*transparent/, 'app.css must disable tap highlight inside .pixel-room');
 
+// 9. Global artwork save/download UX lock
+const appJsx = read('src/App.jsx');
+assert.match(appJsx, /contextmenu/, 'App.jsx must block contextmenu on img elements');
+assert.match(appJsx, /dragstart/, 'App.jsx must block dragstart on img elements');
+const imgRule = landingCss.match(/^      img\s*\{[\s\S]*?\}/m);
+assert.ok(imgRule, 'landing.css must define global img lock rule');
+assert.match(imgRule[0], /user-select:\s*none/, 'global img rule must set user-select: none');
+assert.match(imgRule[0], /-webkit-touch-callout:\s*none/, 'global img rule must set -webkit-touch-callout: none');
+assert.match(imgRule[0], /-webkit-user-drag:\s*none/, 'global img rule must set -webkit-user-drag: none');
+
 console.log('RECTIFY OK');

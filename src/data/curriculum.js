@@ -41,6 +41,59 @@ export const EXAM_TRACKS = [
             }
           }
         ]
+      },
+      {
+        id: 'ti-mod-logic',
+        title: 'Logic & Quantitative Sequences',
+        skills: [
+          {
+            id: 'ti-logic-deduction',
+            title: 'Syllogisms, Sequences & Deduction',
+            sectionId: 'ti-logic',
+            lesson: {
+              summary: 'Test necessary vs possible conclusions with quick set diagrams, and spot first/second differences in number sequences.',
+              diagramType: 'logs-exp',
+              keyPoints: [
+                '“All A are B” puts circle A inside B — never assume the converse (“All B are A”).',
+                'Check differences between consecutive terms first; constant second differences signal a quadratic pattern.',
+                'If a deduction is uncertain, skip to protect against the $-0.25$ CISIA penalty.'
+              ],
+              workedExample: {
+                problem: 'Find the next term of $2, 6, 12, 20, 30, \\dots$',
+                steps: [
+                  'Compute first differences: $+4, +6, +8, +10$.',
+                  'Next difference is $+12$, giving $30 + 12 = 42$ (matches $n(n+1)$ at $n=6$).'
+                ]
+              }
+            }
+          }
+        ]
+      },
+      {
+        id: 'ti-mod-sciences',
+        title: 'Sciences Core',
+        skills: [
+          {
+            id: 'ti-sciences-basics',
+            title: 'Chemistry, Physics & SI Fundamentals',
+            sectionId: 'ti-sciences',
+            lesson: {
+              summary: 'Convert SI units mentally and solve introductory pH, circuit, and kinematics items without a calculator.',
+              diagramType: 'logs-exp',
+              keyPoints: [
+                'Strong bases give $\\text{pOH} = -\\log_{10}[\\text{OH}^-]$ and $\\text{pH} = 14 - \\text{pOH}$ at $25\\,^\\circ\\text{C}$.',
+                'Keep base SI units straight: energy in J, force in N, power in W, charge in C.'
+              ],
+              workedExample: {
+                problem: 'Find the pH of $0.1\\text{ M}$ NaOH at $25\\,^\\circ\\text{C}$.',
+                steps: [
+                  '$[\\text{OH}^-] = 10^{-1}\\text{ M} \\implies \\text{pOH} = 1$.',
+                  '$\\text{pH} = 14 - 1 = 13$.'
+                ]
+              }
+            }
+          }
+        ]
       }
     ]
   },
@@ -78,6 +131,26 @@ export const EXAM_TRACKS = [
                 steps: [
                   'Leading coefficient $a = 1 > 0$ (upward parabola).',
                   'Requires $\\Delta = (-6)^2 - 4(1)(k) < 0 \\implies 36 - 4k < 0 \\implies k > 9$.'
+                ]
+              }
+            }
+          },
+          {
+            id: 'ts-reasoning-problems',
+            title: 'Rates, Ratios & Word Problems',
+            sectionId: 'ts-reasoning',
+            lesson: {
+              summary: 'Translate combined-work, speed-distance-time, and percentage-change problems into clean mental equations.',
+              diagramType: 'logs-exp',
+              keyPoints: [
+                'Combined work rates add: $\\frac{1}{t_{\\text{tot}}} = \\frac{1}{t_A} + \\frac{1}{t_B}$.',
+                'For $d = vt$, check that speed and time share matching units (km/h with hours, m/s with seconds).'
+              ],
+              workedExample: {
+                problem: 'Worker A finishes a job in $6$ h and worker B in $3$ h. Working together, how long do they take?',
+                steps: [
+                  'Combined rate $= \\frac{1}{6} + \\frac{1}{3} = \\frac{1}{2}$ job per hour.',
+                  'Time $= 2$ hours.'
                 ]
               }
             }
@@ -120,6 +193,26 @@ export const EXAM_TRACKS = [
                 steps: [
                   'Each mole of $\\text{H}_2\\text{SO}_4$ yields $2$ mol $\\text{H}^+$, so $[\\text{H}^+] = 2 \\times 0.005 = 0.01 = 10^{-2}\\text{ M}$.',
                   '$\\text{pH} = -\\log_{10}(10^{-2}) = 2$.'
+                ]
+              }
+            }
+          },
+          {
+            id: 'tm-physics-basics',
+            title: 'Kinematics, Forces & Energy',
+            sectionId: 'tm-phys',
+            lesson: {
+              summary: 'Apply $F = ma$, kinetic energy, momentum, and parallel resistance formulas quickly without a calculator.',
+              diagramType: 'incline-forces',
+              keyPoints: [
+                'Momentum $p = mv$; kinetic energy $E_k = \\frac{1}{2}mv^2$.',
+                'Parallel resistors: $\\frac{1}{R_{\\text{eq}}} = \\frac{1}{R_1} + \\frac{1}{R_2}$ (always smaller than the smallest branch).'
+              ],
+              workedExample: {
+                problem: 'Find the equivalent resistance of $4\\,\\Omega$ and $6\\,\\Omega$ in parallel.',
+                steps: [
+                  '$\\frac{1}{R} = \\frac{1}{4} + \\frac{1}{6} = \\frac{5}{12}$.',
+                  '$R = \\frac{12}{5} = 2.4\\,\\Omega$.'
                 ]
               }
             }
@@ -212,6 +305,33 @@ export const EXAM_TRACKS = [
                   '$\\frac{du}{dx} = \\frac{1}{2\\sqrt{x}} \\implies \\frac{dx}{\\sqrt{x}} = 2\\,du$.',
                   'Convert limits: $x=1 \\to u=0$ and $x=4 \\to u=1$.',
                   '$\\int_0^1 2 u^{1/2}\\,du = 2\\left[\\frac{2}{3}u^{3/2}\\right]_0^1 = \\frac{4}{3}$.'
+                ]
+              }
+            }
+          }
+        ]
+      },
+      {
+        id: 'ib-aa-topic4',
+        title: 'Topic 4: Probability & Paper 2 GDC (SL & HL)',
+        skills: [
+          {
+            id: 'ib-aa-prob-gdc',
+            title: 'Distributions & GDC Modeling (Paper 2)',
+            sectionId: 'ib-aa-p2',
+            lesson: {
+              summary: 'Solve conditional probability, binomial/normal distributions, and exponential models to 3 s.f. using your GDC.',
+              diagramType: 'logs-exp',
+              keyPoints: [
+                'Conditional probability: $\\Pr(A \\mid B) = \\frac{\\Pr(A \\cap B)}{\\Pr(B)}$.',
+                'For $X \\sim B(n, p)$: $E(X) = np$ and $\\text{Var}(X) = np(1 - p)$.',
+                'Paper 2 numerical answers default to **3 significant figures** unless stated otherwise.'
+              ],
+              workedExample: {
+                problem: 'Solve $120 e^{-0.08t} = 30$ to 3 s.f.',
+                steps: [
+                  '$e^{-0.08t} = 0.25 \\implies -0.08t = \\ln(0.25) = -\\ln 4$.',
+                  '$t = \\frac{\\ln 4}{0.08} \\approx 17.3$.'
                 ]
               }
             }

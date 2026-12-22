@@ -56,6 +56,19 @@ export default function App() {
     return () => window.removeEventListener('keydown', onKey);
   }, [toggleMode, examInProgress]);
 
+  // Block right-click Save Image and drag-to-desktop on all artwork (text remains selectable).
+  useEffect(() => {
+    const blockImgAction = (e) => {
+      if (e.target instanceof Element && e.target.closest('img')) e.preventDefault();
+    };
+    document.addEventListener('contextmenu', blockImgAction);
+    document.addEventListener('dragstart', blockImgAction);
+    return () => {
+      document.removeEventListener('contextmenu', blockImgAction);
+      document.removeEventListener('dragstart', blockImgAction);
+    };
+  }, []);
+
   const fallback = <div className="app-shell" style={{ minHeight: '100vh' }} aria-busy="true" />;
   return (
     <Suspense fallback={fallback}>
