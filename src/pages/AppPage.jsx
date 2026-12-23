@@ -13,6 +13,7 @@ import NavTour from '../features/onboarding/NavTour.jsx';
 import PathRoadmap from '../features/path/PathRoadmap.jsx';
 import { SLIDES as DRAGON_SLIDES } from '../data/dragonSlides.js';
 import useFocusTrap from '../utils/useFocusTrap.js';
+import { playSfx, isSoundMuted, toggleSoundMuted, subscribeSoundMuted } from '../utils/soundEngine.js';
 
 const DragonStage = lazy(() => import('../features/dragon/DragonStage.jsx'));
 const DragonShopModal = lazy(() => import('../features/dragon/DragonShopModal.jsx'));
@@ -170,7 +171,18 @@ function SanctuarySection({ onOpenShop }) {
     clearTimeout(hintTimer.current);
   }, []);
   const handleCare = (b) => {
+    const wasSleeping = state.dragon.isSleeping;
     careForDragon(b.action);
+    const careSfx = b.action === 'feed' || b.action === 'treat'
+      ? 'dragonEat'
+      : b.action === 'train'
+        ? 'dragonTrain'
+        : b.action === 'pet'
+          ? 'dragonPet'
+          : b.action === 'sleep'
+            ? (wasSleeping ? 'dragonWake' : 'dragonSleep')
+            : 'tap';
+    playSfx(careSfx, { species: state.dragon.species });
     setShowUndo(true);
     setPulseAction(b.action);
     showDockHint(`${b.label} · ${b.sub}`);
@@ -253,6 +265,7 @@ function SanctuarySection({ onOpenShop }) {
                   <button
                     key={b.action}
                     type="button"
+                    data-sfx="care"
                     className={`sanctuary-cta${i === 3 ? ' sanctuary-cta--primary' : ''}${pulseAction === b.action ? ' is-pulsing' : ''}${b.disabled ? ' is-disabled' : ''}`}
                     aria-disabled={b.disabled || undefined}
                     aria-label={b.disabled ? `${b.label} unavailable — needs ${reason}` : tooltip}
@@ -438,6 +451,17 @@ export default function AppPage({ goLanding, goAbout }) {
   const serious = state.mode === 'serious';
   const isIb = String(state.selectedTrackId || '').startsWith('ib-');
   const lvl = computeLevelInfo(state.dragon.xp, state.dragon.species);
+  const prevLevelRef = useRef(lvl.level);
+  useEffect(() => {
+    if (lvl.level > prevLevelRef.current) playSfx('levelUp');
+    prevLevelRef.current = lvl.level;
+  }, [lvl.level]);
+  const [muted, setMuted] = useState(isSoundMuted);
+  useEffect(() => subscribeSoundMuted(setMuted), []);
+  const onToggleMute = () => {
+    const nextMuted = toggleSoundMuted();
+    if (!nextMuted) playSfx('tap');
+  };
   const nextSkill = getAllSkills(state.selectedTrackId).find((sk) => state.mastery[sk.id]?.level !== 'mastered');
   const [profileOpen, setProfileOpen] = useState(false);
   const [shopOpen, setShopOpen] = useState(false);
@@ -704,6 +728,28 @@ export default function AppPage({ goLanding, goAbout }) {
             </div>
           </nav>}
           <div className="header-actions">
+            <button
+              type="button"
+              data-sfx="mute"
+              className={`sound-toggle-btn${muted ? ' is-muted' : ''}`}
+              aria-pressed={muted}
+              aria-label={muted ? 'Unmute sound effects' : 'Mute sound effects'}
+              title={muted ? 'Sound off (click to unmute)' : 'Sound on (click to mute)'}
+              onClick={onToggleMute}
+            >
+              {muted ? (
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <path d="M11 5 6 9H2v6h4l5 4V5z" />
+                  <path d="m22 9-6 6M16 9l6 6" />
+                </svg>
+              ) : (
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <path d="M11 5 6 9H2v6h4l5 4V5z" />
+                  <path d="M15.5 8.5a5 5 0 0 1 0 7" />
+                  <path d="M18.8 5.2a9 9 0 0 1 0 13.6" />
+                </svg>
+              )}
+            </button>
             <div className="exam-mode-toggle mode-segmented" role="group" aria-label="Exam mode">
               <button type="button" className={`mode-seg${!serious ? ' is-active' : ''}`} aria-pressed={!serious} disabled={state.examInProgress} title={state.examInProgress ? 'Locked until you submit or leave the exam' : 'Dragon Mode (Alt+M)'} onClick={() => setMode('gamified')}>Dragon</button>
               <button type="button" className={`mode-seg${serious ? ' is-active' : ''}`} aria-pressed={serious} disabled={state.examInProgress} title={state.examInProgress ? 'Locked until you submit or leave the exam' : 'Serious Exam Mode (Alt+M)'} onClick={() => setMode('serious')}>Serious</button>

@@ -1,6 +1,7 @@
 import { lazy, Suspense, useCallback, useEffect, useState } from 'react';
 import usePrepStore from './state/usePrepStore.js';
 import useSpringPinchZoom from './utils/useSpringPinchZoom.js';
+import { attachButtonSounds } from './utils/soundEngine.js';
 
 const loadAppPage = () => import('./pages/AppPage.jsx');
 const LandingPage = lazy(() => import('./pages/LandingPage.jsx'));
@@ -68,6 +69,9 @@ export default function App() {
       document.removeEventListener('dragstart', blockImgAction);
     };
   }, []);
+
+  // Delegated tactile button sounds (skipped for controls tagged with data-sfx).
+  useEffect(() => attachButtonSounds(), []);
 
   const fallback = <div className="app-shell" style={{ minHeight: '100vh' }} aria-busy="true" />;
   return (

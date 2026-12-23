@@ -3,6 +3,7 @@ import { onInstallAvailability, promptInstall } from '../pwa/registerPWA.js';
 import usePrepStore from '../state/usePrepStore.js';
 import { SLIDES } from '../data/dragonSlides.js';
 import ExamModeSwitch from '../components/ExamModeSwitch.jsx';
+import { playSfx } from '../utils/soundEngine.js';
 
 // Static counts keep the 50 KB question bank out of the Landing bundle.
 const TRACK_COUNTS = { 'tolc-i': 36, 'tolc-s': 18, 'tolc-med': 16, 'ib-math-aa': 18, 'ib-math-ai': 18, 'ib-physics': 18, 'sat-math': 28 };
@@ -109,6 +110,7 @@ export default function LandingPage({ goApp, goAbout }) {
   const slide = SLIDES[carIdx];
   const renderSlide = (n) => setCarIdx(((n % SLIDES.length) + SLIDES.length) % SLIDES.length);
   const petHero = () => {
+    playSfx('dragonPet', { mode: 'gamified', species: 'ember' });
     setHeroPet(true);
     clearTimeout(heroPetTimer.current);
     heroPetTimer.current = setTimeout(() => setHeroPet(false), 1450);
@@ -240,7 +242,7 @@ export default function LandingPage({ goApp, goAbout }) {
                         <img src="./assets/sprites/icon-heart.png?v=1" alt="" />
                       </div>
                       <span className="pixel-pill">LV 4 IGNIS · 7-DAY STREAK</span>
-                      <button type="button" className="stage-pet-btn" title="Pet Ignis" onClick={petHero}>
+                      <button type="button" data-sfx="pet" className="stage-pet-btn" title="Pet Ignis" onClick={petHero}>
                         <img src="./assets/sprites/icon-pet.png?v=1" alt="" aria-hidden="true" />
                         <span>Pet</span>
                       </button>

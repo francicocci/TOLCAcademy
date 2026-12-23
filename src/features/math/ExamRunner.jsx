@@ -7,6 +7,7 @@ import SageMascot from '../../components/SageMascot.jsx';
 import usePrepStore from '../../state/usePrepStore.js';
 import { shuffleOptions } from '../../utils/shuffleOptions.js';
 import { isSprCorrect } from '../../utils/sprGrade.js';
+import { playSfx } from '../../utils/soundEngine.js';
 
 const LETTERS = ['A', 'B', 'C', 'D', 'E', 'F'];
 const AUTOSAVE_KEY = 'prepdragon_exam_autosave_v1';
@@ -180,6 +181,7 @@ export default function ExamRunner({ autoFlash = false, onConsumedAutoFlash } = 
               : 'Skipped questions protected your score.',
     };
     completeExam(summary);
+    playSfx('complete');
     clearAutosave();
     setFlagged({});
     setFinished({ ...summary, timedOut });

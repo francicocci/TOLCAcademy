@@ -14,6 +14,7 @@ import {
 } from '../../state/store.js';
 import AnimatedDragon from '../../components/AnimatedDragon.jsx';
 import useFocusTrap from '../../utils/useFocusTrap.js';
+import { playSfx } from '../../utils/soundEngine.js';
 
 const SHOP_TABS = [
   ['food', 'Food'],
@@ -191,7 +192,10 @@ export default function DragonShopModal({ onClose }) {
     actionAriaLabel = `Feed for ${formatCostLabel(active.costBerries, active.costEssence)}`;
     actionDisabled = !canAfford;
     onAction = () => {
-      if (buyDragonFood(active.id)) flash(`Yum! +${active.energy}% ⚡`);
+      if (buyDragonFood(active.id)) {
+        playSfx('buy');
+        flash(`Yum! +${active.energy}% ⚡`);
+      }
     };
   } else if (active._kind === 'decor') {
     const owned = unlockedDecor.has(active.id);
@@ -203,7 +207,10 @@ export default function DragonShopModal({ onClose }) {
       actionAriaLabel = `Buy for ${formatCostLabel(active.costBerries, active.costEssence)}`;
       actionDisabled = !canAfford;
       onAction = () => {
-        if (buyOrToggleRoomItem(active.id, currentPalId)) flash('Placed!');
+        if (buyOrToggleRoomItem(active.id, currentPalId)) {
+          playSfx('buy');
+          flash('Placed!');
+        }
       };
     } else if (placed) {
       actionLabel = 'In room ✓';
@@ -241,7 +248,10 @@ export default function DragonShopModal({ onClose }) {
       actionAriaLabel = 'Unlock for 2 Essence';
       actionDisabled = d.essence < 2;
       onAction = () => {
-        if (unlockOrSelectElement(elDef.id)) flash('Unlocked!');
+        if (unlockOrSelectElement(elDef.id)) {
+          playSfx('buy');
+          flash('Unlocked!');
+        }
       };
     }
   } else if (active._kind === 'accessory') {
@@ -255,7 +265,10 @@ export default function DragonShopModal({ onClose }) {
       actionAriaLabel = `Buy for ${formatCostLabel(active.costBerries, active.costEssence)}`;
       actionDisabled = !canAfford;
       onAction = () => {
-        if (buyOrToggleAccessory(active.id, currentPalId)) flash('Equipped!');
+        if (buyOrToggleAccessory(active.id, currentPalId)) {
+          playSfx('buy');
+          flash('Equipped!');
+        }
       };
     } else if (equipped) {
       actionLabel = 'Equipped ✓';
@@ -423,6 +436,7 @@ export default function DragonShopModal({ onClose }) {
         <div className="shop2-action-wrap">
           <button
             type="button"
+            data-sfx="buy"
             className={`shop2-cta${actionActive ? ' is-active' : ''}`}
             disabled={actionDisabled}
             aria-label={actionAriaLabel}
