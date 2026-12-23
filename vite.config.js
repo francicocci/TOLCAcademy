@@ -27,7 +27,7 @@ export default defineConfig({
     VitePWA({
       registerType: 'autoUpdate',
       injectRegister: false, // registered explicitly in src/pwa/registerPWA.js
-      includeAssets: ['icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-192.png', 'icons/maskable-512.png', 'assets/brand/prepdragon-icon.svg', 'assets/brand/prepdragon-mark.svg', 'assets/brand/prepdragon-lockup.svg'],
+      includeAssets: ['icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-192.png', 'icons/maskable-512.png', 'assets/brand/prepdragon-icon.svg', 'assets/brand/prepdragon-mark.svg'],
       manifest: {
         name: 'PrepDragon — TOLC & IB Exam Prep',
         short_name: 'PrepDragon',
@@ -51,6 +51,8 @@ export default defineConfig({
       workbox: {
         // SPA deep links (./app) resolve to the shell; offline fallback is the shell itself.
         navigateFallback: 'index.html',
+        skipWaiting: true,
+        clientsClaim: true,
         cleanupOutdatedCaches: true,
         // Precache app shell only; KaTeX fonts and artwork runtime-cache on first use.
         globPatterns: ['**/*.{js,css,html}'],
@@ -65,8 +67,18 @@ export default defineConfig({
             },
           },
           {
+            // Brand marks update cleanly across redesigns without waiting 30 days.
+            urlPattern: ({ url }) => url.pathname.includes('/assets/brand/'),
+            handler: 'StaleWhileRevalidate',
+            options: {
+              cacheName: 'prepdragon-brand',
+              expiration: { maxEntries: 20, maxAgeSeconds: 60 * 60 * 24 * 30 },
+              cacheableResponse: { statuses: [0, 200] },
+            },
+          },
+          {
             // Dragon sprites, scenes, decor and any future audio: immutable-ish art, cache-first.
-            urlPattern: ({ url }) => url.pathname.includes('/assets/brand/') || url.pathname.includes('/assets/sprites/') || url.pathname.includes('/assets/scenes/') || url.pathname.includes('roadmap-background'),
+            urlPattern: ({ url }) => url.pathname.includes('/assets/sprites/') || url.pathname.includes('/assets/scenes/') || url.pathname.includes('roadmap-background'),
             handler: 'CacheFirst',
             options: {
               cacheName: 'prepdragon-artwork',

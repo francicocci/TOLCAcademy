@@ -14,7 +14,7 @@ export function prefetchApp() {
 
 /** Tiny history router: `/` landing · `/app` app · `/about` about (SPA fallback via PWA navigateFallback). */
 function routeFromLocation() {
-  const path = window.location.pathname;
+  const path = window.location.pathname.replace(/\/+$/, '');
   if (path.endsWith('/app') || path.endsWith('/app.html')) return 'app';
   if (path.endsWith('/about') || path.endsWith('/about.html')) return 'about';
   return 'landing';
@@ -32,6 +32,11 @@ export default function App() {
     document.body.setAttribute('data-theme', mode === 'serious' ? 'serious' : 'gamified');
     document.body.setAttribute('data-mode', mode);
   }, [mode]);
+
+  // Flag active timed exams so service-worker updates defer reload until after submit/exit.
+  useEffect(() => {
+    document.body.setAttribute('data-exam-in-progress', examInProgress ? '1' : '0');
+  }, [examInProgress]);
 
   const go = useCallback((next, path) => {
     setRoute(next);
